@@ -15,6 +15,7 @@
     <link rel="modulepreload" href="biome-traits.js" />
     <link rel="modulepreload" href="biome.js" />
     <link rel="modulepreload" href="boss-phases.js" />
+    <link rel="modulepreload" href="butin-affinite.js" />
     <link rel="modulepreload" href="combat.js" />
     <link rel="modulepreload" href="comparaison.js" />
     <link rel="modulepreload" href="constants.js" />
@@ -131,6 +132,10 @@
             <h2 class="visually-hidden">Hub</h2>
 
             <div class="hub-grid">
+              <!-- Le depart d'abord : c'est la seule action que le Hub
+                   demande a chaque passage. Rendu par renderHubFocus(). -->
+              <div id="hub-focus-card" class="camp-panel hub-focus-card"></div>
+
               <div id="campaign-overview" class="camp-panel hero-panel">
                 <div class="hero-panel__figure">
                   <div class="hero-portrait">
@@ -144,8 +149,6 @@
                 </div>
                 <div id="hero-stats" class="hero-stats"></div>
               </div>
-
-              <div id="hub-focus-card" class="camp-panel hub-focus-card"></div>
 
               <div id="equipment-section" class="camp-panel">
                 <div class="section-head">
@@ -194,6 +197,12 @@
                 sous le bouton. Les actions viennent combler ce vide.
               -->
               <div class="hub-side-stack">
+                <!-- Ce qui merite un geste avant de repartir : objet meilleur,
+                     niveau a prendre, points a placer. Rendu par
+                     renderHubTodo(). Remplace les quatre boutons qui
+                     doublaient la barre de navigation. -->
+                <div id="hub-todo" class="camp-panel hub-todo"></div>
+
                 <!--
                   Contrat en cours. Place avant les actions : c'est ce que le
                   joueur doit voir en revenant au camp pour savoir ou repartir.
@@ -206,21 +215,6 @@
                     </div>
                   </div>
                   <div id="contract-body"></div>
-                </div>
-
-                <div class="camp-panel hub-actions-panel">
-                  <div class="section-head">
-                    <div>
-                      <h3>Actions principales</h3>
-                      <p>Les raccourcis utiles sans bruit parasite.</p>
-                    </div>
-                  </div>
-                  <div class="hub-cta-grid">
-                    <button type="button" onclick="navigateTo('map')">Ouvrir la carte</button>
-                    <button type="button" onclick="navigateTo('inventory')">Voir l'inventaire</button>
-                    <button type="button" onclick="navigateTo('build')">Optimiser le build</button>
-                    <button type="button" onclick="navigateTo('options')">Options</button>
-                  </div>
                 </div>
               </div>
 
@@ -248,6 +242,9 @@
                   <span class="legend-chip reachable">Repere</span>
                 </div>
               </div>
+              <!-- Surligne sur la carte les zones dont le butin sert un build.
+                   Rendu par renderLootFilter() dans ui.js. -->
+              <div id="map-loot-filter" class="loot-filter"></div>
 
               <div class="map-screen-grid">
                 <div id="world-map-shell">

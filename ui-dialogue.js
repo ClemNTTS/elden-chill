@@ -70,7 +70,47 @@ const ouvrir = ({ texte, valider, annuler, danger, champ }) =>
     saisie?.select();
   });
 
+/**
+ * Boite a plusieurs reponses, toutes de meme poids : aucune n'est « la bonne ».
+ * Rend la valeur choisie, ou null si le joueur ferme sans repondre (Echap).
+ */
+const ouvrirChoix = ({ texte, choix }) =>
+  new Promise((resolve) => {
+    const boite = noeud("dialog", "dialogue");
+    const formulaire = noeud("form", "dialogue__corps");
+    formulaire.method = "dialog";
+    formulaire.append(noeud("p", "dialogue__texte", texte));
+    const barre = noeud("div", "dialogue__actions dialogue__actions--choix");
+    const boutons = choix.map(({ valeur, libelle }) => {
+      const bouton = noeud(
+        "button",
+        "dialogue__bouton dialogue__bouton--principal",
+        libelle,
+      );
+      bouton.value = valeur;
+      return bouton;
+    });
+    barre.append(...boutons);
+    formulaire.append(barre);
+    boite.append(formulaire);
+    boite.addEventListener("close", () => {
+      const retenu = choix.find((c) => c.valeur === boite.returnValue);
+      boite.remove();
+      resolve(retenu ? retenu.valeur : null);
+    });
+    document.body.append(boite);
+    boite.showModal();
+    boutons[0]?.focus();
+  });
+
 export const dialogue = {
+  /**
+   * @param {string} texte
+   * @param {{valeur: string, libelle: string}[]} choix
+   * @returns {Promise<string|null>} null si le joueur ferme sans choisir.
+   */
+  choisir: (texte, choix) => ouvrirChoix({ texte, choix }),
+
   /**
    * @param {string} texte
    * @param {{valider?: string, annuler?: string, danger?: boolean}} [options]
