@@ -78,6 +78,57 @@ export const fermerBilan = () => {
   return true;
 };
 
+/*
+ * Pose la barre d'actions, le piege de focus et la fermeture par Echap, puis
+ * affiche le panneau. Commun au bilan d'expedition et au retour d'absence.
+ */
+const ouvrirPanneau = (voile, carte, actions) => {
+  const barre = noeud("div", "bilan__actions");
+  let premier = null;
+  for (const action of actions) {
+    const bouton = noeud(
+      "button",
+      `bilan__bouton${action.principal ? " bilan__bouton--principal" : ""}`,
+      action.libelle,
+    );
+    bouton.type = "button";
+    bouton.dataset.action = action.cle;
+    bouton.addEventListener("click", () => {
+      fermerBilan();
+      action.faire?.();
+    });
+    if (action.principal && !premier) premier = bouton;
+    barre.append(bouton);
+  }
+  carte.append(barre);
+
+  voile.append(carte);
+  voile.addEventListener("keydown", (evenement) => {
+    if (evenement.key === "Escape") {
+      evenement.preventDefault();
+      fermerBilan();
+      return;
+    }
+    // Piege de focus : Tab tourne dans le panneau, il ne part pas dessous.
+    if (evenement.key !== "Tab") return;
+    const boutons = [...barre.querySelectorAll("button")];
+    if (!boutons.length) return;
+    const debut = boutons[0];
+    const fin = boutons[boutons.length - 1];
+    if (evenement.shiftKey && document.activeElement === debut) {
+      evenement.preventDefault();
+      fin.focus();
+    } else if (!evenement.shiftKey && document.activeElement === fin) {
+      evenement.preventDefault();
+      debut.focus();
+    }
+  });
+
+  document.body.append(voile);
+  document.body.classList.add("bilan-ouvert");
+  (premier || barre.querySelector("button"))?.focus?.();
+  return voile;
+};
 /**
  * @param {object} bilan            instantane de bilan.js
  * @param {object} options
@@ -275,50 +326,72 @@ export const afficherBilan = (bilan, options = {}) => {
     carte.append(bloc);
   }
 
-  /* --- Actions ---------------------------------------------------- */
-  const barre = noeud("div", "bilan__actions");
-  let premier = null;
-  for (const action of actions) {
-    const bouton = noeud(
-      "button",
-      `bilan__bouton${action.principal ? " bilan__bouton--principal" : ""}`,
-      action.libelle,
-    );
-    bouton.type = "button";
-    bouton.dataset.action = action.cle;
-    bouton.addEventListener("click", () => {
-      fermerBilan();
-      action.faire?.();
-    });
-    if (action.principal && !premier) premier = bouton;
-    barre.append(bouton);
-  }
-  carte.append(barre);
+  return ouvrirPanneau(voile, carte, actions);
+};
 
-  voile.append(carte);
-  voile.addEventListener("keydown", (evenement) => {
-    if (evenement.key === "Escape") {
-      evenement.preventDefault();
-      fermerBilan();
-      return;
-    }
-    // Piege de focus : Tab tourne dans le panneau, il ne part pas dessous.
-    if (evenement.key !== "Tab") return;
-    const boutons = [...barre.querySelectorAll("button")];
-    if (!boutons.length) return;
-    const debut = boutons[0];
-    const fin = boutons[boutons.length - 1];
-    if (evenement.shiftKey && document.activeElement === debut) {
-      evenement.preventDefault();
-      fin.focus();
-    } else if (!evenement.shiftKey && document.activeElement === fin) {
-      evenement.preventDefault();
-      debut.focus();
-    }
-  });
+/** « 2 h 15 », « 40 min » : une absence se lit en heures, pas en secondes. */
+export const formaterAbsence = (secondes) => {
+  const minutes = Math.floor(secondes / 60);
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  if (h <= 0) return `${m} min`;
+  return m ? `${h} h ${String(m).padStart(2, "0")}` : `${h} h`;
+};
 
-  document.body.append(voile);
-  document.body.classList.add("bilan-ouvert");
-  (premier || barre.querySelector("button"))?.focus?.();
-  return voile;
+/*
+ * Ecran de retour apres une absence.
+ *
+ * Il dit ce qui a ete gagne ET comment c'est calcule : un gain inexplique
+ * ressemble a un bug, un gain explique donne envie de revenir.
+ */
+export const afficherRetour = (retour, options = {}) => {
+  const {
+    format = String,
+    plafondS = 0,
+    rendement = 0,
+    actions = [],
+  } = options;
+  fermerBilan();
+
+  const voile = noeud("div", "bilan bilan--retour");
+  voile.id = ID;
+  voile.setAttribute("role", "dialog");
+  voile.setAttribute("aria-modal", "true");
+  voile.setAttribute("aria-labelledby", `${ID}-titre`);
+
+  const carte = noeud("section", "bilan__carte");
+  const entete = noeud("header", "bilan__entete");
+  const sceau = noeud("span", "bilan__sceau");
+  sceau.setAttribute("aria-hidden", "true");
+  const titre = noeud("h2", "bilan__titre", "Pendant votre absence");
+  titre.id = `${ID}-titre`;
+  entete.append(
+    sceau,
+    noeud("p", "bilan__kicker", `Absent ${formaterAbsence(retour.absenceS)}`),
+    titre,
+    noeud(
+      "p",
+      "bilan__cause",
+      "Vos compagnons ont continue de glaner des runes autour du camp.",
+    ),
+  );
+  carte.append(entete);
+
+  const comptes = noeud("dl", "bilan__comptes");
+  comptes.append(
+    ligne("Runes rapportees", `+${format(retour.runes)}`, "gain"),
+    ligne("Au coffre maintenant", format(retour.coffre), "total"),
+  );
+  carte.append(comptes);
+  carte.append(
+    noeud(
+      "p",
+      "bilan__note",
+      `Calcul : ${Math.round(rendement * 100)} % du rythme de votre derniere expedition` +
+        (retour.plafonnee
+          ? `, compte sur ${formaterAbsence(plafondS)} au plus — au-dela, l'absence ne rapporte plus.`
+          : `, jusqu'a ${formaterAbsence(plafondS)} d'absence.`),
+    ),
+  );
+  return ouvrirPanneau(voile, carte, actions);
 };

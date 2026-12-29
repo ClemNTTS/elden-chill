@@ -3,6 +3,7 @@ import { encaisserRunes } from "./shared/runes.js";
 import { CRIT_BASE, syncCritStats } from "./crit.js";
 import { getMaxLevel } from "./rebirth.js";
 import { decodeLegacySave, openSave, sealSave } from "./save-crypto.js";
+import { reclamerHorsLigne } from "./hors-ligne.js";
 import {
   CAMP_SCREEN_IDS,
   LOCAL_PREFS_KEY,
@@ -383,7 +384,18 @@ const reconstruireBossVaincus = (profile) => {
   return profile;
 };
 
-const hydrate = (profile) => {
+/*
+ * `absenceComptee` vaut faux pour un import : une sauvegarde exportee il y a
+ * une semaine n'est pas une semaine d'absence, et la reimporter en boucle
+ * verserait le gain hors-ligne a chaque fois.
+ */
+const hydrate = (profile, { absenceComptee = true } = {}) => {
+  // Mesuree AVANT applyOfflineTimeProgress, qui avance l'horodatage.
+  const dernier = Number(profile?.save?.lastSavedAt) || 0;
+  const absenceS =
+    absenceComptee && dernier > 0
+      ? Math.max(0, (Date.now() - dernier) / 1000)
+      : 0;
   const withOfflineTime = applyOfflineTimeProgress(
     reconstruireBossVaincus(migrateCritToSkillPoints(profile)),
   );
@@ -406,6 +418,9 @@ const hydrate = (profile) => {
 
   setGameState(withOfflineTime);
   const runesEncaissees = encaisserRunes(gameState);
+  // L'horodatage vient d'etre avance : une seconde hydratation, ou un second
+  // onglet, mesurera une absence nulle et ne versera rien.
+  reclamerHorsLigne(absenceS);
   // Les rangs font foi : ils reconstruisent critChance et critDamage, y compris
   // si la sauvegarde portait des valeurs incoherentes.
   syncCritStats();
@@ -532,7 +547,7 @@ export const importSaveString = (encoded) => {
     return { ok: false, reason: "INCOMPATIBLE_VERSION" };
   }
 
-  hydrate(normalizePlayerProfile(opened.data));
+  hydrate(normalizePlayerProfile(opened.data), { absenceComptee: false });
   saveGame("import");
   return { ok: true };
 };

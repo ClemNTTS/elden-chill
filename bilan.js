@@ -21,6 +21,7 @@
  *
  * COUCHE : donnees. N'importe que state.js ; aucun affichage.
  */
+import { noterDebit } from "./hors-ligne.js";
 import { gameState, runtimeState } from "./state.js";
 
 /** Marque de parcours : la premiere mort a deja ete epargnee. */
@@ -171,6 +172,8 @@ export const cloreBilan = ({
 
   runtimeState.bilan = null;
   runtimeState.bilanEnAttente = instantane;
+  // Le rythme de cette expedition servira de base au gain hors-ligne.
+  noterDebit(instantane);
   return instantane;
 };
 

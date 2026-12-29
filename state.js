@@ -37,6 +37,8 @@ export const runtimeState = {
   // Registre de l'expedition en cours et bilan a afficher : voir bilan.js.
   bilan: null,
   bilanEnAttente: null,
+  // Gain d'une absence, en attente d'affichage (hors-ligne.js).
+  retourHorsLigne: null,
   autoRestartDeaths: 0,
   ashUsesLeft: 0,
   // Une cendre a-t-elle ete activee depuis le debut du cycle en cours ?

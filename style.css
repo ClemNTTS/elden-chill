@@ -5008,6 +5008,10 @@ body.bilan-ouvert {
   background: var(--accent);
 }
 
+.bilan--retour .bilan__carte::before {
+  background: var(--success);
+}
+
 .bilan--mort .bilan__carte::before {
   background: var(--danger);
 }

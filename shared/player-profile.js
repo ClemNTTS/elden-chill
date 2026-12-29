@@ -182,6 +182,7 @@ export const DEFAULT_PLAYER_PROFILE = {
     morts: 0,
     expeditions: 0,
     tentativesBoss: 0,
+    debitRunes: 0,
   },
 };
 
@@ -428,6 +429,8 @@ export const normalizePlayerProfile = (source = {}, options = {}) => {
     morts: entierBorne(suiviBrut.morts, 0, 0, 1e9),
     expeditions: entierBorne(suiviBrut.expeditions, 0, 0, 1e9),
     tentativesBoss: entierBorne(suiviBrut.tentativesBoss, 0, 0, 1e9),
+    // Runes par seconde de la derniere expedition : base du gain hors-ligne.
+    debitRunes: Math.max(0, Number(suiviBrut.debitRunes) || 0),
   };
   /*
    * Panoplies enregistrees. La normalisation fine vit dans loadouts.js — ce

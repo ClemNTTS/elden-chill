@@ -278,10 +278,11 @@ import { ASHES_OF_WAR } from "./ashes.js";
 import { retirerApresAnimation } from "./juice.js";
 import { conseilsPourBilan, prendreBilanEnAttente } from "./bilan.js";
 import { objetsMeilleurs } from "./comparaison.js";
-import { repliConseille, soinDuSansEclat } from "./debut.js";
+import { DEBUT, repliConseille, soinDuSansEclat } from "./debut.js";
 import { actualiserAcces, ecranAccessible } from "./deblocage.js";
 import { pronostiquer } from "./pronostic.js";
-import { afficherBilan } from "./ui-bilan.js";
+import { HORS_LIGNE, prendreRetourHorsLigne } from "./hors-ligne.js";
+import { afficherBilan, afficherRetour } from "./ui-bilan.js";
 import { getBiomeTrait, repliInterdit } from "./biome-traits.js";
 import {
   LEVEL_PER_MAIN_BOSS,
@@ -3844,6 +3845,29 @@ export const updateUI = () => {
  * mort suivie d'une relance automatique ne passe pas par la : elle est
  * annoncee par un bandeau, pour ne pas bloquer un joueur qui ne regarde pas.
  */
+/** Ecran de retour apres une absence, s'il y a quelque chose a annoncer. */
+export const montrerRetourHorsLigne = () => {
+  const retour = prendreRetourHorsLigne();
+  if (!retour) return;
+  afficherRetour(retour, {
+    format: formatNumber,
+    plafondS: HORS_LIGNE.PLAFOND_S,
+    rendement: HORS_LIGNE.RENDEMENT,
+    actions: [
+      {
+        cle: "repartir",
+        libelle: "Repartir en expédition",
+        principal: true,
+        faire: () =>
+          startExploration(
+            gameState.world.currentBiome || DEBUT.ZONE_DE_DEPART,
+          ),
+      },
+      { cle: "camp", libelle: "Rester au camp" },
+    ],
+  });
+};
+
 const montrerBilanEnAttente = () => {
   const bilan = prendreBilanEnAttente();
   if (!bilan) return;

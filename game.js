@@ -37,6 +37,7 @@ import {
   createFireParticles,
   hideTooltip,
   initCampParallax,
+  montrerRetourHorsLigne,
   moveTooltip,
   playCampMusic,
   setAudioListener,
@@ -377,6 +378,7 @@ window.onload = () => {
   setAudioListener();
   updateUI();
   reportSaveLoad(report);
+  montrerRetourHorsLigne();
   // Un joueur deja au-dela du seuil quand cette version arrive doit apprendre
   // que les contrats existent : le controle n'est pas seulement fait a la
   // montee de niveau.
