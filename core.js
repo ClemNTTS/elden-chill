@@ -526,6 +526,17 @@ const RAISON_OBJECTIF = "Objectif de cycles atteint";
 /** Termine un retour reussi avant que l'interface n'affiche le camp. */
 export const terminerRetourAuCamp = (raison = "Repli au camp") => {
   const revenaitDExpedition = gameState.world.isExploring;
+  // Groupe entierement abattu mais victoire pas encore reglee (voir
+  // handleVictory) : le butin et les runes de ce combat sont gagnes, on les
+  // verse avant de compter ce qui rentre au coffre. Un groupe entame mais
+  // encore debout ne rapporte rien, comme avant.
+  if (
+    revenaitDExpedition &&
+    runtimeState.defeatedEnemies.length > 0 &&
+    runtimeState.currentEnemyGroup.length === 0
+  ) {
+    handleDrops(runtimeState.currentCombatSession);
+  }
   const ferveur = revenaitDExpedition ? encaisserFerveur(raison) : 0;
   const portees = encaisserRunes(gameState);
   noterMiseALAbri(portees);
@@ -546,6 +557,15 @@ export const terminerRetourAuCamp = (raison = "Repli au camp") => {
 };
 
 export const handleVictory = (sessionId) => {
+  /*
+   * combat.js programme cet appel 500 ms apres le dernier coup. Un repli dans
+   * cet intervalle ferme l'expedition, puis la victoire arrivait quand meme :
+   * elle creditait des runes PORTEES a un joueur revenu au camp, que l'en-tete
+   * affichait comme une somme en danger alors que plus rien ne l'etait.
+   * terminerRetourAuCamp() regle desormais la victoire en attente ; celle qui
+   * arrive apres coup n'a plus rien a faire.
+   */
+  if (sessionId !== runtimeState.currentCombatSession) return;
   handleDrops(sessionId);
   gameState.ennemyEffects = [];
   runtimeState.playerArmorDebuff = 0;
