@@ -1,8 +1,8 @@
 """Genere assets/sprites/atlas/accessories.png.
 
-Les packs itch.io fournis ne contiennent aucune icone de bijou. Les 17 formes
+Les packs itch.io fournis ne contiennent aucune icone de bijou. Les 25 formes
 (anneau, amulette, gantelet...) sont des dessins fournis, en niveaux de gris,
-dans tools/sources/accessoires-1.png et -2.png : deux planches de 3x3 cellules
+dans tools/sources/accessoires-1.png a -3.png : des planches de 3x3 cellules
 de 16px. Ce script les decoupe et les reteinte par palette.
 
 Elles etaient auparavant tracees par code en aplats geometriques : a cote des
@@ -28,7 +28,9 @@ SOURCES = os.path.join(RACINE, "tools", "sources")
 # Les formes de chaque planche, ligne par ligne. None = cellule vide.
 PLANCHES = {
     "accessoires-1.png": [
-        "ring", "medallion", "amulet",
+        # Le medaillon de cette planche se lisait comme une bourse : il est
+        # remplace par celui de la planche 3.
+        "ring", None, "amulet",
         "heart", "feather", "seed",
         "gauntlet", "mask", "boot",
     ],
@@ -36,6 +38,11 @@ PLANCHES = {
         "shackle", "wings", "shard",
         "moon", "needle", "shield",
         "horn", "eye", None,
+    ],
+    "accessoires-3.png": [
+        "book", "scroll", "purse",
+        "chalice", "jar", "seal",
+        "coin", "medallion", "pavise",
     ],
 }
 COTE_PLANCHE = 3
@@ -47,10 +54,10 @@ SEUIL_SOMBRE = 121
 SEUIL_MOYEN = 185
 SEUIL_CLAIR = 235
 
-# Un blanc enferme par le trait est un reflet (gemme, masque) s'il est petit,
-# un trou (anneau, entrave) s'il est grand. Les reflets mesurent 1 a 4 pixels,
-# les trous plus de 30.
-AIRE_MIN_TROU = 8
+# Un blanc enferme par le trait est un reflet, sauf sur ces formes ou c'est un
+# trou. La liste est explicite : un seuil d'aire prenait la croix blanche du
+# medaillon (18 pixels) pour un trou.
+FORMES_TROUEES = {"ring", "shackle"}
 
 VOISINS = ((1, 0), (-1, 0), (0, 1), (0, -1))
 
@@ -72,7 +79,7 @@ def _regions(cases):
         yield region
 
 
-def _transparent(gris):
+def _transparent(gris, trouee):
     """Les cases a vider : le fond, son lisere, et les trous.
 
     Le fond est le blanc qu'on atteint depuis le bord de la cellule. On ne
@@ -93,7 +100,7 @@ def _transparent(gris):
     vide = set()
     for region in _regions(blancs):
         au_bord = any(x in (0, CELL - 1) or y in (0, CELL - 1) for x, y in region)
-        if au_bord or len(region) >= AIRE_MIN_TROU:
+        if au_bord or trouee:
             vide |= region
 
     def voisins(case):
@@ -132,13 +139,13 @@ def charger_formes():
     return formes
 
 
-def rendre(forme, palette_name):
+def rendre(forme, palette_name, trouee=False):
     """Reteinte une forme : chaque niveau de gris prend un cran de la palette."""
     sombre, moyen, clair, _accent_sombre, reflet = (
         hexrgb(c) for c in PALETTES[palette_name]
     )
     gris = forme.load()
-    vide = _transparent(gris)
+    vide = _transparent(gris, trouee)
     cellule = Image.new("RGBA", (CELL, CELL), CLEAR)
     sortie = cellule.load()
     for y in range(CELL):
@@ -171,7 +178,7 @@ ITEMS = [
     ("margit_shackle",                "shackle",   "iron"),
     ("troll_necklace",                "amulet",    "bone"),
     ("burned_dragon_hearth",          "heart",     "amber"),
-    ("radagon_scarseal",              "medallion", "blood"),
+    ("radagon_scarseal",              "seal", "blood"),
 
     ("forged_grip",                   "gauntlet",  "iron"),
     ("godrick_great_rune",            "medallion", "gold"),
@@ -192,7 +199,7 @@ ITEMS = [
     ("finger_stitcher_needle",        "needle",    "bone"),
 
     ("lunar_resilience_talisman",     "moon",      "crystal"),
-    ("ainsel_starmap",                "medallion", "moonlit"),
+    ("ainsel_starmap",                "scroll", "moonlit"),
     ("prince_bark_talisman",          "medallion", "bog"),
     ("rotbloom_idol",                 "mask",      "rot"),
     ("celestial_dew_talisman",        "amulet",    "crystal"),
@@ -203,7 +210,7 @@ ITEMS = [
     ("ancestral_renaissance_horn",    "horn",      "gold"),
     ("altus_exec_sigil",              "medallion", "obsidian"),
     ("gelmir_dragon_eye",             "eye",       "blood"),
-    ("arena_colossus_token",          "medallion", "steel"),
+    ("arena_colossus_token",          "coin", "steel"),
     ("azula_black_idol",              "mask",      "obsidian"),
     ("talisman_posture",              "shield",    "steel"),
     ("talisman_execution",            "shield",    "blood"),
@@ -220,18 +227,18 @@ ITEMS = [
     # la meme image. Cinq collisions au premier essai.
     ("madding_charm",                    "eye",         "spark"),
     ("deathroot_charm",                  "seed",        "putrid"),
-    ("briar_thorn_seal",                 "medallion",   "bramble"),
-    ("manor_contract_seal",              "medallion",   "ember"),
-    ("blasphemous_chalice",              "heart",       "blood"),
+    ("briar_thorn_seal",                 "seal",   "bramble"),
+    ("manor_contract_seal",              "seal",   "ember"),
+    ("blasphemous_chalice",              "chalice",       "blood"),
     ("tower_seal_ring",                  "shield",      "glint"),
-    ("jar_luck_charm",                   "seed",        "amber"),
+    ("jar_luck_charm",                   "jar",        "amber"),
     ("starlight_shard",                  "shard",       "moonlit"),
-    ("zamor_ice_seal",                   "medallion",   "hoarfrost"),
+    ("zamor_ice_seal",                   "seal",   "hoarfrost"),
     ("destined_death_rune",              "shard",       "obsidian"),
     ("lansseax_glaive_ring",             "ring",        "spark"),
-    ("ashen_capital_seal",               "shield",      "obsidian"),
+    ("ashen_capital_seal",               "seal",      "obsidian"),
     ("scarlet_bloom_charm",              "feather",     "rot"),
-    ("golden_order_seal",                "mask",        "gold"),
+    ("golden_order_seal",                "seal",        "gold"),
 
     # Marais de la Charogne (panoplie CHAROGNARD), ajoutee apres coup et donc
     # en fin de liste : deplacer une entree decalerait tous les index suivants
@@ -240,15 +247,15 @@ ITEMS = [
 
     # Butin des contrats de zone et sceau du Necromancien : livres sans
     # cellule, ils s'affichaient en carre hachure.
-    ("necromancer_seal",                 "medallion",   "putrid"),
-    ("seal_of_the_pact",                 "medallion",   "iron"),
-    ("ledger_of_debts",                  "shield",      "leather"),
-    ("unsigned_clause",                  "feather",     "bone"),
-    ("widows_token",                     "ring",        "obsidian"),
+    ("necromancer_seal",                 "seal",   "putrid"),
+    ("seal_of_the_pact",                 "seal",   "iron"),
+    ("ledger_of_debts",                  "book",      "leather"),
+    ("unsigned_clause",                  "scroll",     "bone"),
+    ("widows_token",                     "coin",        "obsidian"),
     ("bailiffs_brand",                   "shackle",     "ember"),
-    ("leaded_purse",                     "medallion",   "leather"),
+    ("leaded_purse",                     "purse",   "leather"),
     # Une ARME : la planche d'armes du pack n'a aucun bouclier.
-    ("vigil_greatshield",                "shield",      "iron"),
+    ("vigil_greatshield",                "pavise",      "iron"),
 ]
 
 # --------------------------------------------------------------------------
@@ -273,7 +280,8 @@ def main():
             )
         vus[(shape, palette)] = entry_id
         col, row = index % COLS, index // COLS
-        atlas.alpha_composite(rendre(formes[shape], palette), (col * CELL, row * CELL))
+        cellule = rendre(formes[shape], palette, shape in FORMES_TROUEES)
+        atlas.alpha_composite(cellule, (col * CELL, row * CELL))
         print(f"  {entry_id:32s} col={col} row={row}   ({shape}/{palette})")
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     atlas.save(OUT)
