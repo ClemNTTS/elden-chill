@@ -230,7 +230,7 @@ ITEMS = [
     ("briar_thorn_seal",                 "seal",   "bramble"),
     ("manor_contract_seal",              "seal",   "ember"),
     ("blasphemous_chalice",              "chalice",       "blood"),
-    ("tower_seal_ring",                  "shield",      "glint"),
+    ("tower_seal_ring",                  "seal",      "glint"),
     ("jar_luck_charm",                   "jar",        "amber"),
     ("starlight_shard",                  "shard",       "moonlit"),
     ("zamor_ice_seal",                   "seal",   "hoarfrost"),

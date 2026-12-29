@@ -4598,7 +4598,10 @@ export const toggleView = (view) => {
     camp.style.display = "block";
     biome.style.display = "none";
     gameState.world.isExploring = false;
-    if (nav) nav.style.display = "flex";
+    // Rendre la main a la feuille de style, pas imposer "flex" : sur
+    // telephone la barre est une grille de six colonnes, et un display en
+    // ligne l'ecrasait — elle restait resserree a gauche apres chaque combat.
+    if (nav) nav.style.display = "";
     document.body.classList.remove("en-expedition");
     navigateTo("hub");
     if (particles) particles.classList.remove("hidden");
