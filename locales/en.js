@@ -645,7 +645,7 @@ export const EN = {
 
   /* --- Cendres de guerre (56) --- */
   "ash.beginer_tarnished_heal.name": "Tarnished's Mend",
-  "ash.beginer_tarnished_heal.description": "Restores 60 HP (60 + 5 per level, max 250). +1 use if you have felled a troll.",
+  "ash.beginer_tarnished_heal.description": "Restores {1} HP ({2} + {3} per level, max {4}). +1 use if you have felled a troll.",
   "ash.storm_stomp.name": "Storm Stomp",
   "ash.storm_stomp.description": "Slightly raises your damage and staggers the enemy on the next blow.",
   "ash.bloody_slash.name": "Bloody Slash",

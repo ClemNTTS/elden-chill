@@ -87,6 +87,34 @@ const TABLES = {
   rebirth: Object.fromEntries((REBIRTH_NODES || []).map((n) => [n.id, n])),
 };
 
+/*
+ * Champ CALCULE : la description du Soin du Sans-Eclat est un accesseur, elle
+ * depend du niveau. L'affecter leve une TypeError qui arrete tout le
+ * demarrage — le jeu ne s'ouvrait plus en anglais.
+ *
+ * On garde donc l'accesseur francais et on reporte ses nombres, dans l'ordre,
+ * dans la traduction : `{1}` est le premier nombre du texte francais, `{2}`
+ * le deuxieme. La traduction reste dans le catalogue, et la valeur suit le
+ * niveau comme en francais.
+ */
+const NOMBRE = /\d+(?:[.,]\d+)?/g;
+
+const poser = (entree, champ, valeur) => {
+  const lire = Object.getOwnPropertyDescriptor(entree, champ)?.get;
+  if (!lire) {
+    entree[champ] = valeur;
+    return;
+  }
+  Object.defineProperty(entree, champ, {
+    configurable: true,
+    enumerable: true,
+    get() {
+      const nombres = String(lire.call(this)).match(NOMBRE) || [];
+      return valeur.replace(/\{(\d+)\}/g, (trou, n) => nombres[n - 1] ?? trou);
+    },
+  });
+};
+
 /** Nombre d'entrees appliquees, pour le diagnostic. */
 let appliquees = 0;
 let orphelines = [];
@@ -119,7 +147,7 @@ const appliquerCatalogue = (catalogue) => {
       orphelines.push(cle);
       continue;
     }
-    entree[champ] = valeur;
+    poser(entree, champ, valeur);
     appliquees += 1;
   }
 };
@@ -180,7 +208,8 @@ export const traduireInterface = (paires) => {
         const parent = noeud.parentElement;
         if (!parent) return NodeFilter.FILTER_REJECT;
         const balise = parent.tagName;
-        if (balise === "SCRIPT" || balise === "STYLE") return NodeFilter.FILTER_REJECT;
+        if (balise === "SCRIPT" || balise === "STYLE")
+          return NodeFilter.FILTER_REJECT;
         return NodeFilter.FILTER_ACCEPT;
       },
     },
@@ -217,6 +246,8 @@ export const traduireInterface = (paires) => {
  */
 export const applyLocale = () => {
   const langue = getLocale();
+  // Lecteurs d'ecran et traduction automatique du navigateur lisent cet attribut.
+  document.documentElement.lang = langue;
   if (langue !== "fr") {
     appliquerCatalogue(EN);
     traduireInterface(EN_UI);
