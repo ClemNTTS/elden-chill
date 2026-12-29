@@ -265,6 +265,9 @@ export const MONSTER_ARCHETYPES = [
   "humanoide_aile_dansant",
   "chevalier_lourd_hallebarde",
   "bete_quadrupede_rampante",
+  "sanglier",
+  "crabe",
+  "lamie",
   ...BOSS_ARCHETYPES,
 ];
 
