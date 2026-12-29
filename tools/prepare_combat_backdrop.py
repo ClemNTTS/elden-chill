@@ -42,6 +42,14 @@ TONS = {
     ("capitale", "moyen"): (0.52, 0.7),
     ("capitale", "lointain"): (0.72, 0.75),
     ("capitale", "fond"): (0.8, 0.8),
+    # Lac : la brume claire et bleue avalait les monstres bleu sombre.
+    ("lac", "fond"): (0.66, 0.7),
+    ("lac", "lointain"): (0.7, 0.7),
+    # Volcan : lave et ciel rouge vif derriere des monstres brun-rouge.
+    ("volcan", "ciel"): (0.8, 0.8),
+    ("volcan", "fond"): (0.62, 0.65),
+    ("volcan", "lointain"): (0.62, 0.65),
+    ("volcan", "moyen"): (0.8, 0.75),
 }
 
 
