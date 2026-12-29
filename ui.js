@@ -2599,12 +2599,63 @@ const bindMapControls = () => {
  * navigateur par chapitres prend alors le relais pour se deplacer.
  */
 const MIN_OVERVIEW_ZOOM = 0.28;
+const MARGE_CARTE = 48;
+// Au-dela, trois zones decouvertes rempliraient le cadre de noeuds enormes.
+const ZOOM_MAX_CADRAGE = 1.5;
+
+/*
+ * Ecart entre deux cases de la grille, en pixels. Bornes, pas valeurs : le pas
+ * reel est choisi par etalerLaCarte pour que le graphe ait la FORME du cadre.
+ *
+ * Avec un pas fixe de 300 x 90, les premieres zones dessinaient un ruban de
+ * 1200 x 270 dans un cadre presque carre : le graphe tenait dans une bande au
+ * milieu, zoome a 0,6, avec du vide au-dessus et en dessous. Le plancher
+ * garde la place d'un libelle (110px de large) entre deux noeuds.
+ */
+const PAS_CARTE = Object.freeze({ xMin: 150, xMax: 300, yMin: 90, yMax: 190 });
+
+const borner = (valeur, min, max) => Math.min(max, Math.max(min, valeur));
+
+/** Pose les noeuds en pixels d'apres leur case et la taille du cadre. */
+const etalerLaCarte = (graph) => {
+  const noeuds = graph.nodes();
+  if (!noeuds.length) return;
+  const xs = noeuds.map((n) => n.data("gx") ?? 0);
+  const ys = noeuds.map((n) => n.data("gy") ?? 0);
+  const largeur = Math.max(...xs) - Math.min(...xs);
+  const hauteur = Math.max(...ys) - Math.min(...ys);
+  const place = (cote) => Math.max(0, cote - 2 * MARGE_CARTE);
+  const pasX = largeur
+    ? borner(place(graph.width()) / largeur, PAS_CARTE.xMin, PAS_CARTE.xMax)
+    : PAS_CARTE.xMax;
+  // Le pas vertical donne au graphe les proportions du cadre, une fois le pas
+  // horizontal fixe. Viser « remplir la hauteur » ne suffisait pas sur
+  // telephone : le plancher horizontal y fait dezoomer, et le graphe
+  // redevenait une bande.
+  const proportion = place(graph.height()) / Math.max(1, place(graph.width()));
+  const pasY = hauteur
+    ? borner(
+        (pasX * largeur * proportion) / hauteur,
+        PAS_CARTE.yMin,
+        PAS_CARTE.yMax,
+      )
+    : PAS_CARTE.yMin;
+  noeuds.positions((n) => ({
+    x: (n.data("gx") ?? 0) * pasX,
+    y: (n.data("gy") ?? 0) * pasY,
+  }));
+};
 
 const frameMap = (graph) => {
   if (!graph || graph.destroyed?.() || !graph._private?.renderer) return;
   try {
     graph.resize();
-    graph.fit(undefined, 48);
+    etalerLaCarte(graph);
+    graph.fit(undefined, MARGE_CARTE);
+    if (graph.zoom() > ZOOM_MAX_CADRAGE) {
+      graph.zoom(ZOOM_MAX_CADRAGE);
+      graph.center();
+    }
     if (graph.zoom() >= MIN_OVERVIEW_ZOOM) return;
 
     graph.zoom(MIN_OVERVIEW_ZOOM);
@@ -2972,10 +3023,13 @@ const renderWorldMap = (visibleIds) => {
           label: BIOMES[biomeId]?.name || biomeId,
           band: getBiomePowerBand(biomeId),
           state: isUnlocked ? "unlocked" : "reachable",
+          // Place sur la grille ; les pixels sont decides par etalerLaCarte.
+          gx: place.x ?? 0,
+          gy: place.y ?? 0,
         },
         position: {
-          x: (place.x ?? 0) * 300 + 160,
-          y: (place.y ?? 0) * 90 + 220,
+          x: (place.x ?? 0) * PAS_CARTE.xMax,
+          y: (place.y ?? 0) * PAS_CARTE.yMin,
         },
         classes: [
           isUnlocked ? "unlocked-node" : "reachable-node",

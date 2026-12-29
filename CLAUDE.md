@@ -1755,3 +1755,19 @@ Trois règles du départ :
     ancrée en bas de la PAGE. La barre est masquée en expédition
     (`body.en-expedition`), où le bas de l'écran appartient au combat.
 *   Jargon retiré du Build : « Crit % », « Crit Dmg », « rg », « cap ».
+
+## La carte épouse son cadre (`etalerLaCarte`, `ui.js`)
+
+Les nœuds portent leur case de grille (`gx`, `gy`) ; les pixels sont décidés à
+chaque cadrage par `etalerLaCarte`, d'après la taille du cadre. Avec un pas
+fixe de 300 x 90, les premières zones dessinaient un ruban de 1200 x 270 dans
+un cadre presque carré : une bande au milieu, du vide au-dessus et en dessous.
+
+Le pas horizontal vise la largeur du cadre, borné par `PAS_CARTE` ; le pas
+vertical donne ensuite au graphe les **proportions** du cadre. Viser « remplir
+la hauteur » ne suffit pas : sur téléphone le plancher horizontal fait
+dézoomer, et le graphe redevenait une bande. `ZOOM_MAX_CADRAGE` évite que
+trois zones découvertes remplissent l'écran de nœuds énormes.
+
+Comme le calcul vit dans `frameMap`, un redimensionnement réétale sans
+reconstruire le graphe, et `empreinteCarte` n'a pas à connaître la taille.
