@@ -1,0 +1,277 @@
+{
+  "project": "Elden Chill",
+  "staging": "tmp/assetgen",
+  "style": "dark fantasy, muted desaturated colors, grim medieval",
+  "defaults": {
+    "negative": "blurry, smooth shading, gradient, 3d render, photo, text, watermark, signature, frame, border, multiple views, cropped, bright saturated colors, cute, chibi, front view, facing viewer, drop shadow, ground, floor, scenery"
+  },
+  "categories": {
+    "ennemi": {
+      "prompt": "pixel art, {subject}, full body, profile side view, looking to the right, side-scroller enemy sprite, bulky silhouette, single creature, centered, dark outline, isolated on a plain flat white background, no shadow",
+      "post": {
+        "downscale": 8,
+        "cell": [
+          64,
+          64
+        ],
+        "fit": [
+          60,
+          54
+        ],
+        "anchor": 58,
+        "outline": "#1a1410",
+        "palette": {
+          "from": [
+            "assets/sprites/*/*_idle_01.png"
+          ],
+          "max": 48,
+          "keep": 14
+        },
+        "max_colors": 16,
+        "saturation": 0.9,
+        "min_fill": 0.7,
+        "brightness": 1.0,
+        "match_tone": [
+          "assets/sprites/*/*_idle_01.png"
+        ],
+        "palette_from_like": true
+      },
+      "references": [
+        "assets/sprites/chevalier/chevalier_idle_01.png",
+        "assets/sprites/demon/demon_idle_01.png",
+        "assets/sprites/mortvivant/mortvivant_idle_01.png",
+        "assets/sprites/bete/bete_idle_01.png"
+      ]
+    },
+    "boss": {
+      "prompt": "pixel art, {subject}, full body, profile side view, looking to the right, side-scroller enemy sprite, bulky silhouette, single imposing boss creature, centered, dark outline, isolated on a plain flat white background, no shadow",
+      "post": {
+        "downscale": 8,
+        "cell": [
+          96,
+          96
+        ],
+        "fit": [
+          90,
+          82
+        ],
+        "anchor": 88,
+        "outline": "#1a1410",
+        "palette": {
+          "from": [
+            "assets/sprites/bosses/*/*_idle_01.png"
+          ],
+          "max": 48,
+          "keep": 14
+        },
+        "max_colors": 16,
+        "saturation": 0.9,
+        "min_fill": 0.75,
+        "brightness": 1.0,
+        "match_tone": [
+          "assets/sprites/bosses/*/*_idle_01.png"
+        ],
+        "palette_from_like": true
+      },
+      "references": [
+        "assets/sprites/bosses/godrick/godrick_idle_01.png",
+        "assets/sprites/bosses/margit/margit_idle_01.png",
+        "assets/sprites/bosses/radahn/radahn_idle_01.png"
+      ],
+      "control": "canny"
+    },
+    "personnage": {
+      "prompt": "pixel art, {subject}, tiny hero, full body, side view facing right, single character, centered, dark outline, isolated on a plain flat white background, no shadow",
+      "post": {
+        "downscale": 8,
+        "cell": [
+          32,
+          32
+        ],
+        "fit": [
+          18,
+          14
+        ],
+        "anchor": 30,
+        "outline": "#1a1410",
+        "palette": 14,
+        "max_colors": 30,
+        "saturation": 0.9
+      },
+      "references": [
+        [
+          "assets/sprites/heroes/earth.png",
+          0,
+          0,
+          32,
+          32
+        ],
+        [
+          "assets/sprites/heroes/ice.png",
+          0,
+          0,
+          32,
+          32
+        ],
+        [
+          "assets/sprites/heroes/wind.png",
+          0,
+          0,
+          32,
+          32
+        ]
+      ],
+      "like_denoise": 0.7
+    },
+    "equipement": {
+      "prompt": "pixel art, game item icon, {subject}, single object, diagonal, centered, bold simple shape, dark outline, isolated on a plain flat white background, no shadow",
+      "width": 768,
+      "height": 768,
+      "post": {
+        "downscale": 16,
+        "cell": [
+          16,
+          16
+        ],
+        "fit": [
+          14,
+          14
+        ],
+        "outline": "#120e0a",
+        "palette": 6,
+        "max_colors": 10,
+        "saturation": 1.2,
+        "min_fill": 0.8
+      },
+      "references": [
+        [
+          "assets/sprites/atlas/weapons-steel.png",
+          0,
+          0,
+          16,
+          16
+        ],
+        [
+          "assets/sprites/atlas/weapons-steel.png",
+          112,
+          0,
+          16,
+          16
+        ],
+        [
+          "assets/sprites/atlas/armours.png",
+          0,
+          0,
+          16,
+          16
+        ],
+        [
+          "assets/sprites/atlas/weapons-gold.png",
+          240,
+          64,
+          16,
+          16
+        ]
+      ],
+      "like_denoise": 0.75
+    },
+    "icone": {
+      "prompt": "pixel art, game ui icon, {subject}, single symbol, centered, bold simple shape, dark outline, isolated on a plain flat white background, no shadow",
+      "width": 768,
+      "height": 768,
+      "post": {
+        "downscale": 16,
+        "cell": [
+          16,
+          16
+        ],
+        "fit": [
+          14,
+          14
+        ],
+        "outline": "#120e0a",
+        "palette": 6,
+        "max_colors": 10,
+        "min_fill": 0.8
+      },
+      "references": [
+        [
+          "assets/sprites/atlas/accessories.png",
+          0,
+          0,
+          16,
+          16
+        ],
+        [
+          "assets/sprites/atlas/accessories.png",
+          16,
+          0,
+          16,
+          16
+        ],
+        [
+          "assets/sprites/atlas/accessories.png",
+          32,
+          16,
+          16,
+          16
+        ],
+        [
+          "assets/sprites/atlas/accessories.png",
+          64,
+          16,
+          16,
+          16
+        ]
+      ],
+      "like_denoise": 0.8
+    },
+    "decor": {
+      "prompt": "pixel art, {subject}, wide landscape background, night, dark fantasy, muted dark colors, flat color shapes, no characters",
+      "width": 1280,
+      "height": 720,
+      "post": {
+        "transparent": false,
+        "downscale": 8,
+        "size_native": [
+          160,
+          90
+        ],
+        "upscale": 3,
+        "palette": 24,
+        "max_colors": 32,
+        "saturation": 0.7,
+        "brightness": 0.8
+      },
+      "references": [
+        "assets/sprites/scene/camp-preview.png"
+      ]
+    },
+    "tileset": {
+      "prompt": "pixel art, top-down game tileset texture, {subject}, seamless repeating pattern, flat, dark fantasy, muted colors",
+      "post": {
+        "transparent": false,
+        "downscale": 8,
+        "size_native": [
+          128,
+          128
+        ],
+        "palette": 16,
+        "max_colors": 16,
+        "saturation": 0.7
+      },
+      "references": []
+    }
+  },
+  "notes": "Le ton sombre et desature est impose par le post-traitement (palette verrouillee sur les sprites existants), pas par le prompt. Fond : SDXL ignore une couleur imposee (vert teste, sans effet) ; on mesure le fond uni sur les bords.",
+  "integration": {
+    "ennemi": "Copier la graine retenue en <archetype>_idle_01.png dans un dossier de staging, puis: python tools/generate_remaining_animations.py <dossier_source> <dossier_sortie> <archetype> ; python tools/validate_monster_frames.py <archetype> --dir <dossier_sortie>/<archetype>. Une fois valide, deposer les 18 frames dans assets/sprites/<archetype>/ et suivre la skill asset-monstre a partir de l'etape 3.",
+    "boss": "Meme principe en 96x96, base y=88. generate_remaining_animations.py est code en dur pour 64x64 : il ne convient pas aux boss sans adaptation. Suivre la skill asset-monstre.",
+    "decor": "480x270, a decouper en couches de parallaxe a la main ; voir tools/build_camp_scene.py.",
+    "equipement": "Utilisable avec --like sur une cellule d'atlas de la meme famille (epee sur epee). Ajouter la cellule a un NOUVEL atlas ou a une cellule libre, jamais par-dessus une cellule existante ; reporter les coordonnees dans icons.js.",
+    "icone": "Utilisable avec --like sur une cellule d'atlas de la meme famille (epee sur epee). Ajouter la cellule a un NOUVEL atlas ou a une cellule libre, jamais par-dessus une cellule existante ; reporter les coordonnees dans icons.js.",
+    "personnage": "Toujours insuffisant : avec --like le resultat recopie le heros source, sans --like il est illisible. Garder le pack MiniElementsHeroes.",
+    "tileset": "Aucun tileset dans le jeu : pas de cible d'integration."
+  },
+  "usage": "Toujours generer avec --like <indice de reference ou chemin d'un sprite existant de silhouette proche> : c'est ce qui donne le profil droit, les proportions et des pieds propres. Sans --like, le modele rend de face."
+}
