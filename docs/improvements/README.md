@@ -46,7 +46,7 @@ Simulateur : 200 parties par profil, graines 1 à 200, vrai moteur de jeu sur ho
 | 1440 px | oui → oui | 11 % → 6 % | 0 → 0 |
 | 1920 px | oui → oui | 9 % → 5 % | 0 → 0 |
 
-Tests automatisés : 256 → 304, tous verts. Lint : aucun défaut sur les 37 fichiers touchés ; 100 défauts préexistants dans le reste du dépôt (120 sur `main`).
+Tests automatisés : 256 → 310, tous verts. Lint : aucun défaut sur les 37 fichiers touchés ; 100 défauts préexistants dans le reste du dépôt (120 sur `main`).
 
 ## Checklist par lot
 
@@ -97,7 +97,11 @@ Statuts : À traiter · En cours · Implémenté, non vérifié · Vérifié · 
 | Barre d'actions mobile | Vérifié | 40 % → 9 % |
 | Journaux repliables | Vérifié | Captures |
 | Contrôle automatisé | Vérifié | `npm run check:combat` échoue si la mise en page régresse |
-| Nouveaux visuels | Reporté avec justification | Aucun visuel ajouté : rien ne le justifiait une fois la hiérarchie corrigée |
+| Scène de combat | Vérifié | Sprites deux fois plus grands, face à face sur un sol ; `captures/scene`, contrôle aux 9 largeurs |
+| Décor par zone | Vérifié | 9 familles dessinées par le code (`decors.js`), aucune image ajoutée ; 8 familles vues à l'écran |
+| Marche entre les combats | Vérifié | Décor en parallaxe, l'ennemi entre par la droite |
+| Mort des ennemis | Vérifié | Projection puis dispersion en particules, vue image par image |
+| Scène sur boss et sur vrai téléphone | Implémenté, non vérifié | Taille des boss calculée, non observée ; émulation seulement |
 | Test sur de vrais téléphones | **À traiter** | Émulation Chromium uniquement : ni Safari iOS, ni appareil réel |
 
 ### Lot 4 — Onboarding et navigation

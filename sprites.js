@@ -712,13 +712,13 @@ export const playEffectOnce = async (canvas, element, { scale = 3 } = {}) => {
  *
  * @returns {Promise<SpriteAnimator|null>}
  */
-export const mountMonster = async (canvas, visual, ramp) => {
+export const mountMonster = async (canvas, visual, ramp, { zoom = 1 } = {}) => {
   if (!canvas || !visual) return null;
 
   const sheet = await getTintedSheet(visual.archetype, visual.tint, ramp);
   const animator = new SpriteAnimator(canvas, {
     cell: getMonsterCell(visual.archetype),
-    scale: getMonsterBaseScale(visual.archetype) * visual.scale,
+    scale: getMonsterBaseScale(visual.archetype) * visual.scale * zoom,
     fps: MONSTER_FPS.idle,
   });
   animator.play(sheet, MONSTER_ROWS.idle, { fps: MONSTER_FPS.idle });

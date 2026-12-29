@@ -38,7 +38,9 @@ npm run lint           # Biome
 
 Early-game tuning lives in `debut.js`, offline gains in `hors-ligne.js`,
 screen unlocking in `deblocage.js`, save-borne milestones in `telemetrie.js`.
-Never use `alert`/`confirm`/`prompt`: `direAuJoueur` (ui.js) and `dialogue`
+The combat scene lives in `scene-combat.js` (backdrop, walk-in, death);
+backdrops are drawn by code from the recipes in `decors.js`, one family per
+zone, no image files. Never use `alert`/`confirm`/`prompt`: `direAuJoueur` (ui.js) and `dialogue`
 (ui-dialogue.js) replace them. A new module must be added to the
 `modulepreload` list in `index.html` (a test says which). The reasoning
 behind each value, the before/after measurements and the open issues are in

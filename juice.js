@@ -199,8 +199,9 @@ export const elanAttaque = (cote) => {
     "mouvement",
     [
       { transform: "translateX(0)" },
-      { transform: `translateX(${-6 * sens}px)`, offset: 0.25 },
-      { transform: `translateX(${22 * sens}px)`, offset: 0.5 },
+      { transform: `translateX(${-10 * sens}px)`, offset: 0.25 },
+      // Les combattants se font face de pres : l'elan va jusqu'au contact.
+      { transform: `translateX(${46 * sens}px)`, offset: 0.5 },
       { transform: "translateX(0)" },
     ],
     { duration: 380, easing: "ease-in-out" },

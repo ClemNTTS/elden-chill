@@ -303,6 +303,14 @@ import {
   getRebirthRuneBonus,
   isTrialCleared,
 } from "./rebirth.js";
+import {
+  DUREE_MARCHE_MS,
+  ECHELLE_SCENE,
+  entreeEnnemi,
+  jouerMort,
+  poserDecor,
+  preparerScene,
+} from "./scene-combat.js";
 import { playSfx, primeSfx, setSfxVolume } from "./sfx.js";
 
 import {
@@ -440,6 +448,7 @@ import {
   getHeroIdForStats,
   getMonsterCell,
   getTintedSheet,
+  MONSTER_ROWS,
   mountMonster,
   playEffectOnce,
   playMonsterAnimation,
@@ -1519,6 +1528,8 @@ let combatHeroId = null;
 let enemyAnimator = null;
 let enemyVisualKey = null;
 let enemyMountToken = 0;
+/** La creature affichee vient de mourir : on ne remonte rien a sa place. */
+let ennemiATerre = false;
 
 /** Le heros de la lane de gauche, en attente. */
 const mountCombatHero = () => {
@@ -1534,7 +1545,7 @@ const mountCombatHero = () => {
     // 20 des 32px de leur cellule, les monstres 56 des 64. A echelle egale, le
     // monstre ecrasait le heros.
     combatHeroAnimator = new SpriteAnimator(canvas, {
-      scale: 4,
+      scale: 4 * ECHELLE_SCENE,
       fps: sheet.fps,
     });
   }
@@ -1568,6 +1579,9 @@ const mountCombatEnemy = async () => {
    */
   const enemy = runtimeState.currentEnemyGroup?.find((e) => e.hp > 0);
   if (!enemy?.id) {
+    // La creature vient de tomber : sa mort se joue sur une copie (voir
+    // playEnemyDeath), le cadre reste vide jusqu'a la suivante.
+    if (ennemiATerre) return;
     // Aucun animateur encore monte : on prend la premiere creature du groupe
     // pour ne pas laisser le cadre vide au tout premier affichage.
     const fallback = enemyAnimator ? null : runtimeState.currentEnemyGroup?.[0];
@@ -1620,7 +1634,9 @@ const mountCombatEnemyFor = async (canvas, enemy) => {
   try {
     // L'echelle vient desormais du gabarit de la planche, pas de l'appelant :
     // les boss ont des planches de 96px, les archetypes communs de 64px.
-    animator = await mountMonster(canvas, visual, TINTS[visual.tint]);
+    animator = await mountMonster(canvas, visual, TINTS[visual.tint], {
+      zoom: ECHELLE_SCENE,
+    });
   } catch (error) {
     console.warn("[combat] montage du monstre impossible :", error);
   }
@@ -1661,7 +1677,28 @@ const mountCombatEnemyFor = async (canvas, enemy) => {
   }
 
   enemyAnimator = animator;
+  ennemiATerre = false;
+  canvas.closest(".fighter-stage")?.classList.remove("is-vide");
   renderEnemyEmblem(visual.emblem);
+
+  // La creature se presente : le heros fait les derniers pas, le decor
+  // defile, elle entre par la droite.
+  if (entreeEnnemi(canvas.closest(".fighter-stage"))) marcherVersLEnnemi();
+};
+
+/** Le heros marche le temps que la creature suivante entre en scene. */
+const marcherVersLEnnemi = () => {
+  if (!combatHeroAnimator || !combatHeroId) return;
+  const sheet = HERO_SHEETS[combatHeroId];
+  const [, images] = sheet.rows.walk;
+  combatHeroAnimator.play(sheet.file, sheet.rows.walk, {
+    // Un cycle de marche complet sur la duree du defilement : les pieds ne
+    // patinent pas sur le sol.
+    fps: Math.max(sheet.fps, (images * 1000) / DUREE_MARCHE_MS),
+    loop: false,
+    onEnd: () =>
+      combatHeroAnimator.play(sheet.file, sheet.rows.idle, { fps: sheet.fps }),
+  });
 };
 
 /**
@@ -1833,6 +1870,8 @@ export const clearEventBanner = () => {
 /** Appele a chaque rafraichissement des barres de vie. */
 export const syncCombatSprites = () => {
   preparerPlisDeCombat();
+  preparerScene();
+  poserDecor(gameState.world?.currentBiome);
   mountCombatHero();
   mountCombatEnemy();
 };
@@ -1844,9 +1883,51 @@ export const playEnemyHurt = () => playMonsterAnimation(enemyAnimator, "hurt");
 export const playEnemyAttack = () =>
   playMonsterAnimation(enemyAnimator, "attack");
 
-/** L'ennemi meurt : il reste au sol, on ne revient pas a l'attente. */
-export const playEnemyDeath = () =>
-  playMonsterAnimation(enemyAnimator, "death");
+/*
+ * L'ennemi meurt.
+ *
+ * La mort se joue sur une COPIE du sprite, posee au meme endroit : le canvas
+ * de l'ennemi est libere tout de suite, et la creature suivante peut entrer
+ * pendant que la precedente se disperse. Avant, le corps restait fige sur sa
+ * derniere image jusqu'a etre remplace d'un coup.
+ */
+const FPS_MORT = 14;
+export const playEnemyDeath = () => {
+  const canvas = document.getElementById("enemy-sprite");
+  const animateur = enemyAnimator;
+  // Pas de cadre ou pas de planche montee (tests, ecran masque) : rien a jouer.
+  if (!canvas?.parentElement?.append || !animateur?.sheet) return;
+
+  const fantome = document.createElement("canvas");
+  fantome.className = "fighter-sprite fighter-fantome";
+  fantome.setAttribute("aria-hidden", "true");
+  fantome.dataset.retourne = "1";
+  canvas.parentElement.append(fantome);
+  // Ni ombre ni embleme sous un cadre vide.
+  canvas.parentElement.classList.add("is-vide");
+  const mort = new SpriteAnimator(fantome, {
+    cell: animateur.cell,
+    scale: animateur.scale,
+  });
+  mort.play(animateur.sheet, MONSTER_ROWS.death, {
+    fps: FPS_MORT,
+    loop: false,
+    onEnd: () => mort.destroy(),
+  });
+
+  // Le cadre est rendu : rien ne s'y dessine jusqu'a la creature suivante.
+  const boss = document
+    .getElementById("combat-zone")
+    ?.classList.contains("is-tier-boss");
+  animateur.destroy();
+  enemyAnimator = null;
+  enemyVisualKey = null;
+  ennemiATerre = true;
+  enemyMountToken += 1;
+  canvas.getContext("2d").clearRect(0, 0, canvas.width, canvas.height);
+
+  jouerMort(fantome, { boss });
+};
 
 /** Le heros frappe, dans la lane de combat. */
 export const playHeroCombatAttack = () => {

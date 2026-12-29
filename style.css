@@ -2540,42 +2540,78 @@ button:disabled {
 /* Combattants animes                                                 */
 /* ------------------------------------------------------------------ */
 
-/* Socle de chaque combattant. La hauteur est fixe pour que la ligne de sol
-   reste la meme quelle que soit la taille du sprite : les boss sont 45% plus
-   grands et debordent vers le haut, pas vers le bas. */
+/* Socle de chaque combattant : il epouse son sprite, pose sur le sol de la
+   scene. L'ombre et les chiffres de degats se centrent donc sur la creature,
+   quelle que soit sa taille. */
 .fighter-stage {
   position: relative;
-  /* Hauteur pilotee par le gabarit de l'ennemi, pose par mountCombatEnemy sur
-     #combat-zone. Mesures reelles du bestiaire : standard 102px, rare 118px,
-     boss 136px, et jusqu'a 148px pour les boss qui reutilisent une planche
-     commune de 64px. Un cadre fige a 104px en tronquait les trois quarts.
-     La zone de combat est collante en bas d'ecran, mais sa hauteur est publiee
-     par le ResizeObserver de ui.js : la pile se readapte toute seule. */
-  height: var(--fighter-stage-height, 104px);
+  z-index: 2;
+  grid-row: 1;
+  align-self: end;
   display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  margin-bottom: 6px;
+  width: fit-content;
+  /* Les pieds sur la ligne de sol du decor (voir PART_DU_SOL, scene-combat.js),
+     un peu en dessous de l'arete pour que la creature ne flotte pas. */
+  margin-bottom: calc(var(--hauteur-scene) * 0.125);
+}
+
+.fighter-stage.is-vide::after,
+.fighter-stage.is-vide .fighter-emblem {
+  opacity: 0;
+}
+
+/* Les cellules des sprites ont une marge vide : on la reprend au centre, pour
+   que les deux combattants soient a portee de coup et non de part et d'autre
+   d'un fosse. */
+.combat-lane--joueur .fighter-stage {
+  grid-column: 1;
+  justify-self: end;
+  margin-right: calc(-26px * var(--zoom-scene, 1));
+}
+
+.combat-lane--ennemi .fighter-stage {
+  grid-column: 2;
+  justify-self: start;
+  margin-left: calc(-10px * var(--zoom-scene, 1));
 }
 
 .fighter-stage::after {
-  /* Ombre au sol, commune aux deux camps : c'est elle qui pose les
-     combattants sur un plan plutot que de les laisser flotter. */
+  /* Ombre au sol : c'est elle qui pose les combattants sur un plan. */
   content: "";
   position: absolute;
-  bottom: 2px;
-  width: 76px;
-  height: 12px;
+  left: 50%;
+  bottom: -3px;
+  width: 46%;
+  height: 10px;
   border-radius: 50%;
-  background: rgba(0, 0, 0, 0.45);
-  filter: blur(4px);
+  background: rgba(0, 0, 0, 0.5);
+  filter: blur(3px);
+  transform: translateX(-50%);
 }
 
 .fighter-sprite {
   position: relative;
   z-index: 1;
+  display: block;
+  /* Les sprites sont dessines pour une scene de 360 px de haut ; plus petite,
+     ils reduisent avec elle (variable posee par scene-combat.js). */
+  zoom: var(--zoom-scene, 1);
+  /* Lisere sombre : detache la creature du decor, meme ton sur ton. */
+  filter: drop-shadow(0 0 1px rgb(0 0 0 / 90%))
+    drop-shadow(0 3px 0 rgb(0 0 0 / 35%));
   image-rendering: pixelated;
   image-rendering: crisp-edges;
+}
+
+/* Copie du sprite sur laquelle se joue la mort (playEnemyDeath) : meme place
+   que l'original, qui est deja libre pour la creature suivante. */
+.fighter-fantome {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  z-index: 2;
+  pointer-events: none;
+  transform: scaleX(-1);
 }
 
 /* Les sprites sont tous dessines tournes vers la droite. L'ennemi occupe la
@@ -2590,8 +2626,8 @@ button:disabled {
    reste alors vide. */
 .fighter-emblem {
   position: absolute;
-  top: 4px;
-  right: 8px;
+  top: 0;
+  right: -18px;
   z-index: 2;
   display: grid;
   place-items: center;
@@ -2611,7 +2647,7 @@ button:disabled {
 #ash-effect-canvas {
   position: absolute;
   left: 50%;
-  top: 50%;
+  top: calc(var(--hauteur-scene) * 0.55);
   transform: translate(-50%, -50%);
   z-index: 3;
   pointer-events: none;
@@ -3326,16 +3362,6 @@ button:disabled {
   font-weight: 600;
 }
 
-/* Cadre elargi pour les gabarits qui ne tiennent pas dans la hauteur standard.
-   Pose sur la zone de combat pour que les deux lanes montent ensemble et que
-   la ligne de sol reste alignee. */
-#combat-zone.is-tier-rare {
-  --fighter-stage-height: 124px;
-}
-
-#combat-zone.is-tier-boss {
-  --fighter-stage-height: 156px;
-}
 
 /* ------------------------------------------------------------------ */
 /* Fin de partie : renaissance et epreuves                            */
@@ -5444,14 +5470,97 @@ body.bilan-ouvert {
 }
 
 #combat-zone {
+  /* La scene prend 40 % de la hauteur d'ecran, sans depasser ce qu'un
+     telephone tenu droit peut montrer avec les barres de vie dessous. */
+  --hauteur-scene: clamp(170px, min(40vh, 62vw), 420px);
   position: relative;
   display: grid;
-  /* Deux colonnes a toutes les largeurs : face a face, les deux barres de vie
-     se comparent d'un regard et la zone reste basse. */
+  /* Deux colonnes : les combattants se font face au centre de la scene, et
+     chaque barre de vie reste sous son combattant. */
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
-  padding: 14px 18px 16px;
+  gap: 0 14px;
+  padding: 0 0 14px;
+  overflow: hidden;
   border: 1px solid color-mix(in srgb, var(--accent) 24%, var(--border));
+}
+
+/* Les deux lanes ne sont plus des boites : leurs enfants se rangent
+   directement dans la grille de la zone, sprite en haut, vie dessous. */
+.combat-lane {
+  display: contents;
+}
+
+.combat-lane--joueur > .hp-container,
+.combat-lane--joueur > .status-container {
+  grid-column: 1;
+  padding-left: 18px;
+}
+
+.combat-lane--ennemi > .hp-container,
+.combat-lane--ennemi > .status-container {
+  grid-column: 2;
+  padding-right: 18px;
+}
+
+#combat-zone .hp-container {
+  grid-row: 2;
+  padding-top: 12px;
+}
+
+#combat-zone .status-container {
+  grid-row: 3;
+  padding-top: 8px;
+}
+
+/* --- Decor ---------------------------------------------------------- */
+
+.scene-decor {
+  position: relative;
+  grid-row: 1;
+  grid-column: 1 / -1;
+  height: var(--hauteur-scene);
+  overflow: hidden;
+  background: #0d0c0a;
+}
+
+.scene-decor__calque {
+  position: absolute;
+  inset: 0;
+  background-repeat: repeat-x;
+  background-size: auto 100%;
+  background-position: 0 0;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+/* Le ciel ne defile pas : il couvre la scene, quitte a rogner les cotes. */
+.scene-decor__ciel {
+  background-size: cover;
+  background-position: center;
+}
+
+/* Vignette : assombrit les bords pour ramener l'oeil sur le duel. */
+.scene-decor::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+      ellipse at 50% 60%,
+      transparent 45%,
+      rgb(0 0 0 / 55%) 100%
+    ),
+    linear-gradient(180deg, transparent 80%, rgb(0 0 0 / 35%));
+  pointer-events: none;
+}
+
+#scene-fx {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  image-rendering: pixelated;
 }
 
 /* Pronostic du joueur : discret tant que tout va bien, rouge quand il ne
@@ -5775,8 +5884,18 @@ body.bilan-ouvert {
   }
 
   #combat-zone {
-    gap: 10px;
-    padding: 10px 10px 12px;
+    gap: 0 10px;
+    padding-bottom: 12px;
+  }
+
+  .combat-lane--joueur > .hp-container,
+  .combat-lane--joueur > .status-container {
+    padding-left: 10px;
+  }
+
+  .combat-lane--ennemi > .hp-container,
+  .combat-lane--ennemi > .status-container {
+    padding-right: 10px;
   }
 
   /* « FOR 5 · VIG 0 · ARM 100 » doit tenir en entier dans une demi-largeur

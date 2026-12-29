@@ -24,6 +24,7 @@
     <link rel="modulepreload" href="crit.js" />
     <link rel="modulepreload" href="deblocage.js" />
     <link rel="modulepreload" href="debut.js" />
+    <link rel="modulepreload" href="decors.js" />
     <link rel="modulepreload" href="escalation.js" />
     <link rel="modulepreload" href="hors-ligne.js" />
     <link rel="modulepreload" href="icons.js" />
@@ -48,6 +49,7 @@
     <link rel="modulepreload" href="rebirth.js" />
     <link rel="modulepreload" href="save-crypto.js" />
     <link rel="modulepreload" href="save.js" />
+    <link rel="modulepreload" href="scene-combat.js" />
     <link rel="modulepreload" href="sfx.js" />
     <link rel="modulepreload" href="shared/player-profile.js" />
     <link rel="modulepreload" href="shared/runes.js" />
@@ -739,6 +741,16 @@
           </div>
 
           <div id="combat-zone" class="battle-panel">
+            <!-- Decor de la zone, dessine par scene-combat.js : quatre calques
+                 qui defilent a des vitesses differentes quand le heros avance,
+                 et la toile des particules par-dessus. -->
+            <div id="scene-decor" class="scene-decor" aria-hidden="true">
+              <div class="scene-decor__calque scene-decor__ciel"></div>
+              <div class="scene-decor__calque scene-decor__lointain"></div>
+              <div class="scene-decor__calque scene-decor__moyen"></div>
+              <div class="scene-decor__calque scene-decor__sol"></div>
+              <canvas id="scene-fx"></canvas>
+            </div>
             <!-- Effet de cendre de guerre, joue par-dessus la zone de combat.
                  Vide au repos, efface a la fin de chaque animation. -->
             <canvas id="ash-effect-canvas" aria-hidden="true"></canvas>
@@ -753,7 +765,7 @@
                 <p class="event-banner__text" id="event-banner-text"></p>
               </div>
             </div>
-            <div class="combat-lane">
+            <div class="combat-lane combat-lane--joueur">
               <div class="fighter-stage">
                 <canvas id="player-sprite" class="fighter-sprite" aria-hidden="true"></canvas>
               </div>
@@ -774,7 +786,7 @@
               <div id="player-status-container" class="status-container"></div>
             </div>
 
-            <div class="combat-lane">
+            <div class="combat-lane combat-lane--ennemi">
               <div class="fighter-stage fighter-stage--enemy">
                 <canvas id="enemy-sprite" class="fighter-sprite" aria-hidden="true"></canvas>
                 <div id="enemy-emblem" class="fighter-emblem" aria-hidden="true"></div>
