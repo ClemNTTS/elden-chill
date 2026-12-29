@@ -124,7 +124,7 @@ export const BLESSINGS = {
     id: "grace_of_mire",
     name: "Bénédiction des Marais",
     description:
-      "Réduit le poison et la putréfaction du biome. Idéal pour les terres corrompues.",
+      "Réduit le poison et la putréfaction de la zone. Idéal pour les terres corrompues.",
     detailedDescription:
       "+3 Résistance Poison, +4 Résistance Putréfaction, +20 Armure effective pendant l'expédition.",
     applyToStats: (stats) => {
@@ -287,7 +287,7 @@ export const PREP_CONSUMABLES = {
   ember_ward: {
     id: "ember_ward",
     name: "Onguent anti-braise",
-    description: "Etouffe les braises et les flammes du biome.",
+    description: "Etouffe les braises et les flammes de la zone.",
     detailedDescription:
       "Reduit de 10% les degats recus des boss pendant la prochaine expedition et donne +20 d'armure.",
     onRunStart: () =>
@@ -512,7 +512,7 @@ export const EVENT_DEFS = {
       addJournalEntry(
         "event",
         "Autel oublié",
-        "Un autel de fortune dissipe vos maux et laisse une grâce protectrice active pour cette sortie.",
+        "Un autel de fortune dissipe vos maux et laisse une grâce protectrice active pour cette expedition.",
         biomeId,
       );
       let unlockText = "";
@@ -549,7 +549,7 @@ export const EVENT_DEFS = {
       return {
         applyHazard: dominant,
         hazardValue: dominant === "gel" ? 5 : 2,
-        log: `Un piège du biome vous entaille et diffuse ${HAZARD_LABELS[dominant] || dominant}. (-${damage} PV)`,
+        log: `Un piège de la zone vous entaille et diffuse ${HAZARD_LABELS[dominant] || dominant}. (-${damage} PV)`,
       };
     },
   },
@@ -638,7 +638,7 @@ Object.assign(EVENT_DEFS, {
         biomeId,
       );
       return {
-        log: `Un marchand errant vous achete votre surplus : +${runes} runes, et +15% de runes pour la sortie.`,
+        log: `Un marchand errant vous achete votre surplus : +${runes} runes, et +15% de runes pour l'expedition.`,
       };
     },
   },

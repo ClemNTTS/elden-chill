@@ -158,7 +158,7 @@ export const requestRebirth = async () => {
     `Renaitre pour la ${next}e fois ?`,
     "",
     "Vous perdez : niveau, statistiques, points critiques, runes,",
-    "inventaire, equipement et biomes debloques.",
+    "inventaire, equipement et zones debloquees.",
     "Vous gardez : codex, cendres de guerre, benedictions et atouts.",
     "",
     `Gain permanent : +${Math.round(REBIRTH_RUNE_BONUS * 100)}% de gain de runes`,
@@ -462,7 +462,7 @@ export const verifierDeblocageContrats = () => {
     `Niveau ${CONTRACTS_MIN_LEVEL} : vous debloquez les CONTRATS DE ZONE. ` +
       "Un objectif a la fois, dans une region que vous avez deja traversee, " +
       "paye en runes, en equipement exclusif et — pour les legendaires — en niveau. " +
-      "Le panneau vous attend sur le Hub.",
+      "Le panneau vous attend au camp.",
     "unlock",
   );
   saveGame("deblocage_contrats");
@@ -834,7 +834,7 @@ export const signalerContrat = (
 };
 
 /* ------------------------------------------------------------------ */
-/* Panoplies enregistrees                                             */
+/* Builds enregistres                                             */
 /* ------------------------------------------------------------------ */
 
 /** Liste normalisee, toujours de NB_PANOPLIES entrees. */
@@ -911,13 +911,13 @@ export const renommerPanoplie = async (index) => {
   if (!panoplie) return;
 
   const saisi = await dialogue.saisir(
-    `Nom de la panoplie (${NOM_PANOPLIE_MAX} signes maximum)`,
+    `Nom du build (${NOM_PANOPLIE_MAX} signes maximum)`,
     { defaut: panoplie.nom, max: NOM_PANOPLIE_MAX },
   );
   if (saisi === null) return;
 
   const propre = saisi.trim().slice(0, NOM_PANOPLIE_MAX);
-  panoplie.nom = propre || `Panoplie ${index + 1}`;
+  panoplie.nom = propre || `Build ${index + 1}`;
   saveGame("rename_loadout");
   updateUI();
 };
@@ -928,7 +928,7 @@ export const effacerPanoplie = async (index) => {
   const panoplie = panoplies[index];
   if (!panoplie || panoplie.vide) return;
   if (
-    !(await dialogue.demander(`Effacer la panoplie "${panoplie.nom}" ?`, {
+    !(await dialogue.demander(`Effacer le build "${panoplie.nom}" ?`, {
       valider: "Effacer",
       danger: true,
     }))

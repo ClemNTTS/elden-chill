@@ -110,7 +110,7 @@
         </div>
 
         <nav id="primary-nav" class="primary-nav">
-          <button class="nav-btn" id="nav-hub" type="button" onclick="navigateTo('hub')">Hub</button>
+          <button class="nav-btn" id="nav-hub" type="button" onclick="navigateTo('hub')">Camp</button>
           <button class="nav-btn" type="button" onclick="navigateTo('map')">Carte</button>
           <button class="nav-btn" type="button" onclick="navigateTo('build')">Build</button>
           <button class="nav-btn" type="button" onclick="navigateTo('inventory')">Inventaire</button>
@@ -129,7 +129,7 @@
       <section id="camp-view">
         <section id="screen-hub" class="app-screen">
           <div class="screen-shell">
-            <h2 class="visually-hidden">Hub</h2>
+            <h2 class="visually-hidden">Camp</h2>
 
             <div class="hub-grid">
               <!-- Le depart d'abord : c'est la seule action que le Hub
@@ -177,12 +177,12 @@
                 </div>
 
                 <!--
-                  Panoplies enregistrees.
+                  Builds enregistres.
                   Rendu par ui.js : le contenu depend de ce qui est enregistre.
                 -->
                 <div class="loadouts">
                   <div class="loadouts__head">
-                    <span class="loadouts__title">Panoplies</span>
+                    <span class="loadouts__title">Builds enregistres</span>
                     <span class="loadouts__hint">Enregistrez un build, rechargez-le d'un geste.</span>
                   </div>
                   <div id="loadouts-list" class="loadouts__list"></div>
@@ -233,7 +233,7 @@
                 <div class="section-head">
                   <div>
                     <h3>Atlas de campagne</h3>
-                    <p>Choisissez un biome, lisez ses menaces, puis deployez-vous.</p>
+                    <p>Choisissez une zone, lisez ses menaces, puis partez.</p>
                   </div>
                 <div class="atlas-legend">
                   <span class="legend-chip current">Zone courante</span>
@@ -441,7 +441,7 @@
               <div class="build-side-stack">
                 <div id="preparation-section" class="camp-panel">
                   <h3>Preparation d'expedition</h3>
-                  <p class="panel-copy">Choisissez une benediction persistante et un atout d'expedition pour la prochaine sortie.</p>
+                  <p class="panel-copy">Choisissez une benediction persistante et un atout d'expedition pour la prochaine expedition.</p>
                   <div class="prep-columns">
                     <div>
                       <p class="prep-label">Benediction</p>
@@ -550,7 +550,7 @@
                 <div class="section-head">
                   <div>
                     <h3>Monstres observes</h3>
-                    <p>Escarmouches, elites et signatures biome par biome.</p>
+                    <p>Escarmouches, elites et signatures zone par zone.</p>
                   </div>
                 </div>
                 <div id="codex-monsters" class="codex-list"></div>
@@ -559,7 +559,7 @@
               <section class="camp-panel">
                 <div class="section-head">
                   <div>
-                    <h3>Sets decouverts</h3>
+                    <h3>Panoplies decouvertes</h3>
                     <p>Panoplies deja identifiees par votre inventaire.</p>
                   </div>
                 </div>
@@ -569,7 +569,7 @@
               <section class="camp-panel">
                 <div class="section-head">
                   <div>
-                    <h3>Biomes nettoyes</h3>
+                    <h3>Zones nettoyees</h3>
                     <p>Les routes deja stabilisees pour la campagne.</p>
                   </div>
                 </div>
@@ -901,7 +901,7 @@
 
           <details id="journal-panel" class="battle-panel combat-pli journal-panel">
             <summary>
-              <span>Journal d'exploration</span>
+              <span>Journal d'expedition</span>
               <span class="combat-pli__apercu">evenements, routes, butin</span>
             </summary>
             <div class="journal-filters">

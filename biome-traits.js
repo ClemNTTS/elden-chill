@@ -78,7 +78,7 @@ export const BIOME_TRAITS = {
   sealed_grace: {
     name: "Grace scellee",
     detail:
-      "La Tour coupe le lien : aucun soin, d'aucune source. Votre barre de vie ne remontera pas avant la sortie.",
+      "La Tour coupe le lien : aucun soin, d'aucune source. Votre barre de vie ne remontera pas avant la fin de l'expedition.",
     runBuff: { noHeal: 1 },
   },
 

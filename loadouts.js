@@ -1,5 +1,5 @@
 /*
- * Panoplies enregistrees : trois emplacements de build, rechargeables d'un clic.
+ * Builds enregistres : trois emplacements de build, rechargeables d'un clic.
  *
  * POURQUOI
  *
@@ -34,7 +34,7 @@ const EMPLACEMENTS = ["weapon", "armor", "accessory"];
 
 /** Gabarit d'une panoplie vide. */
 export const panoplieVide = (index = 0) => ({
-  nom: `Panoplie ${index + 1}`,
+  nom: `Build ${index + 1}`,
   weapon: null,
   armor: null,
   accessory: null,

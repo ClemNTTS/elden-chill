@@ -377,7 +377,7 @@ const migrateCritToSkillPoints = (profile) => {
  * niveaux, mais ne pourrait plus jamais en gagner, ce qui est pire qu'une
  * remise a zero parce que rien ne l'explique.
  *
- * On reconstruit depuis les biomes debloques : un biome dont au moins un
+ * On reconstruit depuis les zones debloquees : un biome dont au moins un
  * `unlocks` est ouvert a forcement vu son boss tomber, puisque c'est la
  * victoire qui debloque la suite. La derniere zone atteinte n'est pas comptee,
  * ce qui est le bon sens : son boss est peut-etre encore debout.
@@ -403,7 +403,7 @@ const reconstruireBossVaincus = (profile) => {
    */
   profile.world.legacyLevelFloor = profile.stats?.level || 0;
   console.info(
-    `[save] plafond de progression reconstruit : ${vaincus.length} boss deduits des biomes debloques`,
+    `[save] plafond de progression reconstruit : ${vaincus.length} boss deduits des zones debloquees`,
   );
   return profile;
 };

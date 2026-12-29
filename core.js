@@ -594,7 +594,7 @@ export const handleVictory = (sessionId) => {
     playSfx("bossDown");
     addJournalEntry(
       "checkpoint",
-      "Biome nettoye",
+      "Zone nettoyee",
       `${currentBiome.name} cede enfin. Les routes changent autour de vous.`,
       gameState.world.currentBiome,
     );
@@ -625,7 +625,7 @@ export const handleVictory = (sessionId) => {
        * renderEndgamePanel dans ui.js).
        */
       afficherAvis(
-        "La Bete d'Elden est tombee : vous avez termine le jeu. La Renaissance et les Epreuves sont ouvertes dans le Hub, cadre Fin de partie.",
+        "La Bete d'Elden est tombee : vous avez termine le jeu. La Renaissance et les Epreuves sont ouvertes au camp, cadre Fin de partie.",
         "unlock",
       );
       addJournalEntry(
@@ -658,7 +658,7 @@ export const handleVictory = (sessionId) => {
           gameState.world.unlockedBiomes.push(biomeId);
           addJournalEntry(
             "unlock",
-            "Nouveau biome",
+            "Nouvelle zone",
             `${BIOMES[biomeId].name} rejoint votre atlas de campagne.`,
             biomeId,
           );
@@ -812,7 +812,7 @@ const handleCampfireEvent = (sessionId) => {
     addJournalEntry(
       "checkpoint",
       "Site de grace",
-      "Vous sécurisez vos runes et reformez votre souffle avant la seconde moitié du biome.",
+      "Vous sécurisez vos runes et reformez votre souffle avant la seconde moitié de la zone.",
       gameState.world.currentBiome,
     );
     nextEncounter(sessionId);
@@ -979,7 +979,7 @@ export const startExploration = (biomeId) => {
   document.getElementById("current-biome-text").innerText = biome.name;
   addJournalEntry(
     "departure",
-    "Depart de biome",
+    "Depart d'expedition",
     `Vous entrez dans ${biome.name}. Dangers dominants : ${describeHazards(biomeId)}.`,
     biomeId,
   );

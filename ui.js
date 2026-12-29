@@ -762,7 +762,7 @@ const updateContractDisplay = () => {
 };
 
 /*
- * Panoplies enregistrees.
+ * Builds enregistres.
  *
  * Trois cartes. Une panoplie remplie montre son nom, ses pieces et deux
  * actions ; un emplacement vide ne montre qu'un bouton d'enregistrement, pour
@@ -2062,7 +2062,7 @@ const renderEndgamePanel = () => {
           type="button"
           onclick="startTrial('${trial.id}')"
           ${locked ? "disabled" : ""}
-          title="${locked ? "Terminez le biome final de ce cycle pour y acceder" : "Aucun butin, aucune rune : l'exploit seul"}"
+          title="${locked ? "Terminez la zone finale de ce cycle pour y acceder" : "Aucun butin, aucune rune : l'exploit seul"}"
         >${done ? "Recommencer" : "Affronter"}</button>
       </div>
     `;
@@ -2110,8 +2110,8 @@ const renderEndgamePanel = () => {
       <p class="panel-copy">
         ${
           ready
-            ? `Renaitre remet le niveau, les statistiques, l'inventaire et les biomes a zero. Vous conservez le codex, les cendres de guerre et les deblocages de preparation. En echange : <strong>+${Math.round(REBIRTH_RUNE_BONUS * 100)}% de gain de runes</strong> et <strong>+${REBIRTH_LEVEL_BONUS} au niveau maximum</strong>, de facon permanente.`
-            : "Terminez le dernier biome de ce cycle pour rouvrir la Renaissance."
+            ? `Renaitre remet le niveau, les statistiques, l'inventaire et les zones a zero. Vous conservez le codex, les cendres de guerre et les deblocages de preparation. En echange : <strong>+${Math.round(REBIRTH_RUNE_BONUS * 100)}% de gain de runes</strong> et <strong>+${REBIRTH_LEVEL_BONUS} au niveau maximum</strong>, de facon permanente.`
+            : "Terminez la derniere zone de ce cycle pour rouvrir la Renaissance."
         }
       </p>
       <button
@@ -2273,7 +2273,7 @@ const renderHubFocus = () => {
         <span class="panel-kicker">Prochaine expedition</span>
         <span class="panel-note">${guide?.chapter || "Campagne"} · ${guide?.region || "Inconnu"}</span>
       </div>
-      <h3 class="hub-focus-card__title">${biome?.name || "Biome inconnu"}</h3>
+      <h3 class="hub-focus-card__title">${biome?.name || "Zone inconnue"}</h3>
       <p class="screen-copy">${guide?.focus || "Aucune recommandation disponible."}</p>
       <div class="hub-depart__faits">
         <span class="hub-fait">
@@ -3225,7 +3225,7 @@ const renderBiomeDetail = (biomeId) => {
     <p class="biome-focus">${guide?.focus || "Aucune recommandation disponible."}</p>
     <div class="biome-detail-actions">
       <button id="start-selected-biome" ${!isUnlocked || gameState.world.isExploring ? "disabled" : ""}>
-        ${isUnlocked ? "Explorer cette zone" : "Zone pas encore debloquee"}
+        ${isUnlocked ? "Partir en expedition" : "Zone pas encore debloquee"}
       </button>
       <span class="detail-path-role">${guide?.pathRole || ""}</span>
     </div>
@@ -3344,7 +3344,7 @@ const renderPreparationDisplay = () => {
     createEmptyPrepOption({
       title: "Aucun atout",
       description: "Conserver ses outils et partir sans atout d'expedition.",
-      details: "Aucun modificateur de run n'est applique au depart.",
+      details: "Aucun modificateur d'expedition n'est applique au depart.",
       active: !gameState.preparation?.selectedConsumableId,
       onClick: () => selectPreparationConsumable(null),
     }),
@@ -3514,7 +3514,7 @@ const renderCodexBosses = (root) => {
             const vu = estVu(entree);
             const idVu = entree.ids.find((id) => vus[id]) || entree.id;
             const zone = vu
-              ? BIOMES[vus[idVu]?.biomeId]?.name || "Biome inconnu"
+              ? BIOMES[vus[idVu]?.biomeId]?.name || "Zone inconnue"
               : "Non rencontré";
             return `
               <article class="codex-boss ${vu ? "is-seen" : "is-unknown"}" data-boss="${entree.id}">
@@ -3595,7 +3595,7 @@ const updateCodexDisplay = () => {
       title: MONSTERS[monsterId]?.name || monsterId,
       meta:
         BIOMES[gameState.codex.monstersSeen[monsterId].biomeId]?.name ||
-        "Biome inconnu",
+        "Zone inconnue",
       copy: MONSTERS[monsterId]?.isRare
         ? "Elite rencontre"
         : "Menace repertoriee",
@@ -3624,10 +3624,10 @@ const updateCodexDisplay = () => {
       return {
         title: info.biome?.name || biomeId,
         meta: info.guide ? getBiomePowerBand(info.id) : "",
-        copy: info.guide ? describeHazards(biomeId) : "Biome nettoye",
+        copy: info.guide ? describeHazards(biomeId) : "Zone nettoyee",
       };
     }),
-    "Aucun biome entierement nettoye pour le moment.",
+    "Aucune zone entierement nettoyee pour le moment.",
   );
 
   renderList(
