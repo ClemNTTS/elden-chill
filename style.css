@@ -3461,8 +3461,7 @@ button:disabled {
   padding-right: 4px;
 }
 
-.journal-entry,
-.codex-entry {
+.journal-entry {
   padding: 12px 14px;
   border: 1px solid var(--border);
   background: var(--surface-muted);
@@ -3475,8 +3474,7 @@ button:disabled {
   margin-bottom: 6px;
 }
 
-.journal-entry p,
-.codex-entry p {
+.journal-entry p {
   margin: 0;
   color: var(--text-soft);
 }
@@ -3485,36 +3483,6 @@ button:disabled {
 .codex-empty {
   color: var(--text-soft);
   margin: 0;
-}
-
-.codex-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px;
-}
-
-.codex-span {
-  grid-column: 1 / -1;
-}
-
-.codex-list {
-  display: grid;
-  gap: 10px;
-  max-height: 320px;
-  overflow-y: auto;
-  padding-right: 4px;
-}
-
-.codex-entry strong,
-.codex-entry span {
-  display: block;
-}
-
-.codex-entry span {
-  margin-top: 4px;
-  margin-bottom: 6px;
-  color: var(--text-soft);
-  font-size: var(--t-sm);
 }
 
 @keyframes screenShake {
@@ -3551,7 +3519,6 @@ button:disabled {
   .hub-grid,
   .map-screen-grid,
   .build-grid,
-  .codex-grid,
   .options-grid,
   .hero-stats__head,
   .hub-focus-card__stats {
@@ -5390,20 +5357,6 @@ button:disabled {
 }
 
 /* Codex : galerie des boss, silhouettes pour ceux qu'on n'a pas croises. */
-#codex-bosses {
-  max-height: 560px;
-}
-
-.codex-boss-count {
-  margin: 0 0 4px;
-  font-size: var(--t-sm);
-  color: var(--text-soft);
-}
-
-.codex-boss-count strong {
-  color: var(--accent);
-}
-
 .codex-boss-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
@@ -6519,15 +6472,6 @@ body.bilan-ouvert {
   display: none;
 }
 
-/*
- * Codex : les listes prennent la hauteur de l'ecran, pas 320px. Dans un
- * panneau de 480px la liste des monstres n'en montrait que trois, avec un
- * ascenseur a l'interieur d'une page qui defile deja.
- */
-.codex-list {
-  max-height: min(62vh, 640px);
-}
-
 /* Les listes deroulantes suivent la charte : le blanc natif du navigateur
    etait le seul aplat clair de tout le jeu. */
 select {
@@ -6718,6 +6662,215 @@ select option {
     background: var(--active-btn);
     border-color: var(--accent);
     color: var(--accent);
+  }
+}
+
+/*
+ * Codex : cinq onglets qui portent chacun leur compte et leur jauge. La barre
+ * d'onglets EST le resume de la progression. Aucun ascenseur interieur : une
+ * seule collection a l'ecran, et c'est la page qui defile.
+ */
+.codex-onglets {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.codex-onglet {
+  display: grid;
+  gap: 4px;
+  padding: 10px 12px;
+  text-align: left;
+}
+
+.codex-onglet__nom {
+  font-family: var(--header-font);
+  font-size: var(--t-md);
+}
+
+.codex-onglet__compte {
+  font-size: var(--t-sm);
+  color: var(--text-soft);
+}
+
+.codex-onglet__compte strong {
+  color: var(--accent);
+}
+
+.codex-onglet__jauge {
+  display: block;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--surface-well);
+  overflow: hidden;
+}
+
+.codex-onglet__jauge span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+
+.codex-onglet[aria-selected="true"] {
+  border-color: var(--accent);
+  background: var(--surface-muted);
+  color: var(--accent);
+}
+
+.codex-phrase {
+  margin: 0 0 14px;
+  color: var(--text-soft);
+}
+
+.codex-boss__stats {
+  font-size: var(--t-xs);
+  color: var(--text-soft);
+}
+
+.codex-boss__elite {
+  padding: 1px 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: var(--t-xs);
+  color: var(--accent);
+}
+
+.codex-panoplies,
+.codex-fiches {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 12px;
+}
+
+.codex-panoplie,
+.codex-fiche {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-muted);
+}
+
+.codex-panoplie__nom,
+.codex-fiche > strong {
+  font-family: var(--header-font);
+  font-size: var(--t-md);
+  color: var(--text);
+}
+
+.codex-panoplie ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.codex-piece {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-faint);
+}
+
+/* Une piece que vous tenez se lit en clair ; les autres restent a trouver. */
+.codex-piece.est-possedee {
+  color: var(--text);
+}
+
+.codex-piece:not(.est-possedee) .item-icon {
+  opacity: 0.45;
+}
+
+.codex-panoplie__bonus {
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  font-size: var(--t-sm);
+  color: var(--text-soft);
+}
+
+.codex-panoplie__bonus strong {
+  margin-right: 6px;
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+.codex-panoplie.is-unknown {
+  background: none;
+}
+
+.codex-panoplie.is-unknown .codex-panoplie__nom {
+  letter-spacing: 0.2em;
+  color: var(--text-faint);
+}
+
+.codex-panoplie__vide {
+  margin: 0;
+  font-size: var(--t-sm);
+  color: var(--text-faint);
+}
+
+.codex-fiche dl {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+}
+
+.codex-fiche dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: var(--t-sm);
+}
+
+.codex-fiche dt {
+  color: var(--text-faint);
+}
+
+.codex-fiche dd {
+  margin: 0;
+  text-align: right;
+  color: var(--text);
+}
+
+/* Meme code couleur que la banniere d'evenement en expedition. */
+.codex-fiche--evenement {
+  border-left-width: 3px;
+}
+
+.codex-fiche--evenement[data-tone="gain"] {
+  border-left-color: var(--accent);
+}
+
+.codex-fiche--evenement[data-tone="grace"] {
+  border-left-color: var(--success);
+}
+
+.codex-fiche--evenement[data-tone="danger"] {
+  border-left-color: var(--danger-fill);
+}
+
+@media (max-width: 640px) {
+  /* Cinq onglets ne tiennent pas en ligne : ils defilent, sans retour a la
+     ligne, pour que la galerie reste en haut de l'ecran. */
+  .codex-onglets {
+    grid-template-columns: repeat(5, minmax(104px, 1fr));
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+
+  /* Trois creatures par ligne : a deux, les 131 monstres faisaient 66 rangs. */
+  .codex-boss-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .codex-boss__sprite {
+    width: 64px;
+    height: 64px;
   }
 }
 

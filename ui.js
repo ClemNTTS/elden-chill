@@ -469,9 +469,7 @@ import {
   applyPreparationStats,
   buildEnemyIntent,
   describeHazards,
-  getCodexBiomeInfo,
   getItemRarity,
-  getKnownCodexBiomes,
   syncCodexFromInventory,
 } from "./systems.js";
 import {
@@ -3612,45 +3610,67 @@ const updateJournalDisplay = () => {
 };
 
 /*
- * Galerie des boss du Codex. Tous les boss du jeu y figurent : ceux qui n'ont
- * pas encore ete croises restent en silhouette noire, sans nom. Un boss
- * rencontre depuis la derniere visite du Codex se revele sous les yeux du
- * joueur.
+ * Codex.
+ *
+ * Cinq collections, une seule a l'ecran : l'onglet porte le compte (« 3 / 131 »),
+ * si bien que la barre d'onglets est aussi le resume de la progression. Avant,
+ * cinq panneaux s'empilaient, chacun avec son ascenseur dans une page qui
+ * defilait deja, et rien ne disait combien il restait a decouvrir.
+ *
+ * Boss, monstres et panoplies montrent TOUT, l'inconnu en silhouette : on voit
+ * ce qui manque. Zones et evenements ne listent que le connu, avec leur compte.
  */
-const zoneDuBoss = (() => {
+const zoneDuMonstre = (() => {
   let cache = null;
-  return (bossId) => {
+  return (monstreId) => {
     if (!cache) {
       cache = new Map();
       BIOME_ORDER.forEach((biomeId) => {
-        const boss = BIOMES[biomeId]?.boss;
-        if (boss && !cache.has(boss)) cache.set(boss, biomeId);
+        const biome = BIOMES[biomeId];
+        if (!biome) return;
+        const ids = [
+          ...(biome.monsters || []),
+          ...(biome.rareMonsters || []),
+          biome.boss,
+        ];
+        for (const id of ids) {
+          if (id && !cache.has(id)) cache.set(id, biomeId);
+        }
       });
     }
-    return cache.get(bossId);
+    return cache.get(monstreId);
   };
 })();
 
-const listeBossCodex = () => {
-  // Deux entrees partagent parfois un nom (deux phases d'un meme boss) :
-  // une seule carte par nom, rencontree si l'une des deux l'est.
-  const parNom = new Map();
-  Object.entries(MONSTERS).forEach(([id, monstre]) => {
-    if (!monstre.isBoss) return;
-    const entree = parNom.get(monstre.name);
-    if (entree) entree.ids.push(id);
-    else parNom.set(monstre.name, { id, name: monstre.name, ids: [id] });
-  });
-  const rang = (entree) => {
-    const zone = entree.ids.map(zoneDuBoss).find(Boolean);
-    const i = zone ? BIOME_ORDER.indexOf(zone) : -1;
-    return i < 0 ? 999 : i;
+/**
+ * Les creatures d'une galerie, dans l'ordre de la campagne. Deux entrees
+ * partagent parfois un nom (deux phases d'un boss, trois « Soldat d'Exil ») :
+ * une seule carte par nom, rencontree si l'une d'elles l'est.
+ */
+const listeCreaturesCodex = (() => {
+  const cache = new Map();
+  return (boss) => {
+    if (cache.has(boss)) return cache.get(boss);
+    const parNom = new Map();
+    Object.entries(MONSTERS).forEach(([id, monstre]) => {
+      if (Boolean(monstre.isBoss) !== boss) return;
+      const entree = parNom.get(monstre.name);
+      if (entree) entree.ids.push(id);
+      else parNom.set(monstre.name, { id, name: monstre.name, ids: [id] });
+    });
+    const rang = (entree) => {
+      const zone = entree.ids.map(zoneDuMonstre).find(Boolean);
+      const i = zone ? BIOME_ORDER.indexOf(zone) : -1;
+      return i < 0 ? BIOME_ORDER.length : i;
+    };
+    const liste = [...parNom.values()].sort((a, b) => rang(a) - rang(b));
+    cache.set(boss, liste);
+    return liste;
   };
-  return [...parNom.values()].sort((a, b) => rang(a) - rang(b));
-};
+})();
 
-const dessinerBossCodex = async (canvas, bossId) => {
-  const visual = getMonsterVisual(bossId);
+const dessinerCreatureCodex = async (canvas, monstreId) => {
+  const visual = getMonsterVisual(monstreId);
   try {
     const planche = await getTintedSheet(
       visual.archetype,
@@ -3677,59 +3697,243 @@ const dessinerBossCodex = async (canvas, bossId) => {
   }
 };
 
-const renderCodexBosses = (root) => {
-  const vus = gameState.codex?.bossesSeen || {};
-  const liste = listeBossCodex();
-  const estVu = (entree) => entree.ids.some((id) => vus[id]);
-  const signature = liste.map((e) => (estVu(e) ? 1 : 0)).join("");
+const creaturesVues = (boss) =>
+  (boss ? gameState.codex?.bossesSeen : gameState.codex?.monstersSeen) || {};
 
-  if (root.dataset.signature !== signature) {
-    root.dataset.signature = signature;
-    const total = liste.length;
-    const rencontres = liste.filter(estVu).length;
-    root.innerHTML = `
-      <p class="codex-boss-count"><strong>${rencontres}</strong> / ${total} boss rencontrés</p>
-      <div class="codex-boss-grid">
-        ${liste
-          .map((entree) => {
-            const vu = estVu(entree);
-            const idVu = entree.ids.find((id) => vus[id]) || entree.id;
-            const zone = vu
-              ? BIOMES[vus[idVu]?.biomeId]?.name || "Zone inconnue"
-              : "Non rencontré";
-            return `
-              <article class="codex-boss ${vu ? "is-seen" : "is-unknown"}" data-boss="${entree.id}">
-                <canvas class="codex-boss__sprite" width="96" height="96" aria-hidden="true"></canvas>
-                <strong class="codex-boss__name">${vu ? echapperHtml(entree.name) : "???"}</strong>
-                <span class="codex-boss__zone">${echapperHtml(zone)}</span>
-              </article>`;
-          })
-          .join("")}
-      </div>`;
-    root.querySelectorAll(".codex-boss").forEach((carte) => {
-      dessinerBossCodex(carte.querySelector("canvas"), carte.dataset.boss);
-    });
-  }
+const estCreatureVue = (entree, vus) => entree.ids.some((id) => vus[id]);
 
-  // Revelation des nouveaux venus, seulement Codex ouvert.
+const carteCreatureCodex = (entree, vus) => {
+  const vu = estCreatureVue(entree, vus);
+  const idVu = entree.ids.find((id) => vus[id]) || entree.id;
+  const monstre = MONSTERS[idVu];
+  const zone = vu
+    ? BIOMES[vus[idVu]?.biomeId]?.name || "Zone inconnue"
+    : "Non rencontré";
+  const etiquette = vu && monstre?.isRare ? "Élite" : "";
+  return `
+    <article class="codex-boss ${vu ? "is-seen" : "is-unknown"}" data-creature="${entree.id}">
+      <canvas class="codex-boss__sprite" width="96" height="96" aria-hidden="true"></canvas>
+      <strong class="codex-boss__name">${vu ? echapperHtml(entree.name) : "???"}</strong>
+      <span class="codex-boss__zone">${echapperHtml(zone)}</span>
+      ${
+        vu
+          ? `<span class="codex-boss__stats">PV ${formatNumber(monstre.hp)} · Attaque ${formatNumber(monstre.atk)}</span>`
+          : ""
+      }
+      ${etiquette ? `<span class="codex-boss__elite">${etiquette}</span>` : ""}
+    </article>`;
+};
+
+const renderGalerieCodex = (root, boss) => {
+  const vus = creaturesVues(boss);
+  const liste = listeCreaturesCodex(boss);
+  root.innerHTML = `<div class="codex-boss-grid">${liste
+    .map((entree) => carteCreatureCodex(entree, vus))
+    .join("")}</div>`;
+  root.querySelectorAll(".codex-boss").forEach((carte) => {
+    dessinerCreatureCodex(
+      carte.querySelector("canvas"),
+      carte.dataset.creature,
+    );
+  });
+  if (boss) revelerNouveauxBoss(root, liste, vus);
+};
+
+/** Un boss rencontre depuis la derniere visite se revele sous les yeux. */
+const revelerNouveauxBoss = (root, liste, vus) => {
   const ui = ensureUiState();
-  const vusMaintenant = liste.filter(estVu).map((e) => e.id);
-  if (!Array.isArray(ui.bossRevelesCodex)) {
-    ui.bossRevelesCodex = vusMaintenant;
+  const vusMaintenant = liste
+    .filter((entree) => estCreatureVue(entree, vus))
+    .map((entree) => entree.id);
+  const deja = new Set(ui.bossRevelesCodex || vusMaintenant);
+  ui.bossRevelesCodex = vusMaintenant;
+  vusMaintenant
+    .filter((id) => !deja.has(id))
+    .forEach((id, rang) => {
+      const carte = root.querySelector(`.codex-boss[data-creature="${id}"]`);
+      if (!carte) return;
+      carte.style.animationDelay = `${rang * 180}ms`;
+      carte.classList.add("is-revealing");
+      retirerApresAnimation(carte, "is-revealing");
+    });
+};
+
+const piecesDePanoplie = (() => {
+  let cache = null;
+  return (setId) => {
+    if (!cache) {
+      cache = new Map();
+      Object.entries(ITEMS).forEach(([id, item]) => {
+        if (!item.set) return;
+        if (!cache.has(item.set)) cache.set(item.set, []);
+        cache.get(item.set).push(id);
+      });
+    }
+    return cache.get(setId) || [];
+  };
+})();
+
+const renderPanopliesCodex = (root) => {
+  const vues = gameState.codex?.setsSeen || {};
+  const possedes = new Set(gameState.inventory.map((item) => item.id));
+  const ids = Object.keys(ITEM_SETS).sort(
+    (a, b) => Number(Boolean(vues[b])) - Number(Boolean(vues[a])),
+  );
+  root.innerHTML = `<div class="codex-panoplies">${ids
+    .map((setId) => {
+      if (!vues[setId]) {
+        return `
+          <article class="codex-panoplie is-unknown">
+            <strong class="codex-panoplie__nom">???</strong>
+            <p class="codex-panoplie__vide">Panoplie non identifiée.</p>
+          </article>`;
+      }
+      const set = ITEM_SETS[setId];
+      const pieces = piecesDePanoplie(setId)
+        .map((id) => {
+          const tenu = possedes.has(id);
+          return `
+            <li class="codex-piece ${tenu ? "est-possedee" : ""}">
+              ${iconMarkup(getItemIcon(id), { scale: 2, frame: "item-icon", label: ITEMS[id].name })}
+              <span>${echapperHtml(ITEMS[id].name)}</span>
+            </li>`;
+        })
+        .join("");
+      const bonus = Object.entries(set.bonuses || {})
+        .map(
+          ([palier, effet]) => `
+            <li><strong>${palier} pièces</strong> ${effet.desc || ""}</li>`,
+        )
+        .join("");
+      return `
+        <article class="codex-panoplie">
+          <strong class="codex-panoplie__nom">${echapperHtml(set.name)}</strong>
+          <ul class="codex-panoplie__pieces">${pieces}</ul>
+          <ul class="codex-panoplie__bonus">${bonus}</ul>
+        </article>`;
+    })
+    .join("")}</div>`;
+};
+
+const zonesDuCodex = () =>
+  BIOME_ORDER.filter((id) => BIOMES[id] && !BIOMES[id].isTrial);
+
+const renderZonesCodex = (root) => {
+  const nettoyees = gameState.codex?.biomesCleared || {};
+  const lignes = zonesDuCodex().filter((id) => nettoyees[id]);
+  if (!lignes.length) {
+    root.innerHTML = `<p class="codex-empty">Aucune zone entièrement nettoyée pour le moment.</p>`;
     return;
   }
-  if (ui.currentScreen !== "codex") return;
-  const deja = new Set(ui.bossRevelesCodex);
-  const nouveaux = vusMaintenant.filter((id) => !deja.has(id));
-  if (!nouveaux.length) return;
-  ui.bossRevelesCodex = vusMaintenant;
-  nouveaux.forEach((id, rang) => {
-    const carte = root.querySelector(`.codex-boss[data-boss="${id}"]`);
-    if (!carte) return;
-    carte.style.animationDelay = `${rang * 180}ms`;
-    carte.classList.add("is-revealing");
-    retirerApresAnimation(carte, "is-revealing");
-  });
+  root.innerHTML = `<div class="codex-fiches">${lignes
+    .map((biomeId) => {
+      const biome = BIOMES[biomeId];
+      const boss = MONSTERS[biome.boss]?.name;
+      return `
+        <article class="codex-fiche">
+          <strong>${echapperHtml(biome.name)}</strong>
+          <dl>
+            <div><dt>Puissance</dt><dd>${getBiomePowerBand(biomeId)}</dd></div>
+            <div><dt>Afflictions</dt><dd>${describeHazards(biomeId)}</dd></div>
+            ${boss ? `<div><dt>Boss</dt><dd>${echapperHtml(boss)}</dd></div>` : ""}
+          </dl>
+        </article>`;
+    })
+    .join("")}</div>`;
+};
+
+/** Le genre d'un evenement, dit en clair. La cle interne s'affichait telle quelle. */
+const GENRE_EVENEMENT = {
+  gain: "Aubaine",
+  grace: "Faveur",
+  danger: "Menace",
+  route: "Détour",
+};
+
+const renderEvenementsCodex = (root) => {
+  const vus = gameState.codex?.eventsSeen || {};
+  const ids = Object.keys(vus).filter((id) => EVENT_DEFS[id]);
+  if (!ids.length) {
+    root.innerHTML = `<p class="codex-empty">Aucun événement noté pour le moment.</p>`;
+    return;
+  }
+  root.innerHTML = `<div class="codex-fiches">${ids
+    .map((id) => {
+      const ton = TON_PAR_GENRE[EVENT_DEFS[id].kind] || "route";
+      return `
+        <article class="codex-fiche codex-fiche--evenement" data-tone="${ton}">
+          <strong>${echapperHtml(EVENT_DEFS[id].title)}</strong>
+          <dl>
+            <div><dt>Genre</dt><dd>${GENRE_EVENEMENT[ton]}</dd></div>
+            <div><dt>Première fois</dt><dd>${echapperHtml(BIOMES[vus[id].biomeId]?.name || "Zone inconnue")}</dd></div>
+          </dl>
+        </article>`;
+    })
+    .join("")}</div>`;
+};
+
+const compterVues = (boss) => {
+  const vus = creaturesVues(boss);
+  const liste = listeCreaturesCodex(boss);
+  return [liste.filter((e) => estCreatureVue(e, vus)).length, liste.length];
+};
+
+/** Les onglets, dans l'ordre. `compte` renvoie [connus, total]. */
+const ONGLETS_CODEX = [
+  {
+    cle: "boss",
+    nom: "Boss",
+    phrase:
+      "Les grands murs de la campagne. Une silhouette = pas encore croisé.",
+    compte: () => compterVues(true),
+    rendre: (root) => renderGalerieCodex(root, true),
+  },
+  {
+    cle: "monstres",
+    nom: "Monstres",
+    phrase: "Tout ce qui se bat dans les zones, dans l'ordre de la campagne.",
+    compte: () => compterVues(false),
+    rendre: (root) => renderGalerieCodex(root, false),
+  },
+  {
+    cle: "panoplies",
+    nom: "Panoplies",
+    phrase: "Une panoplie se révèle dès que vous trouvez l'une de ses pièces.",
+    compte: () => [
+      Object.keys(gameState.codex?.setsSeen || {}).filter((id) => ITEM_SETS[id])
+        .length,
+      Object.keys(ITEM_SETS).length,
+    ],
+    rendre: renderPanopliesCodex,
+  },
+  {
+    cle: "zones",
+    nom: "Zones",
+    phrase: "Les zones dont le boss est tombé.",
+    compte: () => {
+      const nettoyees = gameState.codex?.biomesCleared || {};
+      const zones = zonesDuCodex();
+      return [zones.filter((id) => nettoyees[id]).length, zones.length];
+    },
+    rendre: renderZonesCodex,
+  },
+  {
+    cle: "evenements",
+    nom: "Événements",
+    phrase: "Ce qui peut survenir entre deux combats.",
+    compte: () => [
+      Object.keys(gameState.codex?.eventsSeen || {}).filter(
+        (id) => EVENT_DEFS[id],
+      ).length,
+      Object.keys(EVENT_DEFS).length,
+    ],
+    rendre: renderEvenementsCodex,
+  },
+];
+
+window.setCodexOnglet = (cle) => {
+  ensureUiState().codexOnglet = cle;
+  updateCodexDisplay();
 };
 
 const updateCodexDisplay = () => {
@@ -3742,85 +3946,43 @@ const updateCodexDisplay = () => {
    * un ecran qu'un nouveau joueur ne peut meme pas ouvrir. navigateTo()
    * redessine a l'ouverture.
    */
-  if (ensureUiState().currentScreen !== "codex") return;
-  const bossRoot = document.getElementById("codex-bosses");
-  const monsterRoot = document.getElementById("codex-monsters");
-  const setsRoot = document.getElementById("codex-sets");
-  const biomeRoot = document.getElementById("codex-biomes");
-  const eventsRoot = document.getElementById("codex-events");
-  if (!bossRoot || !monsterRoot || !setsRoot || !biomeRoot || !eventsRoot) {
-    return;
-  }
+  const ui = ensureUiState();
+  if (ui.currentScreen !== "codex") return;
+  const barre = document.getElementById("codex-onglets");
+  const contenu = document.getElementById("codex-contenu");
+  if (!barre || !contenu) return;
 
-  const renderList = (root, rows, emptyLabel) => {
-    root.innerHTML = rows.length
-      ? rows
-          .map(
-            (row) => `
-              <article class="codex-entry">
-                <strong>${row.title}</strong>
-                <span>${row.meta || ""}</span>
-                ${row.copy ? `<p>${row.copy}</p>` : ""}
-              </article>
-            `,
-          )
-          .join("")
-      : `<p class="codex-empty">${emptyLabel}</p>`;
-  };
+  const actif =
+    ONGLETS_CODEX.find((onglet) => onglet.cle === ui.codexOnglet) ||
+    ONGLETS_CODEX[0];
+  const comptes = ONGLETS_CODEX.map((onglet) => onglet.compte());
 
-  renderCodexBosses(bossRoot);
+  /*
+   * On ne redessine que si quelque chose a change : updateUI() repasse ici
+   * plusieurs fois par seconde, et reconstruire la galerie ferait clignoter
+   * une centaine de canvas.
+   */
+  const empreinte = JSON.stringify([
+    actif.cle,
+    comptes,
+    actif.cle === "panoplies" ? gameState.inventory.map((i) => i.id) : 0,
+  ]);
+  if (contenu.dataset.empreinte === empreinte) return;
+  contenu.dataset.empreinte = empreinte;
 
-  renderList(
-    monsterRoot,
-    Object.keys(gameState.codex?.monstersSeen || {}).map((monsterId) => ({
-      title: MONSTERS[monsterId]?.name || monsterId,
-      meta:
-        BIOMES[gameState.codex.monstersSeen[monsterId].biomeId]?.name ||
-        "Zone inconnue",
-      copy: MONSTERS[monsterId]?.isRare
-        ? "Élite rencontrée"
-        : "Menace répertoriée",
-    })),
-    "Aucun monstre consigne pour le moment.",
-  );
+  barre.innerHTML = ONGLETS_CODEX.map((onglet, i) => {
+    const [connus, total] = comptes[i];
+    const choisi = onglet.cle === actif.cle;
+    return `
+      <button type="button" role="tab" class="codex-onglet" aria-selected="${choisi}" onclick="setCodexOnglet('${onglet.cle}')">
+        <span class="codex-onglet__nom">${onglet.nom}</span>
+        <span class="codex-onglet__compte"><strong>${connus}</strong> / ${total}</span>
+        <span class="codex-onglet__jauge"><span style="width: ${total ? Math.round((connus / total) * 100) : 0}%"></span></span>
+      </button>`;
+  }).join("");
 
-  renderList(
-    setsRoot,
-    Object.keys(gameState.codex?.setsSeen || {}).map((setId) => ({
-      title: ITEM_SETS[setId]?.name || setId,
-      meta: "Set découvert",
-      copy: Object.values(ITEMS)
-        .filter((item) => item.set === setId)
-        .map((item) => item.name)
-        .slice(0, 3)
-        .join(" · "),
-    })),
-    "Aucune panoplie identifiée pour le moment.",
-  );
-
-  renderList(
-    biomeRoot,
-    getKnownCodexBiomes().map((biomeId) => {
-      const info = getCodexBiomeInfo(biomeId);
-      return {
-        title: info.biome?.name || biomeId,
-        meta: info.guide ? getBiomePowerBand(info.id) : "",
-        copy: info.guide ? describeHazards(biomeId) : "Zone nettoyée",
-      };
-    }),
-    "Aucune zone entièrement nettoyée pour le moment.",
-  );
-
-  renderList(
-    eventsRoot,
-    Object.keys(gameState.codex?.eventsSeen || {}).map((eventId) => ({
-      title: EVENT_DEFS[eventId]?.title || eventId,
-      meta:
-        BIOMES[gameState.codex.eventsSeen[eventId].biomeId]?.name || "Campagne",
-      copy: EVENT_DEFS[eventId]?.kind || "Événement",
-    })),
-    "Aucun événement note pour le moment.",
-  );
+  contenu.innerHTML = `<p class="codex-phrase">${actif.phrase}</p><div class="codex-corps"></div>`;
+  actif.rendre(contenu.querySelector(".codex-corps"));
 };
 
 const updateCombatPresentation = () => {

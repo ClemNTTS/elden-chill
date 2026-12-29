@@ -1768,8 +1768,7 @@ Trois règles du départ :
 
 *   **Fiche de zone** : six lignes libellé/valeur, plus six boîtes bordées. La
     fiche était si haute que les chapitres passaient sous l'écran.
-*   **Codex** : `.codex-list` prend `min(62vh, 640px)`. À 320px fixes, la liste
-    des monstres n'en montrait que trois dans un panneau de 480px.
+*   **Codex** : repris depuis, voir « Codex » plus bas.
 *   **`select`** est stylé globalement : le blanc natif du navigateur était le
     seul aplat clair du jeu.
 *   **Téléphone : la navigation est une barre fixe en bas** (`max-width:
@@ -1811,3 +1810,30 @@ objets sur dix.
 L'empreinte de `updateInventoryDisplay` contient l'équipement et les gains,
 pas seulement l'inventaire : ils changent sans qu'un objet bouge. Les gains ne
 sont calculés que si l'inventaire est à l'écran.
+
+## Codex (`ONGLETS_CODEX`, `ui.js`)
+
+Cinq collections, une seule à l'écran. Chaque onglet porte son compte et sa
+jauge (« 3 / 131 ») : la barre d'onglets est le résumé de la progression. Cinq
+panneaux s'empilaient auparavant, chacun avec son ascenseur dans une page qui
+défilait déjà, et rien ne disait combien il restait à découvrir.
+
+Boss, monstres et panoplies montrent **tout**, l'inconnu en silhouette ou en
+« ??? ». Zones et événements ne listent que le connu. Une panoplie connue
+affiche ses pièces (celles que le joueur tient en clair, les autres estompées)
+et ses bonus.
+
+Un onglet de plus = une entrée dans `ONGLETS_CODEX` : `compte` renvoie
+`[connus, total]`, `rendre` dessine. `updateCodexDisplay` ne redessine que si
+l'empreinte (onglet, comptes) change : `updateUI()` y repasse plusieurs fois
+par seconde, et reconstruire la galerie ferait clignoter cent canvas.
+
+Deux défauts que l'ancien écran cachait :
+
+*   la puissance d'une zone affichait « Inconnu » : le code lisait `info.id`
+    sur un objet dont le champ s'appelle `biomeId` ;
+*   le genre d'un événement s'affichait par sa clé interne (« route »,
+    « caravane »). Il passe par `TON_PAR_GENRE`, comme la bannière.
+
+Les créatures sont dédoublonnées par **nom affiché** : en anglais deux noms de
+plus se confondent, et le total des monstres passe de 131 à 129.
