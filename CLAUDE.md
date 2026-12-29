@@ -1566,6 +1566,46 @@ Ne jamais relire un texte affiche pour decider quoi faire (`textContent ===`) :
 en anglais il n'a plus la meme valeur. `ui-action-log.js` classe les lignes du
 journal sur le message source, avant affichage, et c'est la bonne facon.
 
+## Hub, carte et butin par build
+
+Le cadre du jeu est **bord a bord** : `#game-container` n'a plus ni largeur
+fixe ni marge. Seul le contenu est borne, par la marge interieure
+(`--largeur-contenu`). Ne pas remettre de `max-width` sur le conteneur : la
+carte du monde est la premiere a en souffrir.
+
+Le Hub tient en une question — « par ou je repars ? » — puis trois colonnes.
+`renderHubFocus` porte la SEULE action principale (`.hub-depart__go`) ;
+`renderHubTodo` liste ce qui merite un geste au camp (objet meilleur, niveau a
+portee, points de critique), chaque ligne avec son bouton. Ne pas y rajouter de
+raccourcis vers les ecrans : la barre de navigation les donne deja, et quatre
+boutons de meme poids etaient ce qui rendait le Hub illisible.
+
+`butin-affinite.js` dit a quel build sert un objet, en lisant le **code** de
+ses crochets et non sa description (traduite, et deja prise en defaut). Une
+statistique LUE designe le build servi (conversion, condition d'activation) ;
+a defaut, celle qui est DONNEE. Un malus (`-=`, `*= 0.75`) ne compte pas. La
+fiche de zone affiche tout le butin avec ces icones, et le filtre « Butin
+pour » remplit les noeuds de la carte ; il part de la dominante du heros.
+
+Deux pieges payes ici :
+
+*   `renderWorldMap` est appele par `updateUI()` plusieurs fois par seconde,
+    carte masquee comprise. Il detruisait et recreait le graphe Cytoscape a
+    chaque passage. Il compare maintenant une empreinte de ce qui se dessine
+    (`empreinteCarte`) et ne reconstruit que si elle change. Tout ce qui doit
+    changer le dessin doit entrer dans cette empreinte.
+*   Un attribut `data-stat` sur un element fait injecter une icone de
+    statistique par `ui.js`. Les boutons du filtre l'utilisaient pour autre
+    chose et affichaient deux icones : ils portent `data-build`.
+
+Les cles `ui.html.N` de `locales/fr.json` sont **positionnelles**. Retirer un
+texte d'`index.html` decale toutes les suivantes : apres
+`extract-strings.mjs --ecrire`, realigner `en.json` par texte francais, pas
+par cle.
+
+La langue est demandee a la premiere partie (`proposerLangue`, `game.js`) :
+seulement si la sauvegarde est neuve ET qu'aucun choix n'est en memoire.
+
 ## Key Functions & Logic
 
 *   `updateUI()` — `ui.js`, central refresh of every visual element from `gameState`.

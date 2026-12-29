@@ -1,6 +1,10 @@
 import {
+  LANGUES,
   applyLocale,
+  langueDejaChoisie,
+  langueDuNavigateur,
   rafraichirNomsSauvegardes,
+  retenirLocale,
   setLocale as setGameLocale,
 } from "./i18n.js";
 import { allumerFeuDeCamp } from "./juice.js";
@@ -359,6 +363,28 @@ const reportSaveLoad = (report) => {
   }
 };
 
+/*
+ * Premiere partie : on demande la langue au lieu de la laisser au fond des
+ * options. Un visiteur anglophone tombait sur un jeu entierement en francais
+ * sans savoir qu'une traduction existait.
+ *
+ * Seulement sur une partie NEUVE et un choix jamais fait : un joueur installe
+ * n'est jamais interrompu. La question est posee dans les deux langues, la
+ * langue du navigateur en premier.
+ */
+const proposerLangue = async (report) => {
+  if (report.status !== "fresh" || langueDejaChoisie()) return;
+  const premiere = langueDuNavigateur();
+  const choix = Object.entries(LANGUES)
+    .map(([valeur, libelle]) => ({ valeur, libelle }))
+    .sort((a, b) => (b.valeur === premiere) - (a.valeur === premiere));
+  const langue = await dialogue.choisir(
+    "Choisissez votre langue · Choose your language",
+    choix,
+  );
+  if (langue) retenirLocale(langue);
+};
+
 window.onload = () => {
   if (handleAutoRefresh()) return;
 
@@ -403,6 +429,8 @@ window.onload = () => {
   // que les contrats existent : le controle n'est pas seulement fait a la
   // montee de niveau.
   verifierDeblocageContrats();
+
+  proposerLangue(report);
 
   const startAudioOnInteraction = () => {
     playCampMusic();

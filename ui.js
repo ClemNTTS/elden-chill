@@ -278,6 +278,11 @@ import { ASHES_OF_WAR } from "./ashes.js";
 import { LANGUES, getLocale } from "./i18n.js";
 import { retirerApresAnimation } from "./juice.js";
 import { conseilsPourBilan, prendreBilanEnAttente } from "./bilan.js";
+import {
+  STATS_DE_BUILD,
+  affinitesBiome,
+  affinitesObjet,
+} from "./butin-affinite.js";
 import { objetsMeilleurs } from "./comparaison.js";
 import { DEBUT, repliConseille, soinDuSansEclat } from "./debut.js";
 import { actualiserAcces, ecranAccessible } from "./deblocage.js";
@@ -1464,6 +1469,11 @@ const updateInventoryEquippedDisplay = () => {
 
 let selectedBiomeId = ensureUiState().selectedBiomeId || "limgrave_west";
 let worldMapGraph = null;
+// Ce que le graphe affiche actuellement : voir renderWorldMap.
+let empreinteCarte = "";
+// Build dont le butin est surligne sur la carte. undefined = pas encore
+// decide (on prendra la dominante du heros), null = aucun surlignage.
+let filtreButin;
 
 const getKnownBiomeIds = () => {
   const unlocked = new Set(gameState.world.unlockedBiomes || []);
@@ -2241,44 +2251,65 @@ const renderHubFocus = () => {
   const biome = BIOMES[biomeId];
   const guide = BIOME_GUIDE[biomeId];
   const isUnlocked = gameState.world.unlockedBiomes.includes(biomeId);
-  const nextRoute = (biome?.unlocks || [])
-    .map((id) => BIOMES[id]?.name)
-    .filter(Boolean)
-    .slice(0, 2)
-    .join(", ");
+  const danger = getDangerRelatif(biomeId, gameState.stats?.level || 0);
+  const carteOuverte = ecranAccessible("map");
+  const butin = butinParBuildMarkup(biomeId);
+  // Le joueur a choisi une autre zone que celle de son niveau : on lui laisse
+  // un retour d'un geste, sans lui reprendre son choix.
+  const conseil =
+    suggestedId !== biomeId ? BIOMES[suggestedId]?.name || "" : "";
 
+  /*
+   * Une seule carte, une seule action principale.
+   *
+   * L'ancienne version s'appelait « Biome recommande » alors qu'elle montrait
+   * la zone SELECTIONNEE, et son bouton de depart avait le meme poids que
+   * « Voir la carte detaillee » et que quatre raccourcis poses a cote. Rien ne
+   * disait par ou commencer.
+   */
   card.innerHTML = `
-    <div class="panel-topline">
-      <span class="panel-kicker">Biome recommande</span>
-      <span class="panel-note">${guide?.chapter || "Campagne"} · ${guide?.region || "Inconnu"}</span>
-    </div>
-    <div>
+    <div class="hub-depart__info">
+      <div class="panel-topline">
+        <span class="panel-kicker">Prochaine expedition</span>
+        <span class="panel-note">${guide?.chapter || "Campagne"} · ${guide?.region || "Inconnu"}</span>
+      </div>
       <h3 class="hub-focus-card__title">${biome?.name || "Biome inconnu"}</h3>
       <p class="screen-copy">${guide?.focus || "Aucune recommandation disponible."}</p>
+      <div class="hub-depart__faits">
+        <span class="hub-fait">
+          <span class="detail-label">Puissance</span>
+          <strong>${getBiomePowerBand(biomeId)}</strong>
+        </span>
+        <span class="hub-fait">
+          <span class="detail-label">Danger</span>
+          <span class="danger-badge danger-${danger.cle}">${echapperHtml(danger.libelle)}</span>
+        </span>
+        <span class="hub-fait">
+          <span class="detail-label">Boss</span>
+          <strong>${MONSTERS[biome?.boss]?.name || "Inconnu"}</strong>
+        </span>
+        ${
+          butin
+            ? `<span class="hub-fait hub-fait--butin">
+                 <span class="detail-label">Butin pour</span>
+                 <span class="loot-builds">${butin}</span>
+               </span>`
+            : ""
+        }
+      </div>
     </div>
-    <div class="hub-focus-card__stats">
-      <div class="hub-focus-card__stat">
-        <span class="detail-label">Puissance</span>
-        <strong>${getBiomePowerBand(biomeId)}</strong>
-      </div>
-      <div class="hub-focus-card__stat">
-        <span class="detail-label">Danger</span>
-        <strong>${echapperHtml(getDangerRelatif(biomeId, gameState.stats?.level || 0).libelle)}</strong>
-      </div>
-      <div class="hub-focus-card__stat">
-        <span class="detail-label">Role</span>
-        <strong>${guide?.pathRole || "Biome actif"}</strong>
-      </div>
-      <div class="hub-focus-card__stat">
-        <span class="detail-label">Apres victoire</span>
-        <strong>${nextRoute || "Cycle rentable"}</strong>
-      </div>
-    </div>
-    <div class="biome-detail-actions">
-      <button id="start-suggested-biome" ${!isUnlocked || gameState.world.isExploring ? "disabled" : ""}>
-        ${isUnlocked ? "Explorer ce biome" : "Explorer la carte"}
+    <div class="hub-depart__actions">
+      <button id="start-suggested-biome" class="hub-depart__go" ${gameState.world.isExploring ? "disabled" : ""}>
+        ${isUnlocked ? "Partir en expedition" : "Voir sur la carte"}
       </button>
-      ${ecranAccessible("map") ? `<button type="button" onclick="navigateTo('map')">Voir la carte detaillee</button>` : ""}
+      ${carteOuverte ? `<button type="button" onclick="navigateTo('map')">Choisir une autre zone</button>` : ""}
+      ${
+        conseil
+          ? `<button type="button" id="hub-suivre-conseil" class="hub-depart__conseil">
+               <span>Zone de votre niveau :</span> <strong>${conseil}</strong>
+             </button>`
+          : ""
+      }
     </div>
   `;
 
@@ -2291,6 +2322,107 @@ const renderHubFocus = () => {
         navigateTo("map");
       }
     };
+  }
+  const conseilBtn = document.getElementById("hub-suivre-conseil");
+  if (conseilBtn) {
+    conseilBtn.onclick = () => {
+      selectedBiomeId = suggestedId;
+      ensureUiState().selectedBiomeId = suggestedId;
+      saveGame();
+      updateBiomeDisplay();
+    };
+  }
+};
+
+/** Au plus deux objets proposes : au-dela, c'est l'inventaire qu'il faut ouvrir. */
+const HUB_OBJETS_PROPOSES = 2;
+
+/*
+ * « A faire au camp » : ce qui merite un geste avant de repartir.
+ *
+ * Le Hub listait des portes (carte, inventaire, build, options) sans dire
+ * laquelle pousser. Ici chaque ligne est une raison, avec le bouton qui la
+ * regle. Une liste vide est une information aussi : rien ne retient au camp.
+ */
+const renderHubTodo = () => {
+  const racine = document.getElementById("hub-todo");
+  // En expedition le Hub est masque, et objetsMeilleurs() recalcule les
+  // statistiques une fois par objet possede : inutile plusieurs fois par
+  // seconde.
+  if (!racine || gameState.world.isExploring) return;
+
+  const taches = [];
+  for (const { id, ecarts } of objetsMeilleurs().slice(
+    0,
+    HUB_OBJETS_PROPOSES,
+  )) {
+    taches.push({
+      titre: ITEMS[id]?.name || id,
+      detail: `+${Math.round(ecarts.gain * 100)}% de puissance par rapport a l'objet porte`,
+      bouton: "Equiper",
+      action: () => equipItem(id),
+    });
+  }
+
+  const niveau = gameState.stats.level || 0;
+  const buildOuvert = ecranAccessible("build");
+  if (niveau >= getMaxLevel()) {
+    const prochain = getNextMainBoss();
+    if (prochain) {
+      taches.push({
+        titre: "Niveau plafonne",
+        detail: `Abattez le boss de ${BIOMES[prochain]?.name || prochain} pour gagner ${LEVEL_PER_MAIN_BOSS} niveaux.`,
+      });
+    }
+  } else if (buildOuvert) {
+    const cout = Math.min(
+      ...STATS_DE_BUILD.map((stat) => getUpgradeCost(stat)),
+    );
+    if (gameState.runes.banked >= cout) {
+      taches.push({
+        titre: "Un niveau est a votre portee",
+        detail: `${formatNumber(cout)} runes sur vos ${formatNumber(gameState.runes.banked)} coffrees`,
+        bouton: "Monter de niveau",
+        action: () => navigateTo("build"),
+      });
+    }
+  }
+
+  const critique = getCritPointsAvailable();
+  if (critique > 0 && buildOuvert) {
+    taches.push({
+      titre: "Points de critique a placer",
+      detail: `${critique} point(s) disponible(s)`,
+      bouton: "Les placer",
+      action: () => navigateTo("build"),
+    });
+  }
+
+  racine.innerHTML = `
+    <div class="section-head">
+      <div>
+        <h3>A faire au camp</h3>
+      </div>
+    </div>
+    ${
+      taches.length
+        ? `<ul class="hub-todo__list">${taches
+            .map(
+              (t, rang) => `
+            <li class="hub-todo__item">
+              <div>
+                <strong>${t.titre}</strong>
+                <p>${t.detail}</p>
+              </div>
+              ${t.bouton ? `<button type="button" data-tache="${rang}">${t.bouton}</button>` : ""}
+            </li>`,
+            )
+            .join("")}</ul>`
+        : `<p class="hub-todo__vide">Rien ne vous retient au camp : vous pouvez partir.</p>`
+    }
+  `;
+  for (const btn of racine.querySelectorAll("button[data-tache]")) {
+    btn.onclick = taches[Number(btn.dataset.tache)].action;
   }
 };
 
@@ -2608,6 +2740,76 @@ const revelerNouvellesZones = (graphe) => {
   });
 };
 
+/*
+ * Butin d'une zone, classe par build : « Force 2 · Dexterite 1 ».
+ *
+ * Le libelle et le nombre sont deux noeuds de texte separes : la traduction
+ * remplace un noeud entier, et « Force 2 » d'un bloc n'existe dans aucune table.
+ */
+const butinParBuildMarkup = (biomeId) => {
+  const { parStat, total } = affinitesBiome(biomeId);
+  if (!total) return "";
+  if (!parStat.length) {
+    return `<span class="loot-build loot-build--neutre">Pour tous les builds</span>`;
+  }
+  return parStat
+    .map(
+      ({ stat, objets }) => `
+      <span class="loot-build" style="--loot-color:${STAT_META[stat].accent}">
+        ${iconMarkup(getStatIcon(stat), { scale: 1 })}
+        <span>${STAT_META[stat].label}</span>
+        <b>${objets}</b>
+      </span>`,
+    )
+    .join("");
+};
+
+/** Le build que la carte surligne : choix du joueur, sinon celui du heros. */
+const getFiltreButin = () => {
+  if (filtreButin === undefined) {
+    const dominante = getDominantStat(getEffectiveStats());
+    filtreButin = STATS_DE_BUILD.includes(dominante) ? dominante : null;
+  }
+  return filtreButin;
+};
+
+/*
+ * Filtre « Butin pour » au-dessus de la carte.
+ *
+ * Reecrit seulement quand son etat change : updateUI() passe ici plusieurs
+ * fois par seconde, et un bouton remplace entre l'appui et le relachement de
+ * la souris ne recoit jamais son clic.
+ */
+const renderLootFilter = () => {
+  const racine = document.getElementById("map-loot-filter");
+  if (!racine) return;
+  const actif = getFiltreButin();
+  const empreinte = String(actif);
+  if (racine.dataset.etat === empreinte) return;
+  racine.dataset.etat = empreinte;
+  const bouton = (stat, contenu, couleur = "") =>
+    `<button type="button" class="loot-filter__btn${stat === actif ? " is-active" : ""}"
+      data-build="${stat ?? ""}" aria-pressed="${stat === actif}"
+      ${couleur ? `style="--loot-color:${couleur}"` : ""}>${contenu}</button>`;
+  racine.innerHTML = `
+    <span class="detail-label">Butin pour</span>
+    ${bouton(null, "<span>Tous</span>")}
+    ${STATS_DE_BUILD.map((stat) =>
+      bouton(
+        stat,
+        `${iconMarkup(getStatIcon(stat), { scale: 1 })}<span>${STAT_META[stat].label}</span>`,
+        STAT_META[stat].accent,
+      ),
+    ).join("")}
+  `;
+  for (const btn of racine.querySelectorAll("button")) {
+    btn.onclick = () => {
+      filtreButin = btn.dataset.build || null;
+      updateBiomeDisplay();
+    };
+  }
+};
+
 const renderWorldMap = (visibleIds) => {
   const map = document.getElementById("world-map");
   const paths = document.getElementById("world-map-paths");
@@ -2639,6 +2841,12 @@ const renderWorldMap = (visibleIds) => {
      */
     const positions = calculerPositionsCarte(visibleIds);
     const niveauJoueur = gameState.stats?.level || 0;
+    const butinSurligne = getFiltreButin();
+    // Cytoscape dessine dans un canvas : il ne resout pas var(--stat-…).
+    const couleurButin =
+      (butinSurligne &&
+        css.getPropertyValue(`--stat-${butinSurligne}`).trim()) ||
+      surfaceStrong;
 
     visibleIds.forEach((biomeId) => {
       const guide = BIOME_GUIDE[biomeId];
@@ -2668,6 +2876,11 @@ const renderWorldMap = (visibleIds) => {
             : "",
           biomeId === selectedBiomeId ? "selected-node" : "",
           biomeId === gameState.world.currentBiome ? "current-node" : "",
+          // La zone donne du butin pour le build surligne : noeud plein.
+          butinSurligne &&
+          affinitesBiome(biomeId).parStat.some((p) => p.stat === butinSurligne)
+            ? "loot-node"
+            : "",
           guide?.wip ? "wip-node" : "",
         ]
           .filter(Boolean)
@@ -2691,6 +2904,19 @@ const renderWorldMap = (visibleIds) => {
         });
       });
     });
+
+    /*
+     * updateUI() passe ici plusieurs fois par seconde en combat, carte masquee
+     * comprise. Detruire et reconstruire le graphe a chaque fois coutait une
+     * instance Cytoscape par seconde pour un dessin identique. On ne
+     * reconstruit que si ce qui se DESSINE a change : noeuds, aretes, classes.
+     */
+    const empreinte = JSON.stringify([
+      butinSurligne,
+      elements.map((e) => [e.data.id, e.data.label, e.classes, e.position]),
+    ]);
+    if (worldMapGraph && empreinte === empreinteCarte) return;
+    empreinteCarte = empreinte;
 
     if (worldMapGraph) {
       worldMapGraph.destroy();
@@ -2895,6 +3121,12 @@ const renderWorldMap = (visibleIds) => {
           },
         },
         {
+          // Apres .selected-node : la selection garde sa taille et son
+          // contour, mais le remplissage dit toujours « butin pour vous ».
+          selector: ".loot-node",
+          style: { "background-color": couleurButin },
+        },
+        {
           selector: ".selected-node[label]",
           style: {
             "font-size": 13,
@@ -2948,10 +3180,27 @@ const renderBiomeDetail = (biomeId) => {
   const traits = (BIOMES[biomeId]?.traits || [])
     .map(getBiomeTrait)
     .filter(Boolean);
-  const lootPreview = (LOOT_TABLES[biomeId] || [])
-    .map((loot) => ITEMS[loot.id]?.name)
-    .filter(Boolean)
-    .slice(0, 3);
+  /*
+   * Tout le butin, pas les trois premiers : c'est pour lui qu'on choisit une
+   * zone. Chaque objet porte l'icone du build qu'il sert.
+   */
+  const butin = (LOOT_TABLES[biomeId] || [])
+    .filter((loot) => ITEMS[loot.id])
+    .map(
+      (loot) => `
+      <li class="loot-list__item">
+        <span>${ITEMS[loot.id].name}</span>
+        <span class="loot-list__stats">${affinitesObjet(loot.id)
+          .map((stat) =>
+            iconMarkup(getStatIcon(stat), {
+              scale: 1,
+              label: STAT_META[stat].label,
+            }),
+          )
+          .join("")}</span>
+      </li>`,
+    )
+    .join("");
   const nextBiomes = (biome.unlocks || [])
     .map((nextId) => BIOMES[nextId]?.name)
     .filter(Boolean);
@@ -2980,6 +3229,15 @@ const renderBiomeDetail = (biomeId) => {
       </button>
       <span class="detail-path-role">${guide?.pathRole || ""}</span>
     </div>
+    <div class="detail-block loot-block">
+      <span class="detail-label">Butin · sert les builds</span>
+      ${
+        butin
+          ? `<div class="loot-builds">${butinParBuildMarkup(biomeId)}</div>
+             <ul class="loot-list">${butin}</ul>`
+          : "<strong>Butin special inconnu</strong>"
+      }
+    </div>
     <div class="biome-detail-grid">
       <div class="detail-block">
         <span class="detail-label">Puissance attendue</span>
@@ -2996,10 +3254,6 @@ const renderBiomeDetail = (biomeId) => {
       <div class="detail-block">
         <span class="detail-label">Rares</span>
         <strong>${rares.join(", ") || "Aucun repere"}</strong>
-      </div>
-      <div class="detail-block">
-        <span class="detail-label">Recompenses</span>
-        <strong>${lootPreview.join(", ") || "Butin special inconnu"}</strong>
       </div>
       <div class="detail-block">
         <span class="detail-label">Afflictions</span>
@@ -3037,10 +3291,12 @@ const updateBiomeDisplay = () => {
   }
 
   renderHeroPanel();
+  renderLootFilter();
   renderWorldMap(visibleIds);
   renderBiomeDetail(selectedBiomeId);
   renderBiomeShortcuts(visibleIds);
   renderHubFocus();
+  renderHubTodo();
   renderEndgamePanel();
   updateAutomationDisplay();
 };

@@ -1,4 +1,6 @@
 :root {
+  /* Largeur au-dela de laquelle le contenu cesse de s'etirer. */
+  --largeur-contenu: 1840px;
   --header-font: "Cinzel Decorative", serif;
   --body-font: "Spectral", serif;
   --radius-sm: 12px;
@@ -232,12 +234,18 @@ button:disabled {
 #game-container {
   position: relative;
   z-index: 1;
-  width: min(1320px, calc(100vw - 24px));
-  margin: 12px auto;
-  min-height: calc(100vh - 24px);
-  padding: 20px;
-  border-radius: 28px;
-  border: 1px solid var(--border-strong);
+  /*
+   * Bord a bord. Le jeu tenait dans une carte de 1320px centree : sur un
+   * ecran de 1920 il laissait 300px morts de chaque cote, et la carte du
+   * monde, qui a besoin de largeur, etait la premiere a en souffrir.
+   *
+   * Le voile couvre toute la fenetre ; seul le CONTENU est borne, par la
+   * marge interieure, pour qu'une ligne de texte ne s'etire pas sur 2560px.
+   */
+  margin: 0;
+  min-height: 100vh;
+  padding: 20px
+    max(clamp(16px, 2.2vw, 40px), calc((100% - var(--largeur-contenu)) / 2));
   background: var(--shell-sheen), var(--shell-veil);
   backdrop-filter: var(--shell-blur);
   box-shadow: var(--shadow-card);
@@ -540,10 +548,29 @@ button:disabled {
   gap: 12px;
 }
 
+/*
+ * Hub : le depart sur toute la largeur, puis trois colonnes — qui je suis, ce
+ * que je porte, ce qui reste a faire. Deux colonnes laissaient l'equipement
+ * sous la ligne de flottaison et un grand vide a droite.
+ */
 .hub-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.3fr) minmax(340px, 0.9fr);
+  grid-template-columns:
+    minmax(0, 1fr)
+    minmax(0, 1.15fr)
+    minmax(300px, 0.85fr);
   gap: 18px;
+  align-items: start;
+}
+
+@media (max-width: 1360px) {
+  .hub-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .hub-side-stack {
+    grid-column: 1 / -1;
+  }
 }
 
 /*
@@ -741,9 +768,98 @@ button:disabled {
 }
 
 .hub-focus-card {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(240px, 320px);
+  gap: 24px;
+  align-items: center;
+  border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
+}
+
+.hub-depart__info {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 8px;
+  min-width: 0;
+}
+
+.hub-depart__faits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 28px;
+  margin-top: 6px;
+}
+
+.hub-fait {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+}
+
+.hub-depart__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* La seule action principale du Hub : elle doit se voir avant tout le reste. */
+.hub-depart__go {
+  padding: 1.05rem 1.2rem;
+  font-size: 1.1rem;
+  color: var(--bg, #14110c);
+  background: linear-gradient(180deg, #f0d896, var(--accent));
+  border-color: var(--accent);
+}
+
+.hub-depart__go:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.hub-depart__conseil {
+  font-size: 0.82rem;
+  color: var(--text-soft);
+  background: transparent;
+  border-style: dashed;
+}
+
+.hub-todo__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.hub-todo__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+}
+
+.hub-todo__item p,
+.hub-todo__vide {
+  margin: 2px 0 0;
+  font-size: 0.85rem;
+  color: var(--text-soft);
+}
+
+.hub-todo__item button {
+  width: auto;
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+@media (max-width: 860px) {
+  .hub-focus-card {
+    grid-template-columns: 1fr;
+  }
 }
 
 .hub-focus-card__title {
@@ -903,6 +1019,88 @@ button:disabled {
 .legend-chip.selected {
   color: var(--danger);
   border-color: color-mix(in srgb, var(--danger) 45%, transparent);
+}
+
+/*
+ * Butin par build : filtre au-dessus de la carte, pastilles et liste dans la
+ * fiche de zone. --loot-color vient de la statistique (jetons --stat-*).
+ */
+.loot-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.loot-filter__btn,
+.loot-build {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0.35rem 0.7rem;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface-muted);
+  color: var(--text-soft);
+  font-size: 0.8rem;
+  width: auto;
+}
+
+.loot-filter__btn.is-active {
+  color: var(--text);
+  border-color: var(--loot-color, var(--accent));
+  background: color-mix(
+    in srgb,
+    var(--loot-color, var(--accent)) 22%,
+    var(--surface-muted)
+  );
+}
+
+.loot-build {
+  border-color: color-mix(
+    in srgb,
+    var(--loot-color, var(--border)) 55%,
+    transparent
+  );
+  color: var(--text);
+}
+
+.loot-build b {
+  color: var(--loot-color, var(--text));
+}
+
+.loot-builds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.loot-list {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 4px 16px;
+  font-size: 0.88rem;
+}
+
+.loot-list__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.loot-list__stats {
+  display: inline-flex;
+  gap: 3px;
+  flex: 0 0 auto;
+}
+
+.loot-block {
+  margin-bottom: 10px;
 }
 
 /* Carte et navigateur de chapitres cote a cote des qu'il y a la place. En une
@@ -2068,6 +2266,15 @@ button:disabled {
   gap: 10px;
 }
 
+/* Reponses de meme poids (choix de langue) : centrees, aucune mise en avant. */
+.dialogue__actions--choix {
+  justify-content: center;
+}
+
+.dialogue__actions--choix .dialogue__bouton {
+  min-width: 132px;
+}
+
 .dialogue__bouton {
   min-height: 44px;
   padding: 10px 18px;
@@ -2556,8 +2763,10 @@ button:disabled {
      va de 8 px pour le heros a 23 px pour un boss, qui flottait d'autant
      quand on posait le bas de la cellule. */
   margin-bottom: calc(
-    var(--hauteur-scene) / 6 -
-    (var(--vide-pied, 16px) + 4px) * var(--zoom-scene, 1)
+    var(--hauteur-scene) /
+    6 -
+    (var(--vide-pied, 16px) + 4px) *
+    var(--zoom-scene, 1)
   );
 }
 
@@ -3368,7 +3577,6 @@ button:disabled {
   color: var(--accent);
   font-weight: 600;
 }
-
 
 /* ------------------------------------------------------------------ */
 /* Fin de partie : renaissance et epreuves                            */
@@ -5572,8 +5780,7 @@ body.bilan-ouvert {
       ellipse at 50% 60%,
       transparent 45%,
       rgb(0 0 0 / 55%) 100%
-    ),
-    linear-gradient(180deg, transparent 80%, rgb(0 0 0 / 35%));
+    ), linear-gradient(180deg, transparent 80%, rgb(0 0 0 / 35%));
   pointer-events: none;
 }
 

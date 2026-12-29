@@ -50,6 +50,44 @@ export const getLocale = () => {
   }
 };
 
+/** Le joueur a-t-il deja choisi sa langue, ici ou dans les options ? */
+export const langueDejaChoisie = () => {
+  try {
+    return Boolean(LANGUES[localStorage.getItem(CLE_STOCKAGE)]);
+  } catch {
+    // Stockage refuse : la reponse ne pourrait pas etre retenue, et la
+    // question reviendrait a chaque demarrage. Autant ne pas la poser.
+    return true;
+  }
+};
+
+/**
+ * Langue a mettre en avant a la premiere partie : celle du navigateur si le
+ * jeu la parle, sinon l'anglais — un visiteur non francophone lit plus
+ * probablement l'anglais que le francais.
+ */
+export const langueDuNavigateur = (langues = navigator.languages || []) => {
+  const connue = langues
+    .map((l) => String(l).slice(0, 2).toLowerCase())
+    .find((l) => LANGUES[l]);
+  return connue || "en";
+};
+
+/**
+ * Retient le choix de la premiere partie. Ne recharge que si la langue change
+ * vraiment : choisir le francais sur un jeu deja en francais ne coute rien.
+ */
+export const retenirLocale = (langue) => {
+  if (!LANGUES[langue]) return;
+  const active = getLocale();
+  try {
+    localStorage.setItem(CLE_STOCKAGE, langue);
+  } catch {
+    return;
+  }
+  if (langue !== active) window.location.reload();
+};
+
 /**
  * Change la langue et recharge.
  *

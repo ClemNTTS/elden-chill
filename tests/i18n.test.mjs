@@ -89,3 +89,24 @@ test("un texte assemble par le code est traduit morceau par morceau", () => {
   // Un seul cote connu autour de « : » : on ne coupe pas une phrase ordinaire.
   assert.equal(traduire("Site de grace : rien de connu"), null);
 });
+
+test("premiere partie : la langue du navigateur passe en premier, l'anglais par defaut", () => {
+  assert.equal(i18n.langueDuNavigateur(["fr-FR", "en"]), "fr");
+  assert.equal(i18n.langueDuNavigateur(["en-US"]), "en");
+  // Langue que le jeu ne parle pas : un visiteur allemand lit plus
+  // probablement l'anglais que le francais.
+  assert.equal(i18n.langueDuNavigateur(["de-DE"]), "en");
+  assert.equal(i18n.langueDuNavigateur(["de-DE", "fr-CH"]), "fr");
+  assert.equal(i18n.langueDuNavigateur([]), "en");
+});
+
+test("la question de langue n'est posee que si aucun choix n'a ete retenu", () => {
+  const avant = localStorage.getItem("eldenchill.locale");
+  localStorage.removeItem("eldenchill.locale");
+  assert.equal(i18n.langueDejaChoisie(), false);
+  localStorage.setItem("eldenchill.locale", "klingon");
+  assert.equal(i18n.langueDejaChoisie(), false);
+  localStorage.setItem("eldenchill.locale", "fr");
+  assert.equal(i18n.langueDejaChoisie(), true);
+  if (avant) localStorage.setItem("eldenchill.locale", avant);
+});
