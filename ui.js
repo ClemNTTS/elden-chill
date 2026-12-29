@@ -568,6 +568,12 @@ export const navigateTo = (screenId) => {
 };
 
 window.navigateTo = navigateTo;
+
+// La bibliotheque de la carte arrive apres le jeu : si la carte est deja a
+// l'ecran, on la redessine avec.
+window.addEventListener("carte-prete", () => {
+  if (ensureUiState().currentScreen === "map") updateBiomeDisplay();
+});
 export const formatNumber = (num) => {
   if (num >= 1000000) {
     return (num / 1000000).toFixed(1).replace(/\.0$/, "") + "M";

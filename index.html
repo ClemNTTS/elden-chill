@@ -37,7 +37,16 @@
     />
     <link rel="stylesheet" href="style.css" />
     <link rel="shortcut icon" href="favicon.ico" type="image/x-icon" />
-    <script src="https://unpkg.com/cytoscape@3.30.4/dist/cytoscape.min.js"></script>
+    <!--
+      Bibliotheque de la carte, chargee sans bloquer la page : elle ne sert
+      qu'a l'ecran Carte, et un CDN lent ou injoignable retardait sinon tout
+      l'affichage du jeu. ui.js redessine la carte quand elle arrive.
+    -->
+    <script
+      async
+      src="https://unpkg.com/cytoscape@3.30.4/dist/cytoscape.min.js"
+      onload="window.dispatchEvent(new Event('carte-prete'))"
+    ></script>
   </head>
   <body>
     <!-- Decor du camp, calques generes par tools/build_camp_scene.py.

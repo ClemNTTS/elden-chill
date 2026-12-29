@@ -197,6 +197,30 @@ export const loadGame = () => {
     return lastLoadReport;
   }
 
+  /*
+   * Sauvegarde AUTHENTIQUE mais d'une version que ce code ne sait pas lire.
+   *
+   * Le cas courant : le jeu a ete mis a jour, et cette page tourne encore sur
+   * l'ancienne version (onglet reste ouvert, module sorti d'un cache). La
+   * sauvegarde n'a rien d'abime — c'est nous qui sommes en retard. L'ancienne
+   * logique la mettait de cote, demarrait une partie neuve et l'enregistrait
+   * par-dessus a la premiere sauvegarde periodique.
+   *
+   * On ne touche donc a rien : ni quarantaine, ni restauration de la copie de
+   * secours, ni ecriture. La page tourne sur un etat neuf EN MEMOIRE, toute
+   * sauvegarde suspendue, et game.js demande au joueur de recharger.
+   */
+  if (primary?.error === "INCOMPATIBLE_VERSION") {
+    suspendreSauvegarde();
+    hydrate(normalizePlayerProfile({}), { absenceComptee: false });
+    lastLoadReport.status = "blocked-version";
+    lastLoadReport.reason = primary.error;
+    console.warn(
+      "[save] sauvegarde d'une autre version : laissee intacte, ecriture suspendue",
+    );
+    return lastLoadReport;
+  }
+
   // L'enveloppe principale est illisible : on regarde la copie de secours
   // avant de conclure quoi que ce soit.
   const backup = readSealedSlot(SAVE_BACKUP_NAME);
@@ -449,6 +473,24 @@ const quarantine = (reason) => {
   const raw = localStorage.getItem(SAVE_NAME);
   if (!raw) return;
 
+  /*
+   * Un seul emplacement de quarantaine : ce qu'on y met chasse ce qui s'y
+   * trouvait. Une progression authentique deja mise de cote — celle qu'un
+   * repechage pourra rendre — ne doit pas ceder la place a des octets
+   * illisibles, dont on ne tirera jamais rien.
+   */
+  const enPlace = readJson(SAVE_QUARANTINE_NAME)?.payload;
+  if (
+    typeof enPlace === "string" &&
+    openSave(enPlace).ok &&
+    !openSave(raw).ok
+  ) {
+    console.warn(
+      "[save] quarantaine conservee : elle contient une sauvegarde authentique",
+    );
+    return;
+  }
+
   try {
     localStorage.setItem(
       SAVE_QUARANTINE_NAME,
@@ -481,6 +523,31 @@ export const clearQuarantinedSave = () =>
  * tard sans y penser.
  */
 let sauvegardeSuspendue = false;
+
+/** Reserve aux tests : une page reelle ne reprend l'ecriture qu'en se rechargeant. */
+export const reprendreSauvegardePourTest = () => {
+  sauvegardeSuspendue = false;
+};
+
+export const sauvegardeEstSuspendue = () => sauvegardeSuspendue;
+
+/*
+ * Un autre onglet vient d'ecrire la sauvegarde.
+ *
+ * Deux onglets ouverts enregistraient chacun leur etat toutes les trente
+ * secondes : le dernier a ecrire gagnait, et un onglet oublie au camp effacait
+ * ainsi la progression faite dans l'autre. Des qu'on voit passer l'ecriture
+ * d'un autre onglet, celui-ci cesse d'ecrire. Le navigateur ne signale jamais
+ * a un onglet ses propres ecritures : il n'y a donc pas de faux positif.
+ *
+ * @returns vrai si cette page vient d'etre mise en pause.
+ */
+export const signalerEcritureExterne = (cle, nouvelleValeur) => {
+  if (cle !== SAVE_NAME || nouvelleValeur == null) return false;
+  if (sauvegardeSuspendue) return false;
+  suspendreSauvegarde();
+  return true;
+};
 
 /** Interdit toute ecriture jusqu'au rechargement de la page. */
 export const suspendreSauvegarde = () => {
