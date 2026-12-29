@@ -104,7 +104,7 @@ export const ASHES_OF_WAR = {
   starcaller_cry: {
     name: "Cri des Astres",
     description:
-      "Vous invoquez la gravité. Si l'ennemi principal a un effet de statut il subit 30% de dégâts supplémentaires",
+      "Vous invoquez la gravité. Si l'ennemi principal à un effet de statut il subit 30% de dégâts supplémentaires",
     maxUses: 4,
     effect: (stats, enemy) => {
       const hasStatus = gameState.ennemyEffects.length > 0;
@@ -117,31 +117,31 @@ export const ASHES_OF_WAR = {
     },
   },
   executioners_step: {
-    name: "Pas de l'Executeur",
+    name: "Pas de l'Exécuteur",
     description:
-      "Convertit le prochain coup en execution precise : degats critiques accrus et saignement.",
+      "Convertit le prochain coup en exécution précise : dégâts critiques accrus et saignement.",
     maxUses: 3,
     effect: () => ({
       damageMult: 1.9,
       status: { id: "BLEED", duration: 4 },
-      msg: "Votre pas se cale sur le rythme d'une execution nette.",
+      msg: "Votre pas se cale sur le rythme d'une exécution nette.",
     }),
   },
   dragonstorm_howl: {
-    name: "Hurlement de Tempete draconique",
+    name: "Hurlement de Tempête draconique",
     description:
-      "Canalise Gelmir. Degats de zone renforces et brulure appliquee au prochain impact.",
+      "Canalise Gelmir. Dégâts de zone renforces et brûlure appliquée au prochain impact.",
     maxUses: 3,
     effect: () => ({
       damageMult: 1.45,
       status: { id: "BURN", duration: 2 },
-      msg: "Le hurlement draconique enrobe votre prochain coup d'eclairs brulants.",
+      msg: "Le hurlement draconique enrobe votre prochain coup d'éclairs brûlants.",
     }),
   },
   rotveil_litany: {
     name: "Litanie du Voile putride",
     description:
-      "Applique la putrefaction au prochain coup et renforce legerement votre penetration.",
+      "Applique la putréfaction au prochain coup et renforce légèrement votre pénétration.",
     maxUses: 3,
     effect: () => {
       runtimeState.nextAtkMultBonus = Math.max(
@@ -170,7 +170,7 @@ export const ASHES_OF_WAR = {
   astral_shatter: {
     name: "Fracture Astrale",
     description:
-      "Convertit l'intelligence en degats de zone et stun legerement l'ennemi principal.",
+      "Convertit l'intelligence en dégâts de zone et stun légèrement l'ennemi principal.",
     maxUses: 3,
     effect: () => ({
       damageMult: 1.25,
@@ -181,7 +181,7 @@ export const ASHES_OF_WAR = {
   rootward_vow: {
     name: "Voeu du Garderacine",
     description:
-      "Serment defensif. Releve votre armure et vous soigne legerement au passage.",
+      "Serment défensif. Relève votre armure et vous soigne légèrement au passage.",
     maxUses: 3,
     effect: () => {
       runtimeState.playerArmorDebuff -= 30;
@@ -206,18 +206,18 @@ export const ASHES_OF_WAR = {
   madding_toll: {
     name: "Glas affolant",
     description:
-      "Retourne la Folie contre l'ennemi : 6 cumuls d'un coup, soit presque le seuil de declenchement.",
+      "Retourne la Folie contre l'ennemi : 6 cumuls d'un coup, soit presque le seuil de déclenchement.",
     maxUses: 3,
     effect: (stats, enemy) => {
       applyEffect(gameState.ennemyEffects, "MADNESS", 6);
-      return { msg: "Le glas resonne : l'esprit d'en face vacille." };
+      return { msg: "Le glas résonne : l'esprit d'en face vacille." };
     },
   },
 
   briar_riposte: {
     name: "Riposte de la Ronce",
     description:
-      "Convertit votre armure en degats : un coup egal a 150% de votre armure effective.",
+      "Convertit votre armure en dégâts : un coup égal à 150% de votre armure effective.",
     maxUses: 2,
     effect: (stats) => {
       // Exprime en multiplicateur plutot qu'en degats fixes : le moteur ne lit
@@ -235,9 +235,9 @@ export const ASHES_OF_WAR = {
   },
 
   magma_eruption: {
-    name: "Eruption de magma",
+    name: "Éruption de magma",
     description:
-      "Frappe tout le groupe. Degats de zone egaux a 80% de votre Intelligence, plus la Brulure.",
+      "Frappe tout le groupe. Dégâts de zone égaux à 80% de votre Intelligence, plus la Brûlure.",
     maxUses: 3,
     effect: (stats) => {
       // Le splash du tour vient de stats.splashDamage, lu par performAttack :
@@ -254,18 +254,18 @@ export const ASHES_OF_WAR = {
   sleep_pot: {
     name: "Pot de sommeil",
     description:
-      "Endort la cible pour 2 tours. Le sommeil se brise au premier coup : a jouer pour souffler, pas pour enchainer.",
+      "Endort la cible pour 2 tours. Le sommeil se brise au premier coup : à jouer pour souffler, pas pour enchaîner.",
     maxUses: 2,
     effect: () => {
       applyEffect(gameState.ennemyEffects, "SLEEP", 2);
-      return { msg: "Une vapeur epaisse retombe : l'ennemi ferme les yeux." };
+      return { msg: "Une vapeur épaisse retombe : l'ennemi ferme les yeux." };
     },
   },
 
   destined_cut: {
-    name: "Entaille destinee",
+    name: "Entaille destinée",
     description:
-      "Applique 6 cumuls de Fleau mortel. A douze, la cible perd un quart de sa vie maximale.",
+      "Applique 6 cumuls de Fléau mortel. À douze, la cible perd un quart de sa vie maximale.",
     maxUses: 2,
     effect: () => {
       applyEffect(gameState.ennemyEffects, "DEATH_BLIGHT", 6);
@@ -274,14 +274,14 @@ export const ASHES_OF_WAR = {
   },
 
   golden_vow: {
-    name: "Voeu dore",
+    name: "Voeu doré",
     description:
-      "Le serment de l'Ordre : +40% de degats sur votre prochaine attaque, et 60 d'armure regagnee.",
+      "Le serment de l'Ordre : +40% de dégâts sur votre prochaine attaque, et 60 d'armure regagnée.",
     maxUses: 3,
     effect: () => {
       runtimeState.nextAtkMultBonus = 1.4;
       runtimeState.playerArmorDebuff -= 60;
-      return { msg: "Le voeu dore se referme sur vous." };
+      return { msg: "Le voeu doré se referme sur vous." };
     },
   },
   /* ================================================================== *
@@ -310,9 +310,9 @@ export const ASHES_OF_WAR = {
    * traversait sans un investissement massif en Force.
    */
   order_decree: {
-    name: "Decret de l'Ordre",
+    name: "Décret de l'Ordre",
     description:
-      "Le prochain coup ignore l'armure adverse. Plus la cible est blindee, plus le decret pese.",
+      "Le prochain coup ignore l'armure adverse. Plus la cible est blindée, plus le décret pèse.",
     maxUses: 2,
     effect: (stats, enemy) => {
       /*
@@ -326,7 +326,7 @@ export const ASHES_OF_WAR = {
       return {
         damageMult: ratio,
         msg:
-          "Le decret tombe : l'armure ne compte plus (x" +
+          "Le décret tombe : l'armure ne compte plus (x" +
           ratio.toFixed(1) +
           ").",
       };
@@ -342,7 +342,7 @@ export const ASHES_OF_WAR = {
   death_seal: {
     name: "Sceau de Mort",
     description:
-      "Scelle les soins de la cible pendant 4 tours : regeneration, drain et absorption ne lui rendent plus rien.",
+      "Scelle les soins de la cible pendant 4 tours : régénération, drain et absorption ne lui rendent plus rien.",
     maxUses: 2,
     effect: (_stats, enemy) => {
       if (!enemy) return {};
@@ -357,16 +357,16 @@ export const ASHES_OF_WAR = {
    * donne, et cette cendre les rend accessibles a tous les archetypes.
    */
   broken_echo: {
-    name: "Echo brise",
+    name: "Écho brise",
     description:
-      "Brise les echos : degats de zone egaux a 15% des PV restants de la cible principale.",
+      "Brise les échos : dégâts de zone égaux à 15% des PV restants de la cible principale.",
     maxUses: 2,
     effect: (stats, enemy) => {
       const eclat = Math.floor(Math.max(0, enemy?.hp || 0) * 0.15);
       stats.splashDamage += eclat;
       return {
         damageMult: 1.2,
-        msg: "L'echo se fend et retombe sur les siens (" + eclat + " de zone).",
+        msg: "L'écho se fend et retombe sur les siens (" + eclat + " de zone).",
       };
     },
   },
@@ -408,7 +408,7 @@ export const ASHES_OF_WAR = {
   ashen_oath: {
     name: "Serment cendreux",
     description:
-      "Convertit votre rang de Ferveur en puissance : +25% de degats par rang, jusqu'a x3,5.",
+      "Convertit votre rang de Ferveur en puissance : +25% de dégâts par rang, jusqu'à x3,5.",
     maxUses: 2,
     effect: () => {
       const rang = Math.max(0, runtimeState.currentLoopCount || 0);
@@ -428,13 +428,13 @@ export const ASHES_OF_WAR = {
   beast_roar: {
     name: "Rugissement bestial",
     description:
-      "Change votre masse en menace : degats de zone egaux a 6% de vos PV maximum, et l'ennemi saigne.",
+      "Change votre masse en menace : dégâts de zone égaux à 6% de vos PV maximum, et l'ennemi saigne.",
     maxUses: 3,
     effect: (stats) => {
       const pvMax = getHealth(getEffectiveStats().vigor);
       stats.splashDamage += Math.floor(pvMax * 0.06);
       applyEffect(gameState.ennemyEffects, "BLEED", 4);
-      return { damageMult: 1.5, msg: "Le sanctuaire repond a votre cri." };
+      return { damageMult: 1.5, msg: "Le sanctuaire répond à votre cri." };
     },
   },
 
@@ -445,12 +445,12 @@ export const ASHES_OF_WAR = {
   blade_dance: {
     name: "Danse des lames",
     description:
-      "Deux attaques supplementaires au prochain tour, et le saignement pour les accompagner.",
+      "Deux attaques supplémentaires au prochain tour, et le saignement pour les accompagner.",
     maxUses: 2,
     effect: () => {
       runtimeState.nextNbAtkBonus += 2;
       applyEffect(gameState.ennemyEffects, "BLEED", 3);
-      return { msg: "Vos lames se dedoublent." };
+      return { msg: "Vos lames se dédoublent." };
     },
   },
 
@@ -460,9 +460,9 @@ export const ASHES_OF_WAR = {
    * abattre une cible unique.
    */
   comet_azur: {
-    name: "Comete d'Azur",
+    name: "Comète d'Azur",
     description:
-      "Un rayon continu sur une seule cible : degats doubles, plus 1% par point d'Intelligence, jusqu'a x6.",
+      "Un rayon continu sur une seule cible : dégâts doubles, plus 1% par point d'Intelligence, jusqu'à x6.",
     maxUses: 1,
     effect: (stats) => {
       const ratio = Math.min(6, 2 + (stats.intelligence || 0) * 0.01);
@@ -481,7 +481,7 @@ export const ASHES_OF_WAR = {
   elphael_sting: {
     name: "Dard d'Elphael",
     description:
-      "Putrefaction et saignement d'un seul geste, six cumuls chacun.",
+      "Putréfaction et saignement d'un seul geste, six cumuls chacun.",
     maxUses: 2,
     effect: () => {
       applyEffect(gameState.ennemyEffects, "SCARLET_ROT", 6);
@@ -496,16 +496,16 @@ export const ASHES_OF_WAR = {
    * celle-ci est proportionnelle, donc elle vieillit avec le contenu.
    */
   jar_vessel: {
-    name: "Vase des Geants",
+    name: "Vase des Géants",
     description:
-      "Vous scelle dans la ceramique : armure augmentee de 40% de votre Vigueur pour le combat, et les ronces vous protegent.",
+      "Vous scelle dans la céramique : armure augmentée de 40% de votre Vigueur pour le combat, et les ronces vous protègent.",
     maxUses: 2,
     effect: (stats) => {
       const gain = Math.floor((stats.vigor || 0) * 0.4) + 30;
       runtimeState.playerArmorDebuff -= gain;
       applyEffect(gameState.playerEffects, "THORNS", 4);
       return {
-        msg: "La ceramique se referme sur vous (+" + gain + " d'armure).",
+        msg: "La céramique se referme sur vous (+" + gain + " d'armure).",
       };
     },
   },

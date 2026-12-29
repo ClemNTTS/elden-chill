@@ -275,12 +275,12 @@ const annoncerMortEnRelance = (bilan) => {
   if (!bilan) return;
   const perte =
     bilan.runesEpargnees > 0
-      ? `${formatNumber(bilan.runesEpargnees)} runes epargnees`
+      ? `${formatNumber(bilan.runesEpargnees)} runes épargnées`
       : `${formatNumber(bilan.runesPerdues)} runes perdues`;
   showEventBanner({
-    title: "Expedition perdue",
+    title: "Expédition perdue",
     kind: "danger",
-    text: `${bilan.bourreau?.nom || "Un ennemi"} vous a vaincu apres ${bilan.ennemis} ennemi(s) : ${perte}. Relance en cours.`,
+    text: `${bilan.bourreau?.nom || "Un ennemi"} vous a vaincu après ${bilan.ennemis} ennemi(s) : ${perte}. Relance en cours.`,
   });
 };
 
@@ -298,7 +298,7 @@ export const handleDeath = () => {
   if (epargnee) {
     gameState.runes.banked += portees;
     ActionLog(
-      `Premiere chute : la Grace vous epargne. Vos ${formatNumber(portees)} runes rejoignent le coffre. La prochaine fois, elles seront perdues.`,
+      `Première chute : la Grâce vous épargne. Vos ${formatNumber(portees)} runes rejoignent le coffre. La prochaine fois, elles seront perdues.`,
       "log-runes",
     );
   } else {
@@ -306,10 +306,10 @@ export const handleDeath = () => {
   }
   addJournalEntry(
     "checkpoint",
-    "Expedition interrompue",
+    "Expédition interrompue",
     epargnee
-      ? "Votre tentative s'effondre ici. La Grace vous rend vos runes, pour cette fois."
-      : "Votre tentative s'effondre ici. Les runes portees sont perdues.",
+      ? "Votre tentative s'effondre ici. La Grâce vous rend vos runes, pour cette fois."
+      : "Votre tentative s'effondre ici. Les runes portées sont perdues.",
     gameState.world.currentBiome,
   );
   jalon("first_death", {
@@ -330,7 +330,7 @@ export const handleDeath = () => {
   // La reserve de Ferveur part avec l'expedition : c'est tout l'enjeu.
   if (runtimeState.ferveurBank > 0) {
     ActionLog(
-      `Ferveur perdue : ${formatNumber(Math.floor(runtimeState.ferveurBank))} runes de prime s'evanouissent.`,
+      `Ferveur perdue : ${formatNumber(Math.floor(runtimeState.ferveurBank))} runes de prime s'évanouissent.`,
       "log-crit",
     );
     runtimeState.ferveurBank = 0;
@@ -363,7 +363,7 @@ export const handleDeath = () => {
       auto.autoRestart = false;
       runtimeState.autoRestartDeaths = 0;
       ActionLog(
-        `Relance automatique coupee apres ${MAX_AUTO_DEATHS} morts sans progresser.`,
+        `Relance automatique coupée après ${MAX_AUTO_DEATHS} morts sans progresser.`,
         "log-crit",
       );
       saveGame();
@@ -371,7 +371,7 @@ export const handleDeath = () => {
       updateUI();
       return;
     }
-    ActionLog("Relance automatique de l'expedition...", "log-runes");
+    ActionLog("Relance automatique de l'expédition...", "log-runes");
     // Pas de panneau : il bloquerait un joueur qui a choisi de ne pas
     // regarder. Le bilan passe par un bandeau qui ne demande rien.
     annoncerMortEnRelance(bilan);
@@ -434,7 +434,7 @@ export const handleDrops = (sessionId) => {
         // valeur annoncee est deja la nouvelle.
         if (MAIN_BOSS_BIOMES.includes(zone)) {
           ActionLog(
-            `Le chemin s'ouvre : niveau maximum porte a ${getProgressionCap()}.`,
+            `Le chemin s'ouvre : niveau maximum porte à ${getProgressionCap()}.`,
             "log-crit",
           );
         }
@@ -508,12 +508,12 @@ export const encaisserFerveur = (raison = "Repli") => {
   noterMiseALAbri(montant);
   runtimeState.ferveurBank = 0;
   ActionLog(
-    `${raison} : ${formatNumber(montant)} runes de Ferveur mises a l'abri.`,
+    `${raison} : ${formatNumber(montant)} runes de Ferveur mises à l'abri.`,
     "log-runes",
   );
   addJournalEntry(
     "checkpoint",
-    "Ferveur encaissee",
+    "Ferveur encaissée",
     `Vous rentrez avec ${formatNumber(montant)} runes de prime.`,
     gameState.world.currentBiome,
   );
@@ -594,27 +594,27 @@ export const handleVictory = (sessionId) => {
     playSfx("bossDown");
     addJournalEntry(
       "checkpoint",
-      "Zone nettoyee",
-      `${currentBiome.name} cede enfin. Les routes changent autour de vous.`,
+      "Zone nettoyée",
+      `${currentBiome.name} cède enfin. Les routes changent autour de vous.`,
       gameState.world.currentBiome,
     );
     const biomeId = gameState.world.currentBiome;
     const trial = getTrialByBiome(biomeId);
     if (trial) {
       if (markTrialCleared(trial.id)) {
-        ActionLog(`EPREUVE ACCOMPLIE : ${trial.name} !`, "log-crit");
+        ActionLog(`ÉPREUVE ACCOMPLIE : ${trial.name} !`, "log-crit");
         addJournalEntry(
           "checkpoint",
-          "Epreuve accomplie",
-          `${trial.name} tombe. Rien a ramasser : c'etait le but.`,
+          "Épreuve accomplie",
+          `${trial.name} tombe. Rien à ramasser : c'était le but.`,
           biomeId,
         );
       } else {
-        ActionLog(`${trial.name} tombe a nouveau.`, "log-crit");
+        ActionLog(`${trial.name} tombe à nouveau.`, "log-crit");
       }
     } else if (markFinalBiomeCleared(biomeId)) {
       ActionLog(
-        "La route est achevee. La Renaissance vous attend au camp.",
+        "La route est achevée. La Renaissance vous attend au camp.",
         "log-crit",
       );
       /*
@@ -625,13 +625,13 @@ export const handleVictory = (sessionId) => {
        * renderEndgamePanel dans ui.js).
        */
       afficherAvis(
-        "La Bete d'Elden est tombee : vous avez termine le jeu. La Renaissance et les Epreuves sont ouvertes au camp, cadre Fin de partie.",
+        "La Bête d'Elden est tombée : vous avez terminé le jeu. La Renaissance et les Épreuves sont ouvertes au camp, cadre Fin de partie.",
         "unlock",
       );
       addJournalEntry(
         "checkpoint",
         "Fin de partie",
-        "La Bete d'Elden est tombee. La Renaissance et les Epreuves sont ouvertes au camp.",
+        "La Bête d'Elden est tombée. La Renaissance et les Épreuves sont ouvertes au camp.",
         biomeId,
       );
     }
@@ -641,7 +641,7 @@ export const handleVictory = (sessionId) => {
     );
     if (prepUnlocks.length) {
       ActionLog(
-        `Nouvelle preparation disponible : ${prepUnlocks.join(", ")}.`,
+        `Nouvelle préparation disponible : ${prepUnlocks.join(", ")}.`,
         "log-crit",
       );
     }
@@ -811,7 +811,7 @@ const handleCampfireEvent = (sessionId) => {
     ActionLog("Site de grâce touché. Runes sécurisées.");
     addJournalEntry(
       "checkpoint",
-      "Site de grace",
+      "Site de grâce",
       "Vous sécurisez vos runes et reformez votre souffle avant la seconde moitié de la zone.",
       gameState.world.currentBiome,
     );
@@ -979,7 +979,7 @@ export const startExploration = (biomeId) => {
   document.getElementById("current-biome-text").innerText = biome.name;
   addJournalEntry(
     "departure",
-    "Depart d'expedition",
+    "Départ d'expédition",
     `Vous entrez dans ${biome.name}. Dangers dominants : ${describeHazards(biomeId)}.`,
     biomeId,
   );

@@ -87,8 +87,8 @@ export const respecCritPoints = async () => {
   // l'exception levee empechait toute reinitialisation.
   if (
     !(await dialogue.demander(
-      "Reinitialiser vos points de critique ? Tous les points vous seront rendus.",
-      { valider: "Reinitialiser" },
+      "Réinitialiser vos points de critique ? Tous les points vous seront rendus.",
+      { valider: "Réinitialiser" },
     ))
   ) {
     return;
@@ -116,7 +116,7 @@ export const investRebirthNode = async (nodeId) => {
   if (!node) return;
   if (
     !(await dialogue.demander(
-      `Investir un point dans ${node.name} ? (${node.detail}) Ce choix est definitif.`,
+      `Investir un point dans ${node.name} ? (${node.detail}) Ce choix est définitif.`,
       { valider: "Investir" },
     ))
   ) {
@@ -134,7 +134,7 @@ export const startTrial = (trialId) => {
   if (!trial || !canRebirth()) return;
   if (gameState.world.isExploring) {
     direAuJoueur(
-      "Terminez ou quittez votre expedition en cours avant d'affronter une epreuve.",
+      "Terminez ou quittez votre expédition en cours avant d'affronter une épreuve.",
     );
     return;
   }
@@ -149,23 +149,23 @@ export const requestRebirth = async () => {
   if (!canRebirth()) return;
   if (gameState.world.isExploring) {
     direAuJoueur(
-      "Terminez ou quittez votre expedition en cours avant de renaitre.",
+      "Terminez ou quittez votre expédition en cours avant de renaître.",
     );
     return;
   }
   const next = getRebirthCount() + 1;
   const resume = [
-    `Renaitre pour la ${next}e fois ?`,
+    `Renaître pour la ${next}e fois ?`,
     "",
     "Vous perdez : niveau, statistiques, points critiques, runes,",
-    "inventaire, equipement et zones debloquees.",
-    "Vous gardez : codex, cendres de guerre, benedictions et atouts.",
+    "inventaire, équipement et zones débloquées.",
+    "Vous gardez : codex, cendres de guerre, bénédictions et atouts.",
     "",
     `Gain permanent : +${Math.round(REBIRTH_RUNE_BONUS * 100)}% de gain de runes`,
     `et +${REBIRTH_LEVEL_BONUS} au niveau maximum.`,
   ].join(String.fromCharCode(10));
   if (
-    !(await dialogue.demander(resume, { valider: "Renaitre", danger: true }))
+    !(await dialogue.demander(resume, { valider: "Renaître", danger: true }))
   ) {
     return;
   }
@@ -257,7 +257,7 @@ export const upgradeStat = (statName) => {
         const prochain = getNextMainBoss();
         return prochain
           ? `Niveau maximum atteint (${getMaxLevel()}). Abattez le boss de ${BIOMES[prochain]?.name || prochain} pour gagner ${LEVEL_PER_MAIN_BOSS} niveaux.`
-          : `Niveau maximum atteint (${getMaxLevel()}). Montez une Renaissance ou investissez dans Volonte pour aller plus loin.`;
+          : `Niveau maximum atteint (${getMaxLevel()}). Montez une Renaissance ou investissez dans Volonté pour aller plus loin.`;
       })(),
     );
     return;
@@ -275,7 +275,7 @@ export const upgradeStat = (statName) => {
     updateUI();
     celebrerNiveau({ stat: statName, niveau: gameState.stats.level });
   } else {
-    direAuJoueur("Pas assez de runes pour renforcer votre lien avec la Grace.");
+    direAuJoueur("Pas assez de runes pour renforcer votre lien avec la Grâce.");
   }
 };
 
@@ -314,14 +314,14 @@ export const upgradeStatMultiple = (statName, count) => {
       gain: count,
     });
   } else {
-    direAuJoueur("Pas assez de runes pour renforcer votre lien avec la Grace.");
+    direAuJoueur("Pas assez de runes pour renforcer votre lien avec la Grâce.");
   }
 };
 
 export const refundRunes = async () => {
   if (
-    !(await dialogue.demander("Recuperer vos runes ? Vous en perdrez 20 %.", {
-      valider: "Recuperer",
+    !(await dialogue.demander("Récupérer vos runes ? Vous en perdrez 20 %.", {
+      valider: "Récupérer",
       danger: true,
     }))
   ) {
@@ -456,12 +456,12 @@ export const verifierDeblocageContrats = () => {
   addJournalEntry(
     "quete",
     "Contrats de zone",
-    `Niveau ${CONTRACTS_MIN_LEVEL} atteint : les zones deja traversees redeviennent utiles.`,
+    `Niveau ${CONTRACTS_MIN_LEVEL} atteint : les zones déjà traversées redeviennent utiles.`,
   );
   afficherAvis(
-    `Niveau ${CONTRACTS_MIN_LEVEL} : vous debloquez les CONTRATS DE ZONE. ` +
-      "Un objectif a la fois, dans une region que vous avez deja traversee, " +
-      "paye en runes, en equipement exclusif et — pour les legendaires — en niveau. " +
+    `Niveau ${CONTRACTS_MIN_LEVEL} : vous débloquez les CONTRATS DE ZONE. ` +
+      "Un objectif à la fois, dans une région que vous avez déjà traversée, " +
+      "paye en runes, en équipement exclusif et — pour les légendaires — en niveau. " +
       "Le panneau vous attend au camp.",
     "unlock",
   );
@@ -633,7 +633,7 @@ export const abandonnerContrat = async () => {
   }
   if (!peutRelancer(etat.actif)) {
     ActionLog(
-      `Ce contrat ne peut pas encore etre relance : ${formaterAttente(
+      `Ce contrat ne peut pas encore être relancé : ${formaterAttente(
         attenteAvantRelance(etat.actif),
       )} restantes.`,
       "log-warning",
@@ -695,12 +695,12 @@ export const reclamerContrat = () => {
       // un point.
       gameState.stats.vigor += niveau;
       ActionLog(
-        `Contrat legendaire : niveau ${gameState.stats.level} atteint.`,
+        `Contrat légendaire : niveau ${gameState.stats.level} atteint.`,
         "log-crit",
       );
     } else {
       ActionLog(
-        "Contrat legendaire : niveau maximum deja atteint, le niveau offert est perdu.",
+        "Contrat légendaire : niveau maximum déjà atteint, le niveau offert est perdu.",
         "log-event",
       );
     }
@@ -714,7 +714,7 @@ export const reclamerContrat = () => {
   const prime = primeDeChaine(contrat);
   if (prime > 0) {
     gameState.runes.banked += prime;
-    ActionLog(`CHAINE ACHEVEE : +${prime} runes de prime.`, "log-crit");
+    ActionLog(`CHAÎNE ACHEVÉE : +${prime} runes de prime.`, "log-crit");
   }
 
   etat.completed = (etat.completed || 0) + 1;
@@ -726,7 +726,7 @@ export const reclamerContrat = () => {
     "checkpoint",
     "Contrat honore",
     contrat.chaine
-      ? `${contrat.titre} — etape ${contrat.chaine.rang}/${contrat.chaine.sur}.`
+      ? `${contrat.titre} — étape ${contrat.chaine.rang}/${contrat.chaine.sur}.`
       : `${contrat.titre} (${contrat.rarete}).`,
     contrat.biomeId,
   );
@@ -739,7 +739,7 @@ export const reclamerContrat = () => {
   if (suite) {
     etat.actif = suite;
     ActionLog(
-      `CHAINE : etape ${suite.chaine.rang}/${suite.chaine.sur} — ${suite.titre}.`,
+      `CHAÎNE : étape ${suite.chaine.rang}/${suite.chaine.sur} — ${suite.titre}.`,
       "log-crit",
     );
     saveGame("etape_chaine");
@@ -806,7 +806,7 @@ export const signalerContrat = (
   // Une annulation se dit : sinon le compteur repart de zero sans un mot et le
   // joueur croit a un bug.
   if (etat.actif.avancement === 0 && avant > 0) {
-    ActionLog(`CONTRAT REMIS A ZERO : ${etat.actif.titre}.`, "log-crit");
+    ActionLog(`CONTRAT REMIS À ZÉRO : ${etat.actif.titre}.`, "log-crit");
   }
 
   /*
@@ -857,7 +857,7 @@ export const enregistrerPanoplie = async (index) => {
   if (
     !ancien.vide &&
     !(await dialogue.demander(
-      `Remplacer "${ancien.nom}" par votre equipement actuel ?`,
+      `Remplacer "${ancien.nom}" par votre équipement actuel ?`,
       { valider: "Remplacer" },
     ))
   ) {
@@ -898,7 +898,7 @@ export const chargerPanoplie = (index) => {
 
   if (manquants.length > 0) {
     ActionLog(
-      `${panoplie.nom} : ${manquants.length} piece(s) introuvable(s), emplacement laisse vide.`,
+      `${panoplie.nom} : ${manquants.length} pièce(s) introuvable(s), emplacement laissé vide.`,
       "log-event",
     );
   }
@@ -944,7 +944,7 @@ export const effacerPanoplie = async (index) => {
 export const resetGame = async () => {
   if (
     await dialogue.demander(
-      "Tout effacer ? Votre progression sera perdue a jamais.",
+      "Tout effacer ? Votre progression sera perdue à jamais.",
       { valider: "Tout effacer", danger: true },
     )
   ) {

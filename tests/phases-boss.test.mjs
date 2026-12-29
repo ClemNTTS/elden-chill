@@ -179,7 +179,7 @@ test("les echos sont affaiblis, et ne sont ni boss ni elite", () => {
 
   assert.equal(entree.invocations.length, 3);
   for (const echo of entree.invocations) {
-    assert.equal(echo.name, "Echo de Titan");
+    assert.equal(echo.name, "Écho de Titan");
     assert.equal(echo.maxHp, 200);
     assert.equal(echo.atk, 20);
     /*

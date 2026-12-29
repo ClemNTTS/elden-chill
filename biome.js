@@ -610,7 +610,7 @@ export const BIOMES = {
     hazards: ["gel"],
   },
   mountaintops: {
-    name: "Cimes des Geants",
+    name: "Cimes des Géants",
     rareMonsters: ["icy_colossus"],
     maxRareSpawns: 2,
     monsters: ["giant_fire_disciple", "mountaintops_bird"],
@@ -655,7 +655,7 @@ export const BIOMES = {
    * de fin de partie, jamais par la carte. length: 1 — un seul palier, le boss.
    */
   trial_watcher: {
-    name: "Epreuve : Le Veilleur sans Nom",
+    name: "Épreuve : Le Veilleur sans Nom",
     monsters: ["trial_watcher_boss"],
     rareMonsters: [],
     maxRareSpawns: 0,
@@ -665,7 +665,7 @@ export const BIOMES = {
     isTrial: true,
   },
   trial_twin: {
-    name: "Epreuve : Les Jumeaux d'Ombre",
+    name: "Épreuve : Les Jumeaux d'Ombre",
     monsters: ["trial_twin_boss"],
     rareMonsters: [],
     maxRareSpawns: 0,
@@ -675,7 +675,7 @@ export const BIOMES = {
     isTrial: true,
   },
   trial_hollow: {
-    name: "Epreuve : La Couronne Creuse",
+    name: "Épreuve : La Couronne Creuse",
     monsters: ["trial_hollow_boss"],
     rareMonsters: [],
     maxRareSpawns: 0,
@@ -685,7 +685,7 @@ export const BIOMES = {
     isTrial: true,
   },
   trial_first: {
-    name: "Epreuve : Le Premier Sans-Eclat",
+    name: "Épreuve : Le Premier Sans-Éclat",
     monsters: ["trial_first_boss"],
     rareMonsters: [],
     maxRareSpawns: 0,
@@ -725,7 +725,7 @@ export const BIOMES = {
     traits: ["festival"],
   },
   shaded_castle: {
-    name: "Chateau Ombrage",
+    name: "Château Ombrage",
     monsters: ["shaded_sentry", "shaded_poison_hound"],
     rareMonsters: ["shaded_briar_scion"],
     maxRareSpawns: 2,
@@ -769,7 +769,7 @@ export const BIOMES = {
     traits: ["sealed_grace"],
   },
   castle_sol: {
-    name: "Chateau Sol",
+    name: "Château Sol",
     monsters: ["sol_banished_knight", "sol_night_stalker"],
     rareMonsters: ["sol_eochaid_wraith"],
     maxRareSpawns: 2,
@@ -780,7 +780,7 @@ export const BIOMES = {
     traits: ["eternal_night"],
   },
   giants_catacombs: {
-    name: "Catacombes des Geants",
+    name: "Catacombes des Géants",
     monsters: ["catacomb_ember_shade", "catacomb_grave_giant"],
     rareMonsters: ["catacomb_ancient_hero"],
     maxRareSpawns: 2,
@@ -802,7 +802,7 @@ export const BIOMES = {
     traits: ["scarlet_bloom"],
   },
   farum_azula_deep: {
-    name: "Farum Azula, Abime",
+    name: "Farum Azula, Abîme",
     monsters: ["azula_dragon_warrior", "azula_storm_hawk"],
     rareMonsters: ["azula_maliketh"],
     maxRareSpawns: 2,
@@ -824,7 +824,7 @@ export const BIOMES = {
     traits: ["ashen_veil"],
   },
   erdtree_throne: {
-    name: "Trone d'Elden",
+    name: "Trône d'Elden",
     monsters: ["throne_golden_shade", "throne_order_fragment"],
     rareMonsters: ["throne_radagon"],
     maxRareSpawns: 2,

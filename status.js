@@ -309,7 +309,7 @@ export const STATUS_EFFECTS = {
    */
   DEATH_BLIGHT: {
     id: "DEATH_BLIGHT",
-    name: "Fleau mortel",
+    name: "Fléau mortel",
     color: "#8e8e9c",
   },
 
@@ -329,7 +329,7 @@ export const STATUS_EFFECTS = {
         skipTurn: true,
         message: isPlayer
           ? "Vous dormez debout et ne pouvez pas agir !"
-          : `${entity.name} dort profondement.`,
+          : `${entity.name} dort profondément.`,
       };
     },
   },

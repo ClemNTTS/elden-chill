@@ -20,7 +20,7 @@ import { ActionLog } from "../ui-action-log.js";
 export const LANDS_ITEMS = {
   /* ============ FESTIVAL (Dominula) — voie de la folie ============ */
   celebrant_sickle: {
-    name: "Faucille du celebrant",
+    name: "Faucille du célébrant",
     type: ITEM_TYPES.WEAPON,
     rarity: ITEM_RARITIES.RARE,
     set: "FESTIVAL",
@@ -89,7 +89,7 @@ export const LANDS_ITEMS = {
 
   /* ============ RONCE (Chateau Ombrage) — voie des epines ============ */
   briar_greatsword: {
-    name: "Grande epee de la Ronce",
+    name: "Grande épée de la Ronce",
     type: ITEM_TYPES.WEAPON,
     rarity: ITEM_RARITIES.LEGENDARY,
     set: "BRIAR",
@@ -109,7 +109,7 @@ export const LANDS_ITEMS = {
     },
   },
   shaded_pauldron: {
-    name: "Spallieres ombragees",
+    name: "Spallieres ombragées",
     type: ITEM_TYPES.ARMOR,
     rarity: ITEM_RARITIES.RARE,
     set: "BRIAR",
@@ -125,19 +125,19 @@ export const LANDS_ITEMS = {
       if (Math.random() < 0.22 + 0.01 * itemLevel) {
         applyEffect(gameState.playerEffects, "THORNS", 2);
         ActionLog(
-          "Spallieres ombragees : les épines repoussent.",
+          "Spallieres ombragées : les épines repoussent.",
           "log-status",
         );
       }
     },
   },
   briar_thorn_seal: {
-    name: "Sceau d'epines",
+    name: "Sceau d'épines",
     type: ITEM_TYPES.ACCESSORY,
     rarity: ITEM_RARITIES.LEGENDARY,
     set: "BRIAR",
     description:
-      "Convertit votre armure en represailles : +1 de Force par 10 d'armure, et jusqu'a 1 par 8 au niveau maximum.",
+      "Convertit votre armure en représailles : +1 de Force par 10 d'armure, et jusqu'à 1 par 8 au niveau maximum.",
     applyMult: (stats, itemLevel) => {
       stats.strength += Math.floor(
         stats.armor / (10 - Math.floor(itemLevel / 4)),
@@ -177,14 +177,14 @@ export const LANDS_ITEMS = {
     rarity: ITEM_RARITIES.LEGENDARY,
     set: "MANOR",
     description:
-      "Le Manoir paie a la tete : +25% de runes, mais votre armure baisse de 10%.",
+      "Le Manoir paie à la tête : +25% de runes, mais votre armure baisse de 10%.",
     applyMult: (stats, itemLevel) => {
       stats.runeGainMult += 0.25 + 0.03 * itemLevel;
       stats.armor *= 0.9;
     },
   },
   serpent_scale_mail: {
-    name: "Maille d'ecailles serpentines",
+    name: "Maille d'écailles serpentines",
     type: ITEM_TYPES.ARMOR,
     rarity: ITEM_RARITIES.RARE,
     set: "MANOR",
@@ -220,7 +220,7 @@ export const LANDS_ITEMS = {
 
   /* ============ BLASPHEME (Rykard) — voie du sang vole ============ */
   blasphemous_chalice: {
-    name: "Calice blasphematoire",
+    name: "Calice blasphématoire",
     type: ITEM_TYPES.ACCESSORY,
     rarity: ITEM_RARITIES.RELIC,
     set: "BLASPHEMY",
@@ -243,7 +243,7 @@ export const LANDS_ITEMS = {
     },
   },
   godslayer_greatsword: {
-    name: "Grande epee tueuse de dieux",
+    name: "Grande épée tueuse de dieux",
     type: ITEM_TYPES.WEAPON,
     rarity: ITEM_RARITIES.RELIC,
     set: "BLASPHEMY",
@@ -307,7 +307,7 @@ export const LANDS_ITEMS = {
     rarity: ITEM_RARITIES.LEGENDARY,
     set: "TOWER",
     description:
-      "Scelle vos plaies : +12% (+1% / Niv) de Vigueur effective, mais les soins recus sont reduits de moitie.",
+      "Scelle vos plaies : +12% (+1% / Niv) de Vigueur effective, mais les soins reçus sont réduits de moitié.",
     applyMult: (stats, itemLevel) => {
       stats.vigor *= 1.12 + 0.01 * itemLevel;
       // Le malus passe par healReceivedMult, lu dans healPlayer : il s'applique
@@ -316,14 +316,14 @@ export const LANDS_ITEMS = {
     },
   },
   sealed_plate: {
-    name: "Plates scellees",
+    name: "Plates scellées",
     type: ITEM_TYPES.ARMOR,
     rarity: ITEM_RARITIES.RARE,
     set: "TOWER",
     description:
       "Rivetée de sceaux dorés, lourde et muette. +46 Armure <em style='color: grey;'>(+4 / Niv)</em>, " +
       "+5 Résistance Folie <em style='color: grey;'>(+1 tous les 2 / Niv)</em>. " +
-      "Sous 30% de vos PV, les rivets cedent : +50% de votre Vigueur convertie en Armure.",
+      "Sous 30% de vos PV, les rivets cèdent : +50% de votre Vigueur convertie en Armure.",
     applyFlat: (stats, itemLevel) => {
       stats.armor += 42 + itemLevel * 4;
       stats.resistances.folie += 5 + Math.floor(itemLevel / 2);
@@ -376,7 +376,7 @@ export const LANDS_ITEMS = {
     rarity: ITEM_RARITIES.LEGENDARY,
     set: "NIGHT",
     description:
-      "Taillee pour la nuit : +38 Armure (+3 / Niv), +9% de Dextérité de base <em style='color: grey;'>(+1% / Niv)</em> et resistance au Gel. " +
+      "Taillée pour la nuit : +38 Armure (+3 / Niv), +9% de Dextérité de base <em style='color: grey;'>(+1% / Niv)</em> et résistance au Gel. " +
       "Chaque tranche de 20 Dextérité de base ajoute 1% de Chance de Critique : on frappe depuis l'ombre.",
     applyFlat: (stats, itemLevel) => {
       stats.armor += 38 + itemLevel * 3;
@@ -391,12 +391,12 @@ export const LANDS_ITEMS = {
     },
   },
   starlight_shard: {
-    name: "Eclat de lumiere stellaire",
+    name: "Éclat de lumière stellaire",
     type: ITEM_TYPES.ACCESSORY,
     rarity: ITEM_RARITIES.LEGENDARY,
     set: "NIGHT",
     description:
-      "+14% d'Intelligence de base <em style='color: grey;'>(+2,5% / Niv)</em>. La lumiere des astres porte les sorts.",
+      "+14% d'Intelligence de base <em style='color: grey;'>(+2,5% / Niv)</em>. La lumière des astres porte les sorts.",
     applyFlat: (stats, itemLevel) => {
       stats.intelligence += Math.floor(
         (gameState.stats.intelligence || 0) * (0.14 + 0.025 * (itemLevel - 1)),
@@ -452,7 +452,7 @@ export const LANDS_ITEMS = {
     rarity: ITEM_RARITIES.LEGENDARY,
     set: "ZAMOR",
     description:
-      "+11% de Force de base <em style='color: grey;'>(+1,5% / Niv)</em> et +6 resistance au Gel (+1 / Niv) : tenir dans le froid et frapper dedans. " +
+      "+11% de Force de base <em style='color: grey;'>(+1,5% / Niv)</em> et +6 résistance au Gel (+1 / Niv) : tenir dans le froid et frapper dedans. " +
       "18% de chance d'infliger 2 Gelure au contact.",
     applyFlat: (stats, itemLevel) => {
       stats.resistances.gel += 6 + itemLevel;
@@ -487,7 +487,7 @@ export const LANDS_ITEMS = {
     },
   },
   haligtree_crest_shield: {
-    name: "Bouclier au blason de l'Arbre Sacre",
+    name: "Bouclier au blason de l'Arbre Sacré",
     type: ITEM_TYPES.ARMOR,
     rarity: ITEM_RARITIES.RELIC,
     set: "CLEANROT",
@@ -504,7 +504,7 @@ export const LANDS_ITEMS = {
     },
   },
   scarlet_bloom_charm: {
-    name: "Talisman de floraison ecarlate",
+    name: "Talisman de floraison écarlate",
     type: ITEM_TYPES.ACCESSORY,
     rarity: ITEM_RARITIES.RELIC,
     set: "CLEANROT",
@@ -561,7 +561,7 @@ export const LANDS_ITEMS = {
 
   /* ============ MORT DESTINEE (Farum Azula) — voie du fleau ============ */
   blade_of_destined_death: {
-    name: "Lame de la Mort destinee",
+    name: "Lame de la Mort destinée",
     type: ITEM_TYPES.WEAPON,
     rarity: ITEM_RARITIES.RELIC,
     set: "DESTINED_DEATH",
@@ -583,7 +583,7 @@ export const LANDS_ITEMS = {
     },
   },
   black_beast_mantle: {
-    name: "Mantel de la bete noire",
+    name: "Mantel de la bête noire",
     type: ITEM_TYPES.ARMOR,
     rarity: ITEM_RARITIES.RELIC,
     set: "DESTINED_DEATH",
@@ -604,12 +604,12 @@ export const LANDS_ITEMS = {
     },
   },
   destined_death_rune: {
-    name: "Rune de la Mort destinee",
+    name: "Rune de la Mort destinée",
     type: ITEM_TYPES.ACCESSORY,
     rarity: ITEM_RARITIES.RELIC,
     set: "DESTINED_DEATH",
     description:
-      "+18% de Force de base <em style='color: grey;'>(+2,5% / Niv)</em>. Chaque coup ajoute 2 cumuls de Fleau mortel, en plus de ceux de votre arme.",
+      "+18% de Force de base <em style='color: grey;'>(+2,5% / Niv)</em>. Chaque coup ajoute 2 cumuls de Fléau mortel, en plus de ceux de votre arme.",
     applyFlat: (stats, itemLevel) => {
       stats.strength += Math.floor(
         (gameState.stats.strength || 0) * (0.18 + 0.025 * (itemLevel - 1)),
@@ -740,7 +740,7 @@ export const LANDS_ITEMS = {
     description:
       "Le dernier morceau d'armure de l'Entre-Terre. +74 Armure <em style='color: grey;'>(+6 / Niv)</em>, " +
       "+18% de Vigueur de base <em style='color: grey;'>(+2,5% / Niv)</em>. " +
-      "Convertit 10% de sa Vigueur de base en Intelligence, dans le meme esprit que le Sceau de l'Ordre d'Or.",
+      "Convertit 10% de sa Vigueur de base en Intelligence, dans le même esprit que le Sceau de l'Ordre d'Or.",
     applyFlat: (stats, itemLevel) => {
       stats.armor += 68 + itemLevel * 6;
       stats.vigor += Math.floor(
@@ -780,13 +780,13 @@ export const LANDS_ITEMS = {
     type: ITEM_TYPES.ACCESSORY,
     rarity: ITEM_RARITIES.LEGENDARY,
     set: "BEASTIAL",
-    description: "Gurranq recompense ceux qui lui rapportent : +30% de runes.",
+    description: "Gurranq récompense ceux qui lui rapportent : +30% de runes.",
     applyMult: (stats, itemLevel) => {
       stats.runeGainMult += 0.3 + 0.02 * itemLevel;
     },
   },
   beast_hide_cloak: {
-    name: "Cape en peau de bete",
+    name: "Cape en peau de bête",
     type: ITEM_TYPES.ARMOR,
     rarity: ITEM_RARITIES.RARE,
     set: "BEASTIAL",
@@ -807,12 +807,12 @@ export const LANDS_ITEMS = {
 
   /* ============ JARRE (Jarburg) — voie de la fragilite ============ */
   warrior_jar_shard: {
-    name: "Eclat de jarre guerriere",
+    name: "Éclat de jarre guerrière",
     type: ITEM_TYPES.WEAPON,
     rarity: ITEM_RARITIES.RARE,
     set: "JAR",
     description:
-      "+29% de Force de base <em style='color: grey;'>(+3% / Niv)</em>. Se brise a l'impact : degats eleves, mais votre armure est reduite de 15%.",
+      "+29% de Force de base <em style='color: grey;'>(+3% / Niv)</em>. Se brise à l'impact : dégâts élevés, mais votre armure est réduite de 15%.",
     applyFlat: (stats, itemLevel) => {
       stats.strength += Math.floor(
         (gameState.stats.strength || 0) * (0.29 + 0.03 * (itemLevel - 1)),
@@ -862,7 +862,7 @@ export const LANDS_ITEMS = {
     },
   },
   ancient_dragon_scale: {
-    name: "Ecaille de dragon ancien",
+    name: "Écaille de dragon ancien",
     type: ITEM_TYPES.ARMOR,
     rarity: ITEM_RARITIES.RELIC,
     set: "ANCIENT_DRAGON",
@@ -887,7 +887,7 @@ export const LANDS_ITEMS = {
     description:
       "Trop longue pour un humain. On s'y fait. +41% de Force de base <em style='color: grey;'>(+4,5% / Niv)</em>, " +
       "+12 Pénétration fixe d'armure <em style='color: grey;'>(+2 / Niv)</em>. " +
-      "Convertit 15% de sa Force de base en Dégâts de zone : la foudre saute deja a l'impact.",
+      "Convertit 15% de sa Force de base en Dégâts de zone : la foudre saute déjà à l'impact.",
     applyFlat: (stats, itemLevel) => {
       stats.strength += Math.floor(
         (gameState.stats.strength || 0) * (0.41 + 0.045 * (itemLevel - 1)),

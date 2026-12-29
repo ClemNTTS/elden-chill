@@ -31,7 +31,7 @@ export const HERO_SHEETS = {
   },
   ice: {
     file: "assets/sprites/heroes/ice.png",
-    label: "Epeiste de Givre",
+    label: "Épéiste de Givre",
     fps: 8,
     rows: {
       idle: [0, 4],
@@ -63,7 +63,7 @@ export const HERO_SHEETS = {
   },
   water: {
     file: "assets/sprites/heroes/water.png",
-    label: "Lanciere des Eaux",
+    label: "Lancière des Eaux",
     fps: 8,
     rows: {
       idle: [0, 4],
@@ -114,7 +114,7 @@ export const STAT_META = {
   vigor: { label: "Vigueur", short: "VIG", accent: "var(--stat-vigor)" },
   strength: { label: "Force", short: "FOR", accent: "var(--stat-strength)" },
   dexterity: {
-    label: "Dexterite",
+    label: "Dextérité",
     short: "DEX",
     accent: "var(--stat-dexterity)",
   },
@@ -133,19 +133,19 @@ export const ARCHETYPES = {
   },
   lightning: {
     title: "Bourreau de Foudre",
-    note: "La force domine : chaque coup porte plus loin que le precedent.",
+    note: "La force domine : chaque coup porte plus loin que le précédent.",
   },
   wind: {
     title: "Lame du Vent",
-    note: "La dexterite domine : vous frappez avant qu'on vous voie venir.",
+    note: "La dextérité domine : vous frappez avant qu'on vous voie venir.",
   },
   ice: {
-    title: "Erudit de Givre",
+    title: "Érudit de Givre",
     note: "L'intelligence domine : la magie fait le travail de l'acier.",
   },
   water: {
-    title: "Sans-Eclat",
-    note: "Aucune voie ne se detache : prenez une avance nette sur une stat, equipement compris.",
+    title: "Sans-Éclat",
+    note: "Aucune voie ne se détache : prenez une avance nette sur une stat, équipement compris.",
   },
 };
 

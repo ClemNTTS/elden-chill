@@ -1636,3 +1636,71 @@ Les sources ne sont pas versionnees (`tmp/assetgen/stats/`).
 `spawnEnemy`, `forceResetToCamp`, `toggleCombat`, `addOfflineTime`,
 `removeOfflineTime` and `setOfflineSpeed`. The `window.dev = dev` line is
 commented out — uncomment it to reach them from the console.
+
+## Charte visuelle (`tests/charte-visuelle.test.mjs`)
+
+Le malaise diffus de l'interface avait des causes mesurables : 34 tailles de
+police, des surfaces séparées par un contraste de 1,02, des textes à 2,7:1,
+une forme de bouton principal par écran. Aucune ne cassait un test ; la dérive
+se faisait une valeur à la fois. Quatre règles, toutes surveillées par le test.
+
+*   **Trois surfaces**, à 1,2 de contraste au moins l'une de l'autre : fond
+    (`--bg`), panneau (`--surface-strong`), carte (`--surface-muted`). Un
+    **puits** (`--surface-well`) pour ce qui est creusé : cadre d'icône,
+    emblème. Tout texte tient 4,5:1 sur une carte.
+*   **Sept tailles**, `--t-xs` à `--t-display`, plancher à 12px. Aucune
+    `font-size` en dur dans `style.css`. `button` et `h2`-`h4` reçoivent leur
+    cran explicitement : sans cela ils gardent la taille par défaut du
+    navigateur (13,33px, 18,72px), qui n'est dans aucun cran.
+*   **Quatre rayons**, `--radius-xs` à `--radius-lg`. `999px` (pastille) et
+    `50%` (rond) sont des formes, pas des arrondis.
+*   **Trois boutons.** Principal (doré plein) : UN par écran, l'action que
+    l'écran attend — partir (camp), partir (carte), se replier (combat), la
+    réponse attendue (bilan, dialogue). Secondaire : la règle `button`.
+    Discret : sans fond.
+
+Le bloc des trois boutons est **en fin de feuille et doit y rester** :
+`.bilan__bouton` et `.dialogue__bouton` posent leur propre fond plus haut, à
+spécificité égale. Placé avant eux, le doré était écrasé sans erreur.
+
+`--danger` est une couleur de TEXTE (éclaircie pour le contraste). Les aplats
+rouges — barre de vie, marqueur de boss — prennent `--danger-fill` : avec
+`--danger`, les barres de vie sortaient saumon.
+
+## Un mot par chose
+
+| mot | désigne | ne plus écrire |
+| --- | --- | --- |
+| zone | ce qu'on explore | biome (reste le nom dans le code) |
+| expédition | une sortie dans une zone | sortie, run |
+| camp | l'écran d'accueil | Hub (reste `navigateTo('hub')`) |
+| build | un équipement enregistré | panoplie |
+| panoplie | un ensemble d'objets à bonus | set |
+
+L'anglais suit : area, expedition, camp, build, set.
+
+## Accents (`tools/accentue.py`)
+
+Les textes du code étaient écrits sans accents, ceux des données avec : à
+l'écran « Dexterite » voisinait « Médaillon d'Ambre ». Le script applique UNE
+fonction mot à mot aux littéraux du code, à `index.html` et aux clés de
+`locales/en-code.json` — la clé y EST le texte français, donc code et clés
+doivent bouger ensemble. Il ne touche qu'aux mots sans ambiguïté ; « equipe »
+(équipe ou équipé) passe par des règles de contexte.
+
+Trois pièges payés :
+
+*   La première version écrivait dans un tampon partagé et sortait les
+    littéraux imbriqués (`${a ? "x" : "y"}`) avant le gabarit qui les
+    contient : 28 fichiers au code invalide. Le script vérifie maintenant que
+    la source, une fois ses lettres effacées, est identique avant et après.
+    Toujours `node --check` sur chaque fichier après un passage.
+*   Lancer `extract-strings.mjs` AVANT `extract-code-strings.mjs` : le second
+    écarte ce que le premier a déjà catalogué, et sur un catalogue périmé il
+    compte 180 fragments de trop.
+*   Un mot seul en minuscules (`"desactivee"`) n'est pas reconnu comme un
+    texte, mais sa clé de traduction, elle, est renommée : le mot reste en
+    français en anglais. Chercher les clés d'un mot absentes du code.
+
+Les commentaires et les identifiants restent sans accents : seul ce qui
+s'affiche est concerné.

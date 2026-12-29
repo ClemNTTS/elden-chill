@@ -200,7 +200,7 @@ export const ITEMS = {
     type: ITEM_TYPES.ARMOR,
     rarity: ITEM_RARITIES.COMMON,
     description:
-      "+1 Vigueur /Niv, -25% de force. Votre armure vous donne épine constament.",
+      "+1 Vigueur /Niv, -25% de force. Votre armure vous donne épine constamment.",
     applyFlat: (stats, itemLevel) => {
       stats.vigor += itemLevel;
     },
@@ -1388,7 +1388,7 @@ export const ITEMS = {
     type: ITEM_TYPES.ACCESSORY,
     rarity: ITEM_RARITIES.RARE,
     description:
-      "Vigueur +15% (+2% / Niv). Armure de Souffrance : Gagnez +20 d'Armure pour chaque effet de statut négatif DIFFERENTS qui vous affecte actuellement.",
+      "Vigueur +15% (+2% / Niv). Armure de Souffrance : Gagnez +20 d'Armure pour chaque effet de statut négatif DIFFÉRENTS qui vous affecte actuellement.",
     applyMult: (stats, itemLevel) => {
       stats.vigor = Math.floor(stats.vigor * (1.15 + 0.02 * itemLevel));
       const statusCount = gameState.playerEffects.filter((e) =>

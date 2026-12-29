@@ -241,7 +241,7 @@ const showItemComparisonTooltip = (e, item) => {
   const compareStats = [
     ["vigor", "Vigueur"],
     ["strength", "Force"],
-    ["dexterity", "Dexterite"],
+    ["dexterity", "Dextérité"],
     ["intelligence", "Intelligence"],
     ["armor", "Armure"],
     ["splashDamage", "Zone"],
@@ -311,7 +311,7 @@ const showItemComparisonTooltip = (e, item) => {
     setInfo = `<hr class="tooltip-rule">`;
     setInfo += `<strong class="tooltip-set-title">PANOPLIE : ${setDef.name} (${projectedCount}/3)</strong>`;
     if (projectedCount !== currentCount) {
-      setInfo += `<br><span class="tooltip-set-bonus is-active">Apres equipement: ${currentCount} -> ${projectedCount} piece(s)</span>`;
+      setInfo += `<br><span class="tooltip-set-bonus is-active">Après équipement: ${currentCount} -> ${projectedCount} pièce(s)</span>`;
     }
 
     Object.keys(setDef.bonuses).forEach((tier) => {
@@ -327,9 +327,9 @@ const showItemComparisonTooltip = (e, item) => {
     <small class="tooltip-subtitle">${itemData.type} · ${getItemRarity(item.id)}</small>
     <small class="tooltip-subtitle">${itemData.description}</small>
     <hr class="tooltip-rule">
-    <strong class="tooltip-section-title">Changements a l'equipement</strong>
+    <strong class="tooltip-section-title">Changements à l'équipement</strong>
     ${comparisonRows ? `<div class="tooltip-compare-grid compact">${comparisonRows}</div>` : `<span class="tooltip-empty">Aucun changement visible sur vos stats effectives.</span>`}
-    ${resistanceRows ? `<strong class="tooltip-section-title">Resistances</strong><div class="tooltip-compare-grid compact">${resistanceRows}</div>` : ""}
+    ${resistanceRows ? `<strong class="tooltip-section-title">Résistances</strong><div class="tooltip-compare-grid compact">${resistanceRows}</div>` : ""}
     ${setInfo}
   `;
 
@@ -344,25 +344,25 @@ export const showStatTooltip = (e, statType) => {
       title: "Vigueur",
       text:
         "La voie de l'endurance." +
-        "<br><strong>Augmente vos points de vie maximum</strong>, par paliers degressifs." +
-        "<br><strong>Reduit les degats des boss</strong> : 9 points = 1% de mitigation, jusqu'a 25%." +
-        "<br><small>Sert aussi de base de calcul a plusieurs cendres de guerre et statuts.</small>",
+        "<br><strong>Augmente vos points de vie maximum</strong>, par paliers dégressifs." +
+        "<br><strong>Réduit les dégâts des boss</strong> : 9 points = 1% de mitigation, jusqu'à 25%." +
+        "<br><small>Sert aussi de base de calcul à plusieurs cendres de guerre et statuts.</small>",
     },
     strength: {
       title: "Force",
       text:
         "La voie du coup unique, et la seule qui perce les armures." +
         "<br><strong>1 point = 1 degat de base</strong>, par attaque." +
-        "<br><strong>2 points = 1 de penetration fixe</strong>, soustraite a l'armure adverse." +
-        "<br><small>La penetration est le levier qu'aucune autre statistique ne touche, et elle vaut d'autant plus que la cible est blindee.</small>",
+        "<br><strong>2 points = 1 de pénétration fixe</strong>, soustraite à l'armure adverse." +
+        "<br><small>La pénétration est le levier qu'aucune autre statistique ne touche, et elle vaut d'autant plus que la cible est blindée.</small>",
     },
     dexterity: {
-      title: "Dexterite",
+      title: "Dextérité",
       text:
         "La voie des afflictions : vous frappez plus souvent, donc vous appliquez plus de statuts." +
-        "<br><strong>Attaques par tour : 1 + (Dexterite / 60) puissance 1,75.</strong>" +
-        "<br><small>La courbe accelere : 40 points donnent 1,5 attaque, 80 en donnent 2,7, et 150 en donnent 6. Un investissement lourd rapporte plus que proportionnellement.</small>" +
-        "<br><small>Les effets a l'impact (saignement, gel, poison) se declenchent <b>a chaque attaque</b> : chaque attaque gagnee est aussi une chance de proc en plus.</small>" +
+        "<br><strong>Attaques par tour : 1 + (Dextérité / 60) puissance 1,75.</strong>" +
+        "<br><small>La courbe accélère : 40 points donnent 1,5 attaque, 80 en donnent 2,7, et 150 en donnent 6. Un investissement lourd rapporte plus que proportionnellement.</small>" +
+        "<br><small>Les effets à l'impact (saignement, gel, poison) se déclenchent <b>à chaque attaque</b> : chaque attaque gagnée est aussi une chance de proc en plus.</small>" +
         "<br>4 points = 1% d'Esquive <small>(maximum 50%)</small>." +
         "<br>4 points = +0.5 d'Armure." +
         "<br>4 points = 1 de Force.",
@@ -370,19 +370,19 @@ export const showStatTooltip = (e, statType) => {
     intelligence: {
       title: "Intelligence",
       text:
-        "La voie du sortilege : vos degats ignorent l'armure." +
+        "La voie du sortilège : vos dégâts ignorent l'armure." +
         "<br><strong>1 point = +0.6 degat magique</strong>, une fois par tour." +
-        "<br><small>Ces degats sont ajoutes <b>apres</b> la reduction d'armure : ils ne sont jamais divises par elle. Ils se lancent une fois par tour et non a chaque coup, pour ne pas se multiplier avec les attaques de la dexterite.</small>" +
+        "<br><small>Ces dégâts sont ajoutés <b>après</b> la réduction d'armure : ils ne sont jamais divises par elle. Ils se lancent une fois par tour et non à chaque coup, pour ne pas se multiplier avec les attaques de la dextérité.</small>" +
         "<br><strong>1 point = +1% de Runes</strong> <small>(maximum +150%)</small>." +
         "<br>4 points = 1 de Force.",
     },
     critChance: {
       title: "Chance de Critique",
-      text: "Probabilite d'infliger un coup critique. +5 points de pourcentage par point de competence. Au-dela de 100%, le surplus devient de la chance de super critique.",
+      text: "Probabilité d'infliger un coup critique. +5 points de pourcentage par point de compétence. Au-delà de 100%, le surplus devient de la chance de super critique.",
     },
     critDamage: {
-      title: "Degats Critiques",
-      text: "Multiplicateur applique lors d'un coup critique. +0,25x par point de competence. Un super critique double ce multiplicateur.",
+      title: "Dégâts Critiques",
+      text: "Multiplicateur applique lors d'un coup critique. +0,25x par point de compétence. Un super critique double ce multiplicateur.",
     },
   };
   const data = descriptions[statType];

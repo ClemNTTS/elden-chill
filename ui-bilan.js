@@ -379,7 +379,7 @@ export const afficherRetour = (retour, options = {}) => {
 
   const comptes = noeud("dl", "bilan__comptes");
   comptes.append(
-    ligne("Runes rapportees", `+${format(retour.runes)}`, "gain"),
+    ligne("Runes rapportées", `+${format(retour.runes)}`, "gain"),
     ligne("Au coffre maintenant", format(retour.coffre), "total"),
   );
   carte.append(comptes);
@@ -387,10 +387,10 @@ export const afficherRetour = (retour, options = {}) => {
     noeud(
       "p",
       "bilan__note",
-      `Calcul : ${Math.round(rendement * 100)} % du rythme de votre derniere expedition` +
+      `Calcul : ${Math.round(rendement * 100)} % du rythme de votre dernière expédition` +
         (retour.plafonnee
-          ? `, compte sur ${formaterAbsence(plafondS)} au plus — au-dela, l'absence ne rapporte plus.`
-          : `, jusqu'a ${formaterAbsence(plafondS)} d'absence.`),
+          ? `, compte sur ${formaterAbsence(plafondS)} au plus — au-delà, l'absence ne rapporte plus.`
+          : `, jusqu'à ${formaterAbsence(plafondS)} d'absence.`),
     ),
   );
   return ouvrirPanneau(voile, carte, actions);

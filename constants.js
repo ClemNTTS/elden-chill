@@ -27,7 +27,7 @@ export const ITEM_SETS = {
         },
       },
       3: {
-        desc: "Parole tenue : Force totale +25% et penetration d'armure +25.",
+        desc: "Parole tenue : Force totale +25% et pénétration d'armure +25.",
         effect: (stats) => {
           stats.strength *= 1.25;
           stats.flatDamagePenetration += 25;
@@ -37,17 +37,17 @@ export const ITEM_SETS = {
   },
 
   BOUNTY_HUNTER: {
-    name: "Livree du Chasseur de Primes",
+    name: "Livrée du Chasseur de Primes",
     bonuses: {
       2: {
-        desc: "Dexterite totale +12% et Chance Crit +5%.",
+        desc: "Dextérité totale +12% et Chance Crit +5%.",
         effect: (stats) => {
           stats.dexterity *= 1.12;
           stats.critChance += 0.05;
         },
       },
       3: {
-        desc: "Prime encaissee : +1 attaque par tour et +0.4x Degats Crit.",
+        desc: "Prime encaissée : +1 attaque par tour et +0.4x Dégâts Crit.",
         effect: (stats) => {
           // L'attaque supplementaire est le vrai gain : elle transforme le
           // rythme du build au lieu d'ajouter un pourcentage de plus.
@@ -68,7 +68,7 @@ export const ITEM_SETS = {
         },
       },
       3: {
-        desc: "Jugement rendu : Intelligence +22% et degats de zone +50%.",
+        desc: "Jugement rendu : Intelligence +22% et dégâts de zone +50%.",
         effect: (stats) => {
           stats.intelligence *= 1.22;
           stats.splashDamage = Math.floor(stats.splashDamage * 1.5);
@@ -78,7 +78,7 @@ export const ITEM_SETS = {
   },
 
   MOURNER: {
-    name: "Veille des Endeuilles",
+    name: "Veille des Endeuillés",
     bonuses: {
       2: {
         desc: "Vigueur totale +12% et +40 Armure.",
@@ -88,7 +88,7 @@ export const ITEM_SETS = {
         },
       },
       3: {
-        desc: "Veille tenue : degats des boss reduits de 15% et soins recus +40%.",
+        desc: "Veille tenue : dégâts des boss réduits de 15% et soins reçus +40%.",
         effect: (stats) => {
           // La mitigation de boss est ce dont un build vigueur manque le plus
           // en fin de parcours : c'est la que sa survie decroche.
@@ -100,10 +100,10 @@ export const ITEM_SETS = {
   },
 
   SENTENCE: {
-    name: "Sentence Executoire",
+    name: "Sentence Exécutoire",
     bonuses: {
       2: {
-        desc: "+6 a toutes les resistances et penetration d'armure +15.",
+        desc: "+6 à toutes les résistances et pénétration d'armure +15.",
         effect: (stats) => {
           stats.flatDamagePenetration += 15;
           stats.resistances.poison += 6;
@@ -113,7 +113,7 @@ export const ITEM_SETS = {
         },
       },
       3: {
-        desc: "Peine appliquee : Force +18% et penetration d'armure +40.",
+        desc: "Peine appliquée : Force +18% et pénétration d'armure +40.",
         effect: (stats) => {
           /*
            * Pas de bonus d'application de statut ici, volontairement : les
@@ -335,17 +335,17 @@ export const ITEM_SETS = {
     },
   },
   GILDED_EXECUTIONER: {
-    name: "Verdict de l'Executeur dore",
+    name: "Verdict de l'Exécuteur doré",
     bonuses: {
       2: {
-        desc: "Chance de critique +8% et penetration fixe +20.",
+        desc: "Chance de critique +8% et pénétration fixe +20.",
         effect: (stats) => {
           stats.critChance += 0.08;
           stats.flatDamagePenetration += 20;
         },
       },
       3: {
-        desc: "Les executions gagnent 0.35x degats critiques et 10% de penetration.",
+        desc: "Les exécutions gagnent 0.35x dégâts critiques et 10% de pénétration.",
         effect: (stats) => {
           stats.critDamage += 0.35;
           stats.percentDamagePenetration += 0.1;
@@ -358,14 +358,14 @@ export const ITEM_SETS = {
     name: "Vestiges draconiques de Gelmir",
     bonuses: {
       2: {
-        desc: "Intelligence +12% et degats de zone +20.",
+        desc: "Intelligence +12% et dégâts de zone +20.",
         effect: (stats) => {
           stats.intelligence *= 1.12;
           stats.splashDamage += 20;
         },
       },
       3: {
-        desc: "La tempete draconique ajoute critique et gain de runes.",
+        desc: "La tempête draconique ajoute critique et gain de runes.",
         effect: (stats) => {
           stats.critChance += 0.08;
           stats.runeGainMult += 0.1;
@@ -378,14 +378,14 @@ export const ITEM_SETS = {
     name: "Liturgie du revenant noir",
     bonuses: {
       2: {
-        desc: "Resistances a la folie et a la putrefaction +3.",
+        desc: "Résistances à la folie et à la putréfaction +3.",
         effect: (stats) => {
           stats.resistances.folie += 3;
           stats.resistances.putrefaction += 3;
         },
       },
       3: {
-        desc: "Penetration +10% et intelligence liee aux resistances sombres.",
+        desc: "Pénétration +10% et intelligence liée aux résistances sombres.",
         effect: (stats) => {
           stats.percentDamagePenetration += 0.1;
           const totalRes =
@@ -397,7 +397,7 @@ export const ITEM_SETS = {
   },
 
   COLOSSUS_ARENA: {
-    name: "Panoplie du colosse des arenes",
+    name: "Panoplie du colosse des arènes",
     bonuses: {
       2: {
         desc: "Armure +15% et vigueur +10%.",
@@ -407,7 +407,7 @@ export const ITEM_SETS = {
         },
       },
       3: {
-        desc: "Convertit 30% de l'armure en force et reduit les degats de boss.",
+        desc: "Convertit 30% de l'armure en force et réduit les dégâts de boss.",
         effect: (stats) => {
           stats.strength += Math.floor(stats.armor * 0.3);
           stats.bossMitigation += 0.08;
@@ -429,13 +429,13 @@ export const ITEM_SETS = {
     name: "Atours du Festival",
     bonuses: {
       2: {
-        desc: "Resistance a la Folie +6.",
+        desc: "Résistance à la Folie +6.",
         effect: (stats) => {
           stats.resistances.folie += 6;
         },
       },
       3: {
-        desc: "La Folie devient une ressource : +25% de Force, et vos cumuls de Folie ne vous etourdissent plus.",
+        desc: "La Folie devient une ressource : +25% de Force, et vos cumuls de Folie ne vous étourdissent plus.",
         effect: (stats) => {
           stats.strength *= 1.25;
           stats.resistances.folie += 12;
@@ -454,7 +454,7 @@ export const ITEM_SETS = {
         },
       },
       3: {
-        desc: "Represailles : 25% de l'Armure ajoutee a la Force.",
+        desc: "Représailles : 25% de l'Armure ajoutée à la Force.",
         effect: (stats) => {
           stats.strength += Math.floor(stats.armor * 0.25);
         },
@@ -463,7 +463,7 @@ export const ITEM_SETS = {
   },
 
   MANOR: {
-    name: "Livree du Manoir du Volcan",
+    name: "Livrée du Manoir du Volcan",
     bonuses: {
       2: {
         desc: "Gain de runes +20%.",
@@ -472,7 +472,7 @@ export const ITEM_SETS = {
         },
       },
       3: {
-        desc: "Contrat complet : +45% de runes et degats de zone egaux a 60% de l'Intelligence.",
+        desc: "Contrat complet : +45% de runes et dégâts de zone égaux à 60% de l'Intelligence.",
         effect: (stats) => {
           stats.runeGainMult += 0.45;
           stats.splashDamage += Math.floor(stats.intelligence * 0.6);
@@ -482,7 +482,7 @@ export const ITEM_SETS = {
   },
 
   BLASPHEMY: {
-    name: "Heritage du Blaspheme",
+    name: "Héritage du Blasphème",
     bonuses: {
       2: {
         desc: "Vigueur +12%.",
@@ -510,7 +510,7 @@ export const ITEM_SETS = {
         },
       },
       3: {
-        desc: "Sceau complet : +30% d'Armure et 20 de penetration fixe.",
+        desc: "Sceau complet : +30% d'Armure et 20 de pénétration fixe.",
         effect: (stats) => {
           stats.armor *= 1.3;
           stats.flatDamagePenetration += 20;
@@ -520,16 +520,16 @@ export const ITEM_SETS = {
   },
 
   NIGHT: {
-    name: "Tenue de la Nuit eternelle",
+    name: "Tenue de la Nuit éternelle",
     bonuses: {
       2: {
-        desc: "Dexterite +15%.",
+        desc: "Dextérité +15%.",
         effect: (stats) => {
           stats.dexterity *= 1.15;
         },
       },
       3: {
-        desc: "Une attaque supplementaire, et Dexterite +25%.",
+        desc: "Une attaque supplémentaire, et Dextérité +25%.",
         effect: (stats) => {
           stats.dexterity *= 1.25;
           stats.attacksPerTurn += 1;
@@ -542,13 +542,13 @@ export const ITEM_SETS = {
     name: "Panoplie de Zamor",
     bonuses: {
       2: {
-        desc: "Resistance au Gel +8.",
+        desc: "Résistance au Gel +8.",
         effect: (stats) => {
           stats.resistances.gel += 8;
         },
       },
       3: {
-        desc: "Givre perpetuel : +30% de Force et 15 de penetration fixe.",
+        desc: "Givre perpétuel : +30% de Force et 15 de pénétration fixe.",
         effect: (stats) => {
           stats.strength *= 1.3;
           stats.flatDamagePenetration += 15;
@@ -561,13 +561,13 @@ export const ITEM_SETS = {
     name: "Armure de la Purge",
     bonuses: {
       2: {
-        desc: "Resistance a la Putrefaction +10.",
+        desc: "Résistance à la Putréfaction +10.",
         effect: (stats) => {
           stats.resistances.putrefaction += 10;
         },
       },
       3: {
-        desc: "Immunite pratique a la Putrefaction, +20% de Dexterite et +20% d'Armure.",
+        desc: "Immunité pratique à la Putréfaction, +20% de Dextérité et +20% d'Armure.",
         effect: (stats) => {
           stats.resistances.putrefaction += 20;
           stats.dexterity *= 1.2;
@@ -578,16 +578,16 @@ export const ITEM_SETS = {
   },
 
   DESTINED_DEATH: {
-    name: "Attirail de la Mort destinee",
+    name: "Attirail de la Mort destinée",
     bonuses: {
       2: {
-        desc: "Penetration fixe +18.",
+        desc: "Pénétration fixe +18.",
         effect: (stats) => {
           stats.flatDamagePenetration += 18;
         },
       },
       3: {
-        desc: "La Mort destinee : +35% de Force et 10% de penetration en pourcentage.",
+        desc: "La Mort destinée : +35% de Force et 10% de pénétration en pourcentage.",
         effect: (stats) => {
           stats.strength *= 1.35;
           stats.percentDamagePenetration += 0.1;
@@ -606,7 +606,7 @@ export const ITEM_SETS = {
         },
       },
       3: {
-        desc: "Savoir total : +40% d'Intelligence et degats de zone egaux a 50% de celle-ci.",
+        desc: "Savoir total : +40% d'Intelligence et dégâts de zone égaux à 50% de celle-ci.",
         effect: (stats) => {
           stats.intelligence *= 1.4;
           stats.splashDamage += Math.floor(stats.intelligence * 0.5);
@@ -638,7 +638,7 @@ export const ITEM_SETS = {
   },
 
   BEASTIAL: {
-    name: "Depouille bestiale",
+    name: "Dépouille bestiale",
     bonuses: {
       2: {
         desc: "Gain de runes +25%.",
@@ -647,7 +647,7 @@ export const ITEM_SETS = {
         },
       },
       3: {
-        desc: "Offrande complete : +50% de runes et +20% de Dexterite.",
+        desc: "Offrande complète : +50% de runes et +20% de Dextérité.",
         effect: (stats) => {
           stats.runeGainMult += 0.5;
           stats.dexterity *= 1.2;
@@ -666,7 +666,7 @@ export const ITEM_SETS = {
         },
       },
       3: {
-        desc: "Fragile mais riche : +80% de runes, Armure divisee par deux.",
+        desc: "Fragile mais riche : +80% de runes, Armure divisée par deux.",
         effect: (stats) => {
           stats.runeGainMult += 0.8;
           stats.armor *= 0.5;
@@ -676,7 +676,7 @@ export const ITEM_SETS = {
   },
 
   ANCIENT_DRAGON: {
-    name: "Depouille du Dragon ancien",
+    name: "Dépouille du Dragon ancien",
     bonuses: {
       2: {
         desc: "Armure +18%.",
@@ -685,7 +685,7 @@ export const ITEM_SETS = {
         },
       },
       3: {
-        desc: "Foudre rouge : +30% de Force, +30% d'Armure et degats de zone egaux a 30% de la Force.",
+        desc: "Foudre rouge : +30% de Force, +30% d'Armure et dégâts de zone égaux à 30% de la Force.",
         effect: (stats) => {
           stats.strength *= 1.3;
           stats.armor *= 1.3;
@@ -716,13 +716,13 @@ export const ITEM_SETS = {
     name: "Bourse de l'Avare",
     bonuses: {
       2: {
-        desc: "+10% de runes gagnees.",
+        desc: "+10% de runes gagnées.",
         effect: (stats) => {
           stats.runeGainMult += 0.1;
         },
       },
       3: {
-        desc: "Absolution du Grippe-sou : une fois par expedition, si vous alliez mourir, la moitie de vos runes portees vous sauve la vie a la place.",
+        desc: "Absolution du Grippe-sou : une fois par expédition, si vous alliez mourir, la moitié de vos runes portées vous sauve la vie à la place.",
         // Pas d'effect() : voir le commentaire ci-dessus.
       },
     },
