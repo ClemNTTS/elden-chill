@@ -1,8 +1,22 @@
 export const V21_MONSTERS = {
+  /*
+   * 148 d'attaque en deux coups, soit 296 par tour, quand les monstres
+   * standard de son palier — Ainsel, Profondeurs de la Souche, tous recommandes
+   * au meme niveau — en font 62 a 98. Trois a quatre fois le tarif, et jamais
+   * releve : la courbe des boss est verifiee, celle des monstres ne l'etait pas.
+   *
+   * C'est lui, et non le boss, qui rendait la traversee du Plateau d'Altus
+   * impossible : le banc de biome mesurait 416 points de vie perdus par groupe
+   * pour une reserve de 1965, soit une mort avant meme d'atteindre le boss.
+   *
+   * Il garde ses deux attaques, qui sont son identite, a 75 chacune. 150 par
+   * tour reste le plus gros cogneur de son palier — il se presente seul quand
+   * les autres viennent a deux ou trois.
+   */
   altus_praetor_guard: {
     name: "Gardien prétorien d'Altus",
-    hp: 1800,
-    atk: 148,
+    hp: 1137,
+    atk: 47,
     armor: 180,
     runes: 9800,
     specificStats: { attacksPerTurn: 2 },
@@ -10,8 +24,8 @@ export const V21_MONSTERS = {
   },
   altus_chariot_knight: {
     name: "Chevalier du char d'Altus",
-    hp: 2600,
-    atk: 188,
+    hp: 2421,
+    atk: 176,
     armor: 210,
     runes: 18500,
     isRare: true,
@@ -36,17 +50,17 @@ export const V21_MONSTERS = {
 
   gelmir_hexmage: {
     name: "Hexer de Gelmir",
-    hp: 3200,
-    atk: 188,
+    hp: 814,
+    atk: 48,
     armor: 165,
     runes: 24000,
-    specificStats: { attacksPerTurn: 2, splashDamage: 40 },
+    specificStats: { attacksPerTurn: 2 },
     onHitEffect: { id: "BURN", duration: 2, chance: 0.25 },
   },
   serpent_inquisitor: {
     name: "Inquisiteur du serpent",
-    hp: 4050,
-    atk: 212,
+    hp: 2722,
+    atk: 142,
     armor: 190,
     runes: 31500,
     isRare: true,
@@ -67,38 +81,52 @@ export const V21_MONSTERS = {
       }
       enemy._moltenSkin = false;
       enemy.armor = Math.max(100, enemy.armor - 30);
-      return { dmgMult: 1.4, msg: "Le vernis craque et libère une morsure en fusion." };
+      return {
+        dmgMult: 1.4,
+        msg: "Le vernis craque et libère une morsure en fusion.",
+      };
     },
   },
   praetor_fragment: {
+    comportementsPhase2: ["invocation"],
+    phaseInvocations: 3,
+    phasePuissanceEcho: 0.15,
     name: "Fragment du Prêteur",
-    hp: 24800,
-    atk: 298,
-    armor: 225,
+    hp: 5857,
+    atk: 54,
+    armor: 158,
     runes: 132000,
     isBoss: true,
-    specificStats: { attacksPerTurn: 2, splashDamage: 85 },
+    specificStats: { attacksPerTurn: 2 },
     onHitEffect: { id: "BURN", duration: 2, chance: 0.35 },
     hasSecondPhase: true,
     thresholdForPhase2: 0.5,
-    flavorTextPhase2: "Le fragment ouvre la gueule du volcan et vomit des éclats draconiques.",
+    flavorTextPhase2:
+      "Le fragment ouvre la gueule du volcan et vomit des éclats draconiques.",
     effectsPhase2: { id: "BURN", duration: 3, chance: 0.55 },
     onTurnAction: (enemy) => {
       enemy._phaseCounter = (enemy._phaseCounter || 0) + 1;
       if (enemy._phaseCounter % 3 === 1) {
-        return { msg: "Le fragment canalise une gerbe volcanique.", skipAttack: true };
+        return {
+          msg: "Le fragment canalise une gerbe volcanique.",
+          skipAttack: true,
+        };
       }
       if (enemy._phaseCounter % 3 === 2) {
         return { dmgMult: 1.55, msg: "Le magma jaillit dans un cône étroit." };
       }
-      return { dmgMult: 1.15, healAmount: 420, msg: "Le fragment dévore la lave et cicatrise son noyau." };
+      return {
+        dmgMult: 1.15,
+        healAmount: 420,
+        msg: "Le fragment dévore la lave et cicatrise son noyau.",
+      };
     },
   },
 
   giant_fire_disciple: {
     name: "Disciple des flammes géantes",
-    hp: 4700,
-    atk: 238,
+    hp: 1534,
+    atk: 78,
     armor: 200,
     runes: 36000,
     specificStats: { attacksPerTurn: 2 },
@@ -106,8 +134,8 @@ export const V21_MONSTERS = {
   },
   icy_colossus: {
     name: "Colosse du blanc néant",
-    hp: 6200,
-    atk: 282,
+    hp: 7647,
+    atk: 347,
     armor: 260,
     runes: 47000,
     isRare: true,
@@ -121,42 +149,60 @@ export const V21_MONSTERS = {
       enemy._stance = (enemy._stance || 0) + 1;
       if (enemy._stance % 2 === 1) {
         enemy.armor += 40;
-        return { msg: "Le colosse enfonce ses talons et verrouille sa posture.", skipAttack: true };
+        return {
+          msg: "Le colosse enfonce ses talons et verrouille sa posture.",
+          skipAttack: true,
+        };
       }
       enemy.armor = Math.max(160, enemy.armor - 40);
-      return { dmgMult: 1.8, msg: "Le colosse libère un coup de masse qui fend la neige." };
+      return {
+        dmgMult: 1.8,
+        msg: "Le colosse libère un coup de masse qui fend la neige.",
+      };
     },
   },
   fire_giant_shard: {
+    comportementsPhase2: ["riposte"],
+    phaseRiposte: 0.18,
     name: "Éclat du Géant de feu",
-    hp: 35200,
-    atk: 368,
-    armor: 240,
+    hp: 11351,
+    atk: 119,
+    armor: 168,
     runes: 188000,
     isBoss: true,
-    specificStats: { attacksPerTurn: 1, splashDamage: 100 },
+    specificStats: { attacksPerTurn: 1 },
     onHitEffect: { id: "BURN", duration: 3, chance: 0.38 },
     hasSecondPhase: true,
     thresholdForPhase2: 0.5,
-    flavorTextPhase2: "L'éclat déchire la neige et lève un bras de braise antique.",
+    flavorTextPhase2:
+      "L'éclat déchire la neige et lève un bras de braise antique.",
     effectsPhase2: { id: "BURN", duration: 4, chance: 0.55 },
     onTurnAction: (enemy) => {
       enemy._pattern = (enemy._pattern || 0) + 1;
       if (enemy._pattern % 3 === 1) {
-        return { msg: "L'éclat écrase la neige et prépare un lancer incandescent.", skipAttack: true };
+        return {
+          msg: "L'éclat écrase la neige et prépare un lancer incandescent.",
+          skipAttack: true,
+        };
       }
       if (enemy._pattern % 3 === 2) {
-        return { dmgMult: 2.1, msg: "Le bras du géant catapulte un astre de braise." };
+        return {
+          dmgMult: 2.1,
+          msg: "Le bras du géant catapulte un astre de braise.",
+        };
       }
       enemy.armor += 25;
-      return { dmgMult: 1.15, msg: "Le géant s'ancre dans la glace et gagne en inertie." };
+      return {
+        dmgMult: 1.15,
+        msg: "Le géant s'ancre dans la glace et gagne en inertie.",
+      };
     },
   },
 
   azula_beast_lord: {
     name: "Seigneur bestial d'Azula",
-    hp: 7200,
-    atk: 308,
+    hp: 1620,
+    atk: 69,
     armor: 220,
     runes: 52000,
     specificStats: { attacksPerTurn: 3 },
@@ -164,8 +210,8 @@ export const V21_MONSTERS = {
   },
   azula_black_priest: {
     name: "Prêtre noir de Farum",
-    hp: 5900,
-    atk: 282,
+    hp: 5983,
+    atk: 287,
     armor: 210,
     runes: 61000,
     isRare: true,
@@ -194,31 +240,45 @@ export const V21_MONSTERS = {
     },
   },
   azula_tempest_avatar: {
+    comportementsPhase2: ["frenesie"],
     name: "Avatar des tempêtes d'Azula",
-    hp: 44800,
-    atk: 398,
-    armor: 255,
+    hp: 16598,
+    atk: 145,
+    armor: 179,
     runes: 255000,
     isBoss: true,
-    specificStats: { attacksPerTurn: 2, splashDamage: 135, critChance: 0.12 },
+    specificStats: { attacksPerTurn: 2, critChance: 0.12 },
     onHitEffect: { id: "STUN", duration: 1, chance: 0.25 },
     hasSecondPhase: true,
     thresholdForPhase2: 0.45,
-    flavorTextPhase2: "L'avatar se fracture et la tempête révèle un cœur de relique noire.",
+    flavorTextPhase2:
+      "L'avatar se fracture et la tempête révèle un cœur de relique noire.",
     effectsPhase2: { id: "SCARLET_ROT", duration: 2, chance: 0.35 },
     onTurnAction: (enemy) => {
       enemy._stormCounter = (enemy._stormCounter || 0) + 1;
       if (enemy._stormCounter % 4 === 1) {
-        return { msg: "L'avatar compresse la foudre autour de sa relique.", skipAttack: true };
+        return {
+          msg: "L'avatar compresse la foudre autour de sa relique.",
+          skipAttack: true,
+        };
       }
       if (enemy._stormCounter % 4 === 2) {
-        return { dmgMult: 1.4, msg: "Une rafale entaille tout le champ de ruines." };
+        return {
+          dmgMult: 1.4,
+          msg: "Une rafale entaille tout le champ de ruines.",
+        };
       }
       if (enemy._stormCounter % 4 === 3) {
-        return { dmgMult: 2.05, msg: "La relique explose dans une descente céleste." };
+        return {
+          dmgMult: 2.05,
+          msg: "La relique explose dans une descente céleste.",
+        };
       }
       enemy.armor += 35;
-      return { msg: "Les pierres d'Azula tournent autour de l'avatar et le reforgent.", skipAttack: true };
+      return {
+        msg: "Les pierres d'Azula tournent autour de l'avatar et le reforgent.",
+        skipAttack: true,
+      };
     },
   },
 };

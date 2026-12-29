@@ -1,17 +1,33 @@
 import { ASHES_OF_WAR } from "./ashes.js";
-import { playSfx } from "./sfx.js";
-import { rollCrit } from "./crit.js";
+import { delayedSetTimeout } from "./tempo.js";
+import { jalon } from "./telemetrie.js";
+import { noterCendreUtilisee } from "./bilan.js";
 import { tickBiomeTraits } from "./biome-traits.js";
-import { getMagicDamage } from "./state.js";
-import { STATUS_EFFECTS } from "./status.js";
-import { ITEMS } from "./item.js";
+import {
+  actionDePhase,
+  declencherPhase2,
+  riposteDePhase,
+} from "./boss-phases.js";
 import { handleDeath, handleVictory } from "./core.js";
+import { rollCrit } from "./crit.js";
+import { ITEMS } from "./item.js";
+import { elanAttaque, retourDeCoup, texteFlottant } from "./juice.js";
+import { getRebirthDamageMult } from "./rebirth.js";
+import { playSfx } from "./sfx.js";
+import { getMagicDamage } from "./state.js";
 import {
   gameState,
   getEffectiveStats,
-  runtimeState,
   getHealth,
+  runtimeState,
 } from "./state.js";
+import { STACKING_EFFECTS, applyEffect } from "./status-apply.js";
+import { STATUS_EFFECTS } from "./status.js";
+import {
+  adjustStatusApplication,
+  buildEnemyIntent,
+  getRunModifier,
+} from "./systems.js";
 import {
   ActionLog,
   formatNumber,
@@ -25,40 +41,13 @@ import {
   updateHealthBars,
   updateUI,
 } from "./ui.js";
-import {
-  adjustStatusApplication,
-  buildEnemyIntent,
-  getRunModifier,
-} from "./systems.js";
 
-// Helper to use offline-time bank to speed up timeouts when enabled.
-function delayedSetTimeout(fn, ms) {
-  let delay = ms;
-  try {
-    const save = gameState.save || {};
-    const use = save.useOfflineTime && (save.offlineTimeBank || 0) > 0 && gameState.world.isExploring;
-    const M = runtimeState.offlineSpeedMultiplier || 3;
-    if (use && M > 1 && ms > 0) {
-      const fullSavedMs = Math.max(0, ms - Math.floor(ms / M));
-      const bankMs = (save.offlineTimeBank || 0) * 1000;
-      if (bankMs >= fullSavedMs) {
-        delay = Math.max(0, Math.floor(ms / M));
-        save.offlineTimeBank = Math.max(0, (save.offlineTimeBank || 0) - fullSavedMs / 1000);
-      } else if (bankMs > 0) {
-        delay = Math.max(0, Math.floor(ms - bankMs));
-        save.offlineTimeBank = 0;
-      }
-      // reflect UI changes immediately
-      try {
-        updateUI();
-      } catch (e) {}
-    }
-  } catch (e) {
-    console.warn("delayedSetTimeout error:", e);
-  }
-
-  return setTimeout(fn, delay);
-}
+/*
+ * Reexport : applyEffect a demenage dans status-apply.js pour rompre le cycle
+ * d'imports (voir l'en-tete de ce module). Les appelants qui le lisent encore
+ * ici continuent de fonctionner.
+ */
+export { applyEffect };
 
 /* ================= HELPERS ================= */
 
@@ -84,9 +73,6 @@ function clamp(v, min = 0) {
 
 /* ================= STATUS EFFECTS ================= */
 
-/** Afflictions qui s'accumulent au lieu de durer un nombre de tours. */
-const STACKING_EFFECTS = new Set(["BLEED", "FROSTBITE", "MADNESS", "DEATH_BLIGHT"]);
-
 /*
  * Plafond des afflictions exprimees en pourcentage des points de vie maximum.
  *
@@ -101,34 +87,32 @@ const STACKING_EFFECTS = new Set(["BLEED", "FROSTBITE", "MADNESS", "DEATH_BLIGHT
  */
 const AFFLICTION_CAP = 6;
 
+/*
+ * Part des degats de zone qui touche la cible elle-meme quand elle est SEULE.
+ *
+ * splashDamage ne visait que "le reste du groupe" (targetGroup[1..]) : contre
+ * un boss solo — Rykard, Fia, la quasi-totalite des combats qui comptent pour
+ * juger un build — chaque objet qui en donne (baton de l'astronome, robe du
+ * sage de Caelid, set ACADEMY_PRIME/AINSEL_ASTRAL...) ne faisait litteralement
+ * rien. C'est ce qui poussait tout personnage d'Intelligence a converger vers
+ * la conversion INT -> Force (Loretta, Marteau de Haima) : c'etait la seule
+ * part de son investissement qui comptait encore en solo.
+ *
+ * Une moitie plutot que la valeur pleine : les degats de zone restent
+ * meilleurs contre un groupe, ce qui est leur identite, mais cessent d'etre
+ * un mur contre un boss.
+ */
+const SPLASH_SOLO_RATIO = 0.5;
+
 /** Cumuls necessaires au declenchement. */
 const MADNESS_THRESHOLD = 8;
 const DEATH_BLIGHT_THRESHOLD = 12;
-
-export const applyEffect = (targetEffects, effectId, value) => {
-  if (!targetEffects.__owner) {
-    targetEffects.__owner = true;
-  }
-  // value can be duration or stacks
-  const existing = targetEffects.find((e) => e.id === effectId);
-  const adjustedValue = adjustStatusApplication(effectId, value || 1, targetEffects);
-  if (STACKING_EFFECTS.has(effectId)) {
-    if (existing) {
-      existing.stacks = (existing.stacks || 0) + adjustedValue;
-    } else {
-      targetEffects.push({ id: effectId, stacks: adjustedValue });
-    }
-  } else {
-    if (existing) {
-      existing.duration = Math.max(existing.duration, adjustedValue);
-    } else {
-      targetEffects.push({ id: effectId, duration: adjustedValue });
-    }
-  }
-};
+/** Charognard toxique (3 pieces) l'abaisse a 6 : voir stats.toxineSeuilReduit. */
+const TOXIN_THRESHOLD = 8;
+const TOXIN_THRESHOLD_REDUIT = 6;
 
 const processTurnEffects = (entity, effectsArray) => {
-  let logMessages = [];
+  const logMessages = [];
   let skipTurn = false;
 
   if (effectsArray.length === 0) return { logMessages, skipTurn };
@@ -138,8 +122,19 @@ const processTurnEffects = (entity, effectsArray) => {
     const effectData = STATUS_EFFECTS[effectRef.id];
 
     if (effectData.onTurnStart) {
-      const result = effectData.onTurnStart(entity);
+      // POISON en a besoin pour poser un cumul de Toxine (voir status.js et
+      // le SEUIL DE TOXINE plus bas) ; les autres l'ignorent simplement.
+      const result = effectData.onTurnStart(entity, effectsArray);
       if (result?.message) logMessages.push(result.message);
+      // Les tics d'affliction se lisent aussi sur le combattant, a la couleur
+      // de l'affliction, et pas seulement dans le journal.
+      if (result?.damage > 0) {
+        texteFlottant(
+          "currentHp" in entity ? "heros" : "ennemi",
+          `-${formatNumber(result.damage)}`,
+          effectData.color,
+        );
+      }
       if (result?.skipTurn) skipTurn = true;
     }
 
@@ -177,6 +172,7 @@ export function performAttack({
 
       if (!isStunned && dodgeChance > 0 && Math.random() < dodgeChance) {
         ActionLog(`ESQUIVE ! ${target.name} évite l'attaque.`, "log-dodge");
+        texteFlottant("ennemi", "Esquive", "esquive");
         return; // cancel this hit completely
       }
     } else {
@@ -205,7 +201,7 @@ export function performAttack({
     // --- END NEW BLEED LOGIC ---
     // --- FROSTBITE LOGIC ---
 
-    let frostEffect = targetEffects.find((eff) => eff.id === "FROSTBITE");
+    const frostEffect = targetEffects.find((eff) => eff.id === "FROSTBITE");
     if (frostEffect && frostEffect.stacks >= 10) {
       /*
        * Plafonne par rapport au coup du joueur (voir AFFLICTION_CAP).
@@ -273,12 +269,53 @@ export function performAttack({
         Math.floor(damage * AFFLICTION_CAP),
       );
       damage += toll;
+      // Le message dit QUI paie : sur le journal, "Votre heros perd..." se
+      // lisait mal au milieu des degats infliges aux ennemis.
       ActionLog(
-        `FLEAU MORTEL ! ${target.name} perd un quart de sa vie (${toll}).`,
+        isPlayer
+          ? `FLEAU MORTEL ! ${target.name} perd ${formatNumber(toll)} PV (12% de ses PV max).`
+          : `FLEAU MORTEL ! Le fleau vous ronge : ${formatNumber(toll)} degats de plus sur ce coup (12% de vos PV max).`,
         "log-crit",
       );
       const idx = targetEffects.findIndex((e) => e.id === "DEATH_BLIGHT");
       if (idx > -1) targetEffects.splice(idx, 1);
+    }
+
+    /*
+     * ===== SEUIL DE TOXINE =====
+     *
+     * Meme forme que la Folie : rien jusqu'au seuil, puis un burst qui
+     * consomme les cumuls. Le Charognard toxique (panoplie complete) abaisse
+     * le seuil a 6 via stats.toxineSeuilReduit — `stats` est deja
+     * l'effective du joueur au complet a ce point de l'appel (voir plus haut
+     * dans performAttack), les bonus de panoplie y sont donc deja.
+     *
+     * Plafonne comme la Gelure et le Fleau mortel (AFFLICTION_CAP) : sans
+     * plafond, une panoplie pensee pour ESCALADER pendant un combat long
+     * recreerait exactement ce que la Putrefaction a appris a ce fichier a
+     * ne plus jamais faire.
+     */
+    const toxine = targetEffects.find((e) => e.id === "TOXIN");
+    const seuilToxine =
+      isPlayer && stats?.toxineSeuilReduit
+        ? TOXIN_THRESHOLD_REDUIT
+        : TOXIN_THRESHOLD;
+    if (toxine && toxine.stacks >= seuilToxine) {
+      const maxHp = target.maxHp || 100;
+      const burst = Math.min(
+        Math.floor(maxHp * 0.08) + 20,
+        Math.floor(damage * AFFLICTION_CAP),
+      );
+      damage += burst;
+      ActionLog(
+        `TOXINE ! La charogne de ${target.name} se repand (${burst} degats).`,
+        "log-crit",
+      );
+      toxine.stacks -= seuilToxine;
+      if (toxine.stacks <= 0) {
+        const idx2 = targetEffects.findIndex((e) => e.id === "TOXIN");
+        if (idx2 > -1) targetEffects.splice(idx2, 1);
+      }
     }
 
     if (ashEffect?.damageMult) {
@@ -365,12 +402,20 @@ export function performAttack({
       }
     }
 
+    // "Tranchant du Sans-Eclat" : apres l'armure et la magie, pour amplifier
+    // le coup entier, quel que soit le build.
+    if (isPlayer) {
+      finalDamage = Math.floor(finalDamage * getRebirthDamageMult());
+    }
+
     if (!isPlayer && attacker?.isBoss) {
-      finalDamage = Math.floor(finalDamage * (1 - Math.min(0.45, eff.bossMitigation || 0)));
+      finalDamage = Math.floor(
+        finalDamage * (1 - Math.min(0.45, eff.bossMitigation || 0)),
+      );
     }
     if (isPlayer && targetEffects.__executionBonus) {
       finalDamage += targetEffects.__executionBonus;
-      delete targetEffects.__executionBonus;
+      Reflect.deleteProperty(targetEffects, "__executionBonus");
     }
     finalDamage = Math.max(0, finalDamage);
 
@@ -385,6 +430,8 @@ export function performAttack({
       }
     }
 
+    if (isPlayer) runtimeState.degatsJoueurDuTour += finalDamage;
+
     setEntityHp(target, getEntityHp(target) - finalDamage);
 
     // Animations : l'attaquant frappe, la cible encaisse. Si le coup est
@@ -393,16 +440,30 @@ export function performAttack({
       playHeroCombatAttack();
       // Le son suit l'animation deja en place : un seul endroit a maintenir.
       playSfx(isCrit ? "crit" : "hit");
-      if (getEntityHp(target) <= 0) {
+      const mortel = getEntityHp(target) <= 0;
+      if (mortel) {
         playEnemyDeath();
         playSfx("kill");
       } else {
         playEnemyHurt();
       }
+      elanAttaque("heros");
+      retourDeCoup({
+        cible: "ennemi",
+        texte: formatNumber(finalDamage),
+        critique: isCrit,
+        mortel,
+      });
     } else {
       playEnemyAttack();
       playHeroCombatHurt();
       playSfx("hurt");
+      elanAttaque("ennemi");
+      retourDeCoup({
+        cible: "heros",
+        texte: `-${formatNumber(finalDamage)}`,
+        critique: isCrit,
+      });
     }
 
     updateHealthBars();
@@ -429,29 +490,49 @@ export function performAttack({
       });
     }
 
-    /* ================= PHASE CHECK ================= */
-    if (target?.hasSecondPhase && !target.isInSecondPhase) {
-      const maxHp = target.maxHp ?? target.hp;
-      const hpRatio = getEntityHp(target) / maxHp;
+    /* ================= SECONDE PHASE ================= */
+    /*
+     * Un seul point de controle, delegue a boss-phases.js.
+     *
+     * Il y en avait DEUX dans cette fonction, a soixante lignes d'ecart, avec
+     * deux implementations divergentes : la seconde ignorait l'esquive et le
+     * changement d'affliction. Elle ne tournait jamais — la premiere posait le
+     * drapeau — mais elle attendait qu'on la modifie seule.
+     */
+    const entreeEnPhase = declencherPhase2(target, getEntityHp(target));
+    if (entreeEnPhase) {
+      entreeEnPhase.messages.forEach((msg) =>
+        ActionLog(msg, "log-flavor-orange"),
+      );
+      /*
+       * Les echos rejoignent le groupe DERRIERE le boss : le premier de la
+       * liste est la cible et la tete d'affiche a l'ecran, et voir le boss
+       * remplace par sa propre copie au moment ou il se dedouble serait
+       * illisible.
+       */
+      if (entreeEnPhase.invocations.length && Array.isArray(targetGroup)) {
+        targetGroup.push(...entreeEnPhase.invocations);
+        updateHealthBars();
+        updateUI();
+      }
+    }
 
-      if (hpRatio <= target.thresholdForPhase2) {
-        target.isInSecondPhase = true;
-
-        if (target.dmgMultPhase2 && target.atk) {
-          target.atk *= target.dmgMultPhase2;
-        }
-
-        if (target.dodgePhase2) {
-          target.dodgeChance = target.dodgePhase2;
-        }
-
-        if (target.effectsPhase2) {
-          target.onHitEffect = target.effectsPhase2;
-        }
-
-        if (target.flavorTextPhase2) {
-          ActionLog(target.flavorTextPhase2, "log-flavor-orange");
-        }
+    /*
+     * Riposte : une part des degats encaisses revient a l'attaquant. Ne
+     * s'applique qu'au joueur — un ennemi qui se riposterait entre echos
+     * s'entretuerait tout seul.
+     */
+    if (isPlayer && finalDamage > 0) {
+      const retour = riposteDePhase(target, finalDamage);
+      if (retour.renvoi > 0) {
+        // Jamais mortelle : elle doit faire reflechir a la cadence, pas
+        // terminer une expedition sur un coup que le joueur a bien joue.
+        runtimeState.playerCurrentHp = Math.max(
+          1,
+          runtimeState.playerCurrentHp - retour.renvoi,
+        );
+        retour.messages.forEach((msg) => ActionLog(msg, "log-warning"));
+        updateHealthBars();
       }
     }
 
@@ -470,6 +551,16 @@ export function performAttack({
       ActionLog(
         `${logPrefix} ${isPlayer ? "infligez" : "inflige"} ${formatNumber(splash)} dégâts de zone au reste du groupe de ${targetGroup[0].name}.`,
       );
+    } else if (splash > 0 && isPlayer) {
+      // Voir SPLASH_SOLO_RATIO : sans cible pour l'encaisser, une part brule
+      // la cible principale plutot que de se perdre.
+      const soloDamage = Math.floor(splash * SPLASH_SOLO_RATIO);
+      if (soloDamage > 0) {
+        setEntityHp(target, getEntityHp(target) - soloDamage);
+        ActionLog(
+          `${logPrefix} embrasez ${target.name} de dégâts de zone (${formatNumber(soloDamage)}).`,
+        );
+      }
     }
 
     /* ===== TARGET EFFECT REACTIONS ===== */
@@ -543,26 +634,30 @@ export function performAttack({
         }
       });
     }
-
-    // -------------------- PHASE CHECK --------------------
-    if (target.hasSecondPhase && !target.isInSecondPhase) {
-      const hpFraction = getEntityHp(target) / (target.maxHp ?? target.hp ?? 1);
-      if (hpFraction <= target.thresholdForPhase2) {
-        target.isInSecondPhase = true;
-        // Multiply damage if defined
-        if (target.dmgMultPhase2) {
-          if ("atk" in target) target.atk *= target.dmgMultPhase2;
-        }
-        // Display flavor text in combat log with a bright color
-        if (target.flavorTextPhase2) {
-          ActionLog(target.flavorTextPhase2, "log-flavor-orange"); // You can define this CSS class
-        }
-      }
-    }
   });
 }
 
 /* ================= REMAINING ENEMY MESSAGE HELPERS ================= */
+
+/*
+ * Soin d'un ennemi, point de passage unique.
+ *
+ * Trois chemins soignaient un ennemi — `onTurnAction`, la regeneration de
+ * phase et le drain — chacun avec son propre `Math.min(maxHp, ...)`. Le Sceau
+ * de Mort devait pouvoir les bloquer tous les trois : il ne pouvait pas y
+ * avoir trois endroits a penser, sinon la cendre aurait tenu sur deux des
+ * trois et personne ne l'aurait vu.
+ *
+ * @returns {number} ce qui a reellement ete rendu.
+ */
+const soignerEnnemi = (ennemi, montant) => {
+  if (!ennemi || !(montant > 0)) return 0;
+  if (ennemi.soinsScelles > 0) return 0;
+
+  const avant = ennemi.hp;
+  ennemi.hp = Math.min(ennemi.maxHp ?? ennemi.hp, ennemi.hp + montant);
+  return ennemi.hp - avant;
+};
 
 const countEnemyTypes = (enemies) => {
   const counts = {};
@@ -595,14 +690,22 @@ export const combatLoop = (sessionId) => {
   if (sessionId !== runtimeState.currentCombatSession) return;
 
   const playerObj = {
-    name: "Vôtre héro",
+    name: "Votre heros",
     currentHp: runtimeState.playerCurrentHp,
-    maxHp: getHealth(gameState.stats.vigor),
+    /*
+     * Vigueur EFFECTIVE, comme la barre de vie affichee (ui.js). La vigueur
+     * de base sous-estimait le maximum : le Fleau mortel (12% des PV max) et
+     * les traits de biome en pourcentage partaient d'une barre plus courte
+     * que celle du joueur.
+     */
+    maxHp: getHealth(getEffectiveStats().vigor),
   };
 
   // Tick des traits de biome, avant tout le reste du tour : c'est la regle
   // locale de la zone, elle s'applique meme si le joueur est etourdi.
-  tickBiomeTraits(playerObj.maxHp).forEach((msg) => ActionLog(msg, "log-status"));
+  tickBiomeTraits(playerObj.maxHp).forEach((msg) =>
+    ActionLog(msg, "log-status"),
+  );
   playerObj.currentHp = runtimeState.playerCurrentHp;
 
   delayedSetTimeout(() => {
@@ -624,7 +727,7 @@ export const combatLoop = (sessionId) => {
     updateHealthBars();
     updateUI();
 
-    let delay = reductionHappened ? 500 : 0;
+    const delay = reductionHappened ? 500 : 0;
     delayedSetTimeout(() => {
       const playerStatus = processTurnEffects(
         playerObj,
@@ -681,11 +784,20 @@ export const combatLoop = (sessionId) => {
           ashEffect = ash.effect(stats, runtimeState.currentEnemyGroup[0]);
           runtimeState.ashUsesLeft--;
           runtimeState.ashIsPrimed = false;
+          // Le contrat « Discipline » exige un cycle sans cendre : le drapeau
+          // est lu et remis a zero a la fermeture du cycle, dans core.js.
+          runtimeState.ashUsedThisLoop = true;
+          jalon("first_ash_used", { ash: gameState.equippedAsh });
+          noterCendreUtilisee();
           playAshEffect(gameState.equippedAsh);
           playSfx("ash");
           ActionLog(`CENDRE : ${ash.name} activée !`, "log-ash-activation");
           if (ashEffect.msg) ActionLog(ashEffect.msg, "log-status");
         }
+
+        // Nouveau tour du joueur : la reference de degats des afflictions
+        // repart de zero (voir runtimeState.degatsJoueurDuTour).
+        runtimeState.degatsJoueurDuTour = 0;
 
         // La fraction de dexterite non convertie en attaque entiere se joue
         // ici, une fois par tour.
@@ -724,7 +836,7 @@ export const combatLoop = (sessionId) => {
 
       const continueCombat = () => {
         /* ================= KILL CHECK ================= */
-        let defeatedEnemies = [];
+        const defeatedEnemies = [];
 
         for (let i = runtimeState.currentEnemyGroup.length - 1; i >= 0; i--) {
           const enemy = runtimeState.currentEnemyGroup[i];
@@ -759,7 +871,7 @@ export const combatLoop = (sessionId) => {
         }
 
         /* ================= VICTORY CHECK ================= */
-          if (runtimeState.currentEnemyGroup.length === 0) {
+        if (runtimeState.currentEnemyGroup.length === 0) {
           runtimeState.lastDefeatedEnemy =
             defeatedEnemies[defeatedEnemies.length - 1] || null;
           delayedSetTimeout(() => handleVictory(sessionId), 500);
@@ -794,7 +906,7 @@ export const combatLoop = (sessionId) => {
             gameState.ennemyEffects,
           );
 
-                if (runtimeState.currentEnemyGroup[0].hp <= 0) {
+          if (runtimeState.currentEnemyGroup[0].hp <= 0) {
             ActionLog(
               `${runtimeState.currentEnemyGroup[0].name} succombe à ses blessures !`,
             );
@@ -807,6 +919,18 @@ export const combatLoop = (sessionId) => {
             enemyStatus.logMessages.forEach((msg) =>
               ActionLog(msg, "log-status"),
             );
+          }
+
+          /*
+           * Le sceau se consume au tour de l'ennemi, qu'il ait agi ou non :
+           * un boss etourdi ne doit pas faire durer la cendre gratuitement.
+           */
+          const scelle = runtimeState.currentEnemyGroup[0];
+          if (scelle?.soinsScelles > 0) {
+            scelle.soinsScelles -= 1;
+            if (scelle.soinsScelles === 0) {
+              ActionLog(`Le sceau se brise sur ${scelle.name}.`, "log-status");
+            }
           }
 
           if (!enemyStatus.skipTurn) {
@@ -825,15 +949,15 @@ export const combatLoop = (sessionId) => {
 
             if (Math.random() < dodgeChance && !playerIsStunned) {
               ActionLog("ESQUIVE ! Vous évitez le coup.", "log-dodge");
+              texteFlottant("heros", "Esquive", "esquive");
               delayedSetTimeout(() => combatLoop(sessionId), 500);
               return;
             }
 
-            const loop =
-              runtimeState.currentEnemyGroup[0].specificStats &&
-              runtimeState.currentEnemyGroup[0].specificStats.attacksPerTurn
-                ? runtimeState.currentEnemyGroup[0].specificStats.attacksPerTurn
-                : 1;
+            const loop = runtimeState.currentEnemyGroup[0].specificStats
+              ?.attacksPerTurn
+              ? runtimeState.currentEnemyGroup[0].specificStats.attacksPerTurn
+              : 1;
 
             const enemy = runtimeState.currentEnemyGroup[0];
             let enemyDmgMult = 1;
@@ -849,10 +973,58 @@ export const combatLoop = (sessionId) => {
               if (action.dmgMult) enemyDmgMult = action.dmgMult;
 
               if (action.healAmount) {
-                enemy.hp = Math.min(enemy.maxHp, enemy.hp + action.healAmount);
+                soignerEnnemi(enemy, action.healAmount);
                 updateHealthBars();
               }
             }
+
+            /*
+             * Comportements de seconde phase.
+             *
+             * Appliques APRES onTurnAction et sans l'ecraser : un boss peut
+             * porter les deux. onTurnAction reste l'echappatoire pour un
+             * comportement unique a un seul boss ; les comportements de phase
+             * sont ceux qu'on veut partager.
+             */
+            /*
+             * Chaque comportement est applique puis annonce, dans cet ordre :
+             * une action bloquee ne doit pas laisser son message derriere elle.
+             */
+            let drainDuTour = 0;
+            for (const entree of actionDePhase(enemy, playerObj)) {
+              let aAgi = false;
+
+              if (entree.healAmount > 0) {
+                const rendu = soignerEnnemi(enemy, entree.healAmount);
+                if (rendu > 0) {
+                  aAgi = true;
+                  updateHealthBars();
+                } else if (enemy.soinsScelles > 0) {
+                  ActionLog(
+                    `Le sceau tient : ${enemy.name} ne se referme pas.`,
+                    "log-status",
+                  );
+                }
+              }
+
+              entree.effets.forEach((effet) => {
+                applyEffect(gameState.playerEffects, effet.id, effet.duree);
+                aAgi = true;
+              });
+
+              if (entree.drain > 0) {
+                drainDuTour = Math.max(drainDuTour, entree.drain);
+                aAgi = true;
+              }
+
+              if (aAgi && entree.msg) {
+                ActionLog(entree.msg, "log-flavor-orange");
+              }
+            }
+
+            // Reference pour le drain : ce que le boss aura reellement fait
+            // passer, esquive et armure deduites.
+            const pvAvantAssaut = runtimeState.playerCurrentHp;
 
             // Enemy attacks the player
             for (let i = 0; i < loop; i++) {
@@ -877,12 +1049,35 @@ export const combatLoop = (sessionId) => {
                 if (enemy.atk > getHealth(eff.vigor) * 0.15) triggerShake();
               });
             }
+
+            /*
+             * Drain : le boss se nourrit de ce qu'il a fait passer, pas de ce
+             * qu'il a tente. Un coup esquive ou absorbe par l'armure ne le
+             * soigne de rien — c'est ce qui rend l'esquive et l'armure une
+             * reponse au comportement plutot qu'un simple ralentissement.
+             */
+            if (drainDuTour > 0) {
+              const inflige = Math.max(
+                0,
+                pvAvantAssaut - runtimeState.playerCurrentHp,
+              );
+              const vole = soignerEnnemi(
+                enemy,
+                Math.floor(inflige * drainDuTour),
+              );
+              if (vole > 0) {
+                ActionLog(
+                  `${enemy.name} se repait de ${formatNumber(vole)} points de vie.`,
+                  "log-warning",
+                );
+              }
+            }
           }
 
           updateHealthBars();
           updateUI();
 
-            if (runtimeState.playerCurrentHp <= 0) {
+          if (runtimeState.playerCurrentHp <= 0) {
             handleDeath();
           } else if (runtimeState.currentEnemyGroup[0].hp <= 0) {
             delayedSetTimeout(continueCombat, 500);

@@ -7,8 +7,8 @@
 // progression que l'on peut affronter avant de renaitre, sans butin, pour
 // l'exploit seul.
 
-import { gameState, runtimeState } from "./state.js";
 import { MAX_LEVEL } from "./shared/player-profile.js";
+import { gameState, runtimeState } from "./state.js";
 
 /*
  * Biome dont la victoire ouvre la renaissance.
@@ -61,11 +61,17 @@ export const REBIRTH_NODES = [
     maxRank: 5,
     perRank: 0.04,
   },
+  /*
+   * Deux rangs, pas trois : au-dela, une cendre se lancait si souvent qu'elle
+   * cessait d'etre un choix de timing. Un joueur qui avait investi trois
+   * points recupere le troisieme : getRebirth() ramene chaque rang sous son
+   * maximum, et les points disponibles se recalculent sur les rangs.
+   */
   {
     id: "grace",
     name: "Grace persistante",
     detail: "+1 charge de cendre de guerre par rang.",
-    maxRank: 3,
+    maxRank: 2,
     perRank: 1,
   },
   {
@@ -75,10 +81,54 @@ export const REBIRTH_NODES = [
     maxRank: 3,
     perRank: 0.12,
   },
+  /*
+   * Trois voies de combat, pour que l'arbre ne se resume pas a l'economie et
+   * a la Vigueur. Aucune ne cible un archetype : chaque build en profite.
+   */
+  {
+    id: "edge",
+    name: "Tranchant du Sans-Eclat",
+    detail: "+4% de degats infliges par rang, sorts compris.",
+    maxRank: 5,
+    perRank: 0.04,
+  },
+  {
+    id: "eye",
+    name: "Oeil du traqueur",
+    detail: "+2% de chance de critique par rang.",
+    maxRank: 5,
+    perRank: 0.02,
+  },
+  {
+    id: "bark",
+    name: "Ecorce de l'Arbre",
+    detail: "+5% d'armure effective par rang.",
+    maxRank: 5,
+    perRank: 0.05,
+  },
+  /*
+   * Un point de resistance attenue l'affliction correspondante de 8% (plafond
+   * 60%, voir status.js) : cinq rangs couvrent un tiers de la route, sans
+   * dispenser d'objets de resistance dans les zones les plus dures.
+   */
+  {
+    id: "storm",
+    name: "Peau de tempete",
+    detail: "+1 a toutes les resistances par rang.",
+    maxRank: 5,
+    perRank: 1,
+  },
+  {
+    id: "breaker",
+    name: "Brise-Armure",
+    detail: "+3% de penetration d'armure par rang.",
+    maxRank: 5,
+    perRank: 0.03,
+  },
 ];
 
 const EMPTY_TREE = () =>
-  REBIRTH_NODES.reduce((acc, node) => ({ ...acc, [node.id]: 0 }), {});
+  Object.fromEntries(REBIRTH_NODES.map((node) => [node.id, 0]));
 
 export const getRebirth = () => {
   if (!gameState.rebirth || typeof gameState.rebirth !== "object") {
@@ -92,7 +142,8 @@ export const getRebirth = () => {
   const r = gameState.rebirth;
   if (!Number.isFinite(r.count)) r.count = 0;
   if (typeof r.finalCleared !== "boolean") r.finalCleared = false;
-  if (!r.trialsCleared || typeof r.trialsCleared !== "object") r.trialsCleared = {};
+  if (!r.trialsCleared || typeof r.trialsCleared !== "object")
+    r.trialsCleared = {};
   if (!r.tree || typeof r.tree !== "object") r.tree = EMPTY_TREE();
   REBIRTH_NODES.forEach((node) => {
     const v = Math.floor(Number(r.tree[node.id]) || 0);
@@ -127,12 +178,6 @@ export const investRebirthPoint = (nodeId) => {
   if (r.tree[nodeId] >= node.maxRank) return false;
   r.tree[nodeId] += 1;
   return true;
-};
-
-/** Reinitialisation gratuite : les points viennent des renaissances, pas des
- *  runes, donc les rendre ne cree aucune ressource. */
-export const resetRebirthTree = () => {
-  getRebirth().tree = EMPTY_TREE();
 };
 
 export const getRebirthCount = () => getRebirth().count;
@@ -222,7 +267,9 @@ export const getProgressionCap = () =>
   );
 
 export const getMaxLevel = () =>
-  getProgressionCap() + REBIRTH_LEVEL_BONUS * getRebirthCount() + getNodeValue("will");
+  getProgressionCap() +
+  REBIRTH_LEVEL_BONUS * getRebirthCount() +
+  getNodeValue("will");
 
 /** Bonus de runes permanent, a ajouter aux stats effectives. */
 export const getRebirthRuneBonus = () =>
@@ -230,6 +277,21 @@ export const getRebirthRuneBonus = () =>
 
 /** Multiplicateur de Vigueur effective apporte par l'arbre. */
 export const getRebirthVigorMult = () => 1 + getNodeValue("blood");
+
+/** Multiplicateur des degats infliges par le joueur. */
+export const getRebirthDamageMult = () => 1 + getNodeValue("edge");
+
+/** Chance de critique ajoutee par l'arbre. */
+export const getRebirthCritBonus = () => getNodeValue("eye");
+
+/** Resistances ajoutees par l'arbre, a chaque affliction. */
+export const getRebirthResistBonus = () => getNodeValue("storm");
+
+/** Penetration d'armure en pourcentage ajoutee par l'arbre. */
+export const getRebirthPenetrationBonus = () => getNodeValue("breaker");
+
+/** Multiplicateur d'armure effective apporte par l'arbre. */
+export const getRebirthArmorMult = () => 1 + getNodeValue("bark");
 
 /** Charges de cendre de guerre supplementaires. */
 export const getRebirthAshBonus = () => getNodeValue("grace");
@@ -282,7 +344,8 @@ export const TRIALS = [
   },
 ];
 
-export const isTrialCleared = (trialId) => !!getRebirth().trialsCleared[trialId];
+export const isTrialCleared = (trialId) =>
+  !!getRebirth().trialsCleared[trialId];
 
 export const getTrialByBiome = (biomeId) =>
   TRIALS.find((t) => t.biomeId === biomeId) || null;

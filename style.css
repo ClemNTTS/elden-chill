@@ -110,10 +110,16 @@ body {
 
 body {
   margin: 0;
-  background:
-    radial-gradient(circle at top left, rgba(197, 173, 115, 0.08), transparent 32%),
-    radial-gradient(circle at bottom right, rgba(118, 151, 190, 0.08), transparent 28%),
-    linear-gradient(180deg, #0f0d0b, #171410);
+  background: radial-gradient(
+      circle at top left,
+      rgba(197, 173, 115, 0.08),
+      transparent 32%
+    ),
+    radial-gradient(
+      circle at bottom right,
+      rgba(118, 151, 190, 0.08),
+      transparent 28%
+    ), linear-gradient(180deg, #0f0d0b, #171410);
   color: var(--text);
   font-family: var(--body-font);
   overflow-x: hidden;
@@ -142,17 +148,18 @@ p {
 button {
   appearance: none;
   border: 1px solid var(--border-strong);
-  background: linear-gradient(180deg, var(--surface-strong), var(--surface-muted));
+  background: linear-gradient(
+    180deg,
+    var(--surface-strong),
+    var(--surface-muted)
+  );
   color: var(--text);
   border-radius: 10px;
   padding: 0.8rem 1rem;
   font-weight: 700;
   cursor: pointer;
-  transition:
-    transform 0.18s ease,
-    background-color 0.18s ease,
-    border-color 0.18s ease,
-    box-shadow 0.18s ease;
+  transition: transform 0.18s ease, background-color 0.18s ease, border-color
+    0.18s ease, box-shadow 0.18s ease;
   box-shadow: 0 10px 20px rgba(70, 54, 28, 0.08);
 }
 
@@ -222,7 +229,6 @@ button:disabled {
   }
 }
 
-
 #game-container {
   position: relative;
   z-index: 1;
@@ -241,10 +247,8 @@ button:disabled {
    utiliser les memes jetons, sinon le decor du camp reste cache derriere un
    fond a 94% d'opacite. */
 #game-container {
-  background:
-    linear-gradient(180deg, rgba(0, 0, 0, 0.06), rgba(0, 0, 0, 0.14)),
-    var(--shell-sheen),
-    var(--shell-veil);
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.06), rgba(0, 0, 0, 0.14)),
+    var(--shell-sheen), var(--shell-veil);
 }
 
 .app-header {
@@ -263,9 +267,7 @@ button:disabled {
 .slot-label,
 .combat-card__eyebrow,
 .log-column-title,
-.detail-label,
-.battle-intel-chip span,
-#battle-meta {
+.detail-label {
   text-transform: uppercase;
   letter-spacing: 0.08em;
   font-size: 0.75rem;
@@ -289,7 +291,11 @@ button:disabled {
 }
 
 .nav-btn.is-active {
-  background: linear-gradient(180deg, var(--accent-soft), rgba(255, 255, 255, 0.65));
+  background: linear-gradient(
+    180deg,
+    var(--accent-soft),
+    rgba(255, 255, 255, 0.65)
+  );
   border-color: var(--accent);
 }
 
@@ -347,7 +353,12 @@ button:disabled {
   pointer-events: none;
   /* Le decor s'efface vers le bas : les panneaux n'ont pas a se battre contre
      un sol charge. */
-  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 52%, transparent 96%);
+  -webkit-mask-image: linear-gradient(
+    180deg,
+    #000 0%,
+    #000 52%,
+    transparent 96%
+  );
   mask-image: linear-gradient(180deg, #000 0%, #000 52%, transparent 96%);
   transition: opacity 400ms ease;
 }
@@ -393,10 +404,15 @@ button:disabled {
   position: absolute;
   inset: 0;
   background: radial-gradient(
-    circle at 73% 26%,
-    rgba(232, 192, 106, 0.2),
-    transparent 26%
-  );
+      circle at 73% 26%,
+      rgba(255, 214, 128, 0.3),
+      transparent 14%
+    ),
+    radial-gradient(
+      circle at 73% 26%,
+      rgba(232, 192, 106, 0.2),
+      transparent 34%
+    );
   animation: grace-breathe 7s ease-in-out infinite;
 }
 
@@ -437,25 +453,35 @@ button:disabled {
   gap: 18px;
 }
 
-.screen-heading {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 14px;
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
-.screen-heading h2 {
-  margin-top: 4px;
-  font-size: clamp(1.75rem, 2.6vw, 2.5rem);
-  letter-spacing: 0.03em;
+/* Les seules actions des anciens bandeaux restent accessibles en tete. */
+.screen-toolbar {
+  display: flex;
+  justify-content: flex-end;
+}
+
+@media (max-width: 760px) {
+  .screen-toolbar > button {
+    width: 100%;
+  }
 }
 
 .screen-copy,
 .section-head p,
 .panel-note,
 .detail-path-role,
-.combat-card__sub,
-#battle-hint {
+.combat-card__sub {
   color: var(--text-soft);
 }
 
@@ -480,7 +506,12 @@ button:disabled {
   position: absolute;
   inset: 0 0 auto;
   height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.28),
+    transparent
+  );
   opacity: 0.55;
 }
 
@@ -502,7 +533,6 @@ button:disabled {
 .panel-topline,
 .biome-detail-header,
 .biome-detail-actions,
-.battle-heading,
 .options-zone {
   display: flex;
   justify-content: space-between;
@@ -514,6 +544,32 @@ button:disabled {
   display: grid;
   grid-template-columns: minmax(0, 1.3fr) minmax(340px, 0.9fr);
   gap: 18px;
+}
+
+/*
+ * Colonne de droite du Hub : contrat puis actions principales.
+ *
+ * Les deux cartes etaient des enfants directs de .hub-grid. Le contrat se
+ * retrouvait donc seul en face de l'equipement et, la grille etirant ses
+ * cellules, il prenait toute la hauteur de celui-ci pour n'afficher que six
+ * lignes — un grand vide sous le bouton « Abandonner ». Les actions, elles,
+ * atterrissaient a gauche sur la rangee suivante.
+ *
+ * Les empiler dans un conteneur unique rend a chaque carte sa hauteur de
+ * contenu. C'est le conteneur, et lui seul, qui s'etire sur la hauteur de la
+ * rangee : `flex: 0 0 auto` sur les cartes leur interdit de se partager
+ * l'espace restant, qui devient du vide sous la derniere plutot que du vide
+ * dans les deux.
+ */
+.hub-side-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+
+.hub-side-stack > .camp-panel {
+  flex: 0 0 auto;
 }
 
 .hero-panel {
@@ -538,9 +594,11 @@ button:disabled {
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background:
-    radial-gradient(circle at 50% 78%, var(--accent-soft), transparent 62%),
-    var(--surface-muted);
+  background: radial-gradient(
+      circle at 50% 78%,
+      var(--accent-soft),
+      transparent 62%
+    ), var(--surface-muted);
   border: 1px solid var(--border-strong);
   box-shadow: inset 0 -18px 40px rgba(0, 0, 0, 0.35);
   overflow: hidden;
@@ -712,22 +770,6 @@ button:disabled {
   gap: 12px;
 }
 
-#battle-header-panel {
-  padding: 16px 18px;
-}
-
-#battle-meta {
-  color: var(--accent);
-}
-
-#battle-hint {
-  font-size: 0.92rem;
-}
-
-#current-biome-header {
-  font-size: clamp(1.9rem, 3vw, 2.6rem);
-}
-
 .combat-card {
   min-height: 118px;
 }
@@ -886,10 +928,7 @@ button:disabled {
   height: clamp(380px, 58vh, 640px);
   border-radius: var(--radius-lg);
   border: 1px solid var(--border);
-  background:
-    radial-gradient(circle at 25% 18%, rgba(160, 136, 89, 0.22), transparent 24%),
-    radial-gradient(circle at 77% 74%, rgba(95, 127, 159, 0.16), transparent 22%),
-    linear-gradient(180deg, #f6efdf, #eaddc6);
+  background: linear-gradient(180deg, #f6efdf, #eaddc6);
   overflow: hidden;
 }
 
@@ -927,8 +966,11 @@ button:disabled {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background:
-    radial-gradient(circle at center, rgba(255,255,255,0.03), transparent 60%);
+  background: radial-gradient(
+    circle at center,
+    rgba(255, 255, 255, 0.03),
+    transparent 60%
+  );
 }
 
 #world-map::before {
@@ -936,27 +978,61 @@ button:disabled {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background:
-    radial-gradient(circle at center, rgba(197, 173, 115, 0.04), transparent 38%);
+  background: radial-gradient(
+    circle at center,
+    rgba(197, 173, 115, 0.04),
+    transparent 38%
+  );
   opacity: 0.8;
 }
 
 #world-map-shell {
-  background:
-    radial-gradient(circle at 25% 18%, rgba(160, 136, 89, 0.22), transparent 24%),
-    radial-gradient(circle at 77% 74%, rgba(95, 127, 159, 0.18), transparent 22%),
-    linear-gradient(180deg, #241d16, #15120f);
+  background: radial-gradient(
+      circle at 25% 18%,
+      rgba(160, 136, 89, 0.22),
+      transparent 24%
+    ),
+    radial-gradient(
+      circle at 77% 74%,
+      rgba(95, 127, 159, 0.18),
+      transparent 22%
+    ), linear-gradient(180deg, #241d16, #15120f);
 }
 
+/*
+ * Parchemin de fond.
+ *
+ * L'illustration porte le vocabulaire du jeu — pierre fissuree, filigrane
+ * dore, arches, l'Arbre — la ou les deux degrades precedents ne disaient rien.
+ *
+ * Elle vit dans ce pseudo-element et non sur le conteneur, pour une raison
+ * precise : `opacity` sur #world-map-shell aurait aussi delave le graphe, qui
+ * est son enfant. Ici seule l'image est attenuee ; les noeuds et les libelles
+ * gardent leur contraste plein.
+ *
+ * Elle est aussi ASSOMBRIE par un voile. Son centre est un beige clair, or les
+ * libelles de la carte sont clairs eux aussi : telle quelle, le texte se
+ * dissolvait dans le parchemin. C'est ce voile, plus que l'opacite, qui rend la
+ * lecture possible.
+ *
+ * La trame de 54px est conservee par-dessus : elle donne l'echelle et survit a
+ * l'image sans la concurrencer.
+ */
 #world-map-shell::before {
   content: "";
   position: absolute;
   inset: 0;
-  background-image:
-    linear-gradient(rgba(0, 0, 0, 0.04) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(0, 0, 0, 0.04) 1px, transparent 1px);
-  background-size: 54px 54px;
-  opacity: 0.35;
+  background-image: linear-gradient(rgba(0, 0, 0, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.04) 1px, transparent 1px),
+    linear-gradient(
+      180deg,
+      rgba(16, 13, 10, 0.74),
+      rgba(16, 13, 10, 0.58) 45%,
+      rgba(16, 13, 10, 0.8)
+    ), url("assets/ui/carte-fond.webp");
+  background-size: 54px 54px, 54px 54px, cover, cover;
+  background-position: 0 0, 0 0, center, center;
+  opacity: 0.9;
   pointer-events: none;
 }
 
@@ -1012,9 +1088,8 @@ button:disabled {
 
 .world-node.selected {
   transform: translate(-50%, -50%) scale(1.08);
-  box-shadow:
-    0 0 0 4px rgba(134, 113, 66, 0.16),
-    0 18px 30px rgba(82, 68, 39, 0.18);
+  box-shadow: 0 0 0 4px rgba(134, 113, 66, 0.16), 0 18px 30px
+    rgba(82, 68, 39, 0.18);
 }
 
 /* Empilee par defaut. Cette colonne etait une grille a deux colonnes, ce qui
@@ -1190,18 +1265,35 @@ button:disabled {
   background: var(--surface-muted);
 }
 
-.danger-badge.faible {
+/*
+ * Danger RELATIF au personnage.
+ *
+ * Les anciennes classes suivaient l'etiquette fixe du biome — faible, modere,
+ * eleve — qui ne bougeait jamais quel que soit le niveau atteint. Elles sont
+ * remplacees par les cinq crans de getDangerRelatif, qui se repeignent a
+ * chaque montee de niveau.
+ */
+.danger-badge.danger-promenade {
   color: var(--success);
 }
 
-.danger-badge.modere {
+.danger-badge.danger-mesure {
+  color: var(--info);
+}
+
+.danger-badge.danger-dangereux {
   color: var(--accent);
 }
 
-.danger-badge.eleve,
-.danger-badge.tres-eleve,
-.danger-badge.extrem {
+.danger-badge.danger-mortel,
+.danger-badge.danger-suicidaire {
   color: var(--danger);
+}
+
+/* Le pire cran se signale aussi par son fond : le texte seul se rate. */
+.danger-badge.danger-suicidaire {
+  border-color: color-mix(in srgb, var(--danger) 55%, var(--border));
+  background: color-mix(in srgb, var(--danger) 14%, var(--surface-muted));
 }
 
 .biome-focus {
@@ -1256,7 +1348,8 @@ button:disabled {
 
 #biome-list {
   scrollbar-width: thin;
-  scrollbar-color: color-mix(in srgb, var(--border-strong) 70%, transparent) transparent;
+  scrollbar-color: color-mix(in srgb, var(--border-strong) 70%, transparent)
+    transparent;
 }
 
 .biome-shortcut {
@@ -1295,6 +1388,78 @@ button:disabled {
   display: flex;
   flex-direction: column;
   gap: 18px;
+  /*
+   * La colonne ne compte pas dans la hauteur de la rangee : c'est la feuille
+   * de personnage qui la fixe, et la preparation s'y cale. Sans ca, chaque
+   * benediction debloquee allongeait la carte et desalignait les deux.
+   */
+  contain: size;
+}
+
+#preparation-section {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+#preparation-section .prep-columns {
+  flex: 1;
+  min-height: 0;
+}
+
+#preparation-section .prep-columns > div {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* Benedictions et atouts defilent dans la carte au lieu de l'allonger. */
+#preparation-section .prep-option-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  align-content: start;
+  padding-right: 4px;
+}
+
+/* Stats effectives : pleine largeur, en colonnes, sous le bouton. */
+.build-effective-panel {
+  margin-bottom: 18px;
+}
+
+.build-effective-panel #real-time-content {
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 14px;
+  align-items: start;
+}
+
+/* Un groupe = une petite carte : titre, puis libelle et valeur cote a cote. */
+.rt-group {
+  display: grid;
+  gap: 6px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm, 6px);
+  background: var(--surface-subtle);
+}
+
+.rt-group h5 {
+  margin: 0 0 4px;
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.rt-group .rt-stat {
+  align-items: baseline;
+  font-size: 0.9rem;
+}
+
+.rt-group .rt-stat small {
+  color: var(--text-soft);
+  font-weight: 400;
 }
 
 #character-sheet {
@@ -1310,7 +1475,11 @@ button:disabled {
   padding: 10px 12px;
   border-radius: 8px;
   border: 1px solid var(--border);
-  background: linear-gradient(180deg, rgba(245, 235, 212, 0.9), rgba(236, 225, 201, 0.92));
+  background: linear-gradient(
+    180deg,
+    rgba(245, 235, 212, 0.9),
+    rgba(236, 225, 201, 0.92)
+  );
   color: var(--text-soft);
   font-size: 0.92rem;
 }
@@ -1321,16 +1490,28 @@ button:disabled {
 
 .build-cap-status.is-maxed {
   border-color: rgba(184, 141, 76, 0.34);
-  background: linear-gradient(180deg, rgba(245, 229, 197, 0.95), rgba(232, 214, 184, 0.94));
+  background: linear-gradient(
+    180deg,
+    rgba(245, 229, 197, 0.95),
+    rgba(232, 214, 184, 0.94)
+  );
   color: var(--text);
 }
 
 .build-cap-status {
-  background: linear-gradient(180deg, rgba(37, 31, 24, 0.96), rgba(28, 23, 18, 0.95));
+  background: linear-gradient(
+    180deg,
+    rgba(37, 31, 24, 0.96),
+    rgba(28, 23, 18, 0.95)
+  );
 }
 
 .build-cap-status.is-maxed {
-  background: linear-gradient(180deg, rgba(53, 40, 24, 0.96), rgba(40, 29, 18, 0.95));
+  background: linear-gradient(
+    180deg,
+    rgba(53, 40, 24, 0.96),
+    rgba(40, 29, 18, 0.95)
+  );
 }
 
 .stat-line {
@@ -1391,8 +1572,40 @@ button:disabled {
 }
 
 .mini-upgrade {
-  min-width: 38px;
-  padding: 0.55rem 0.75rem;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0.4rem 0.7rem;
+  line-height: 1.1;
+}
+
+.mini-upgrade__pas {
+  font-weight: 700;
+}
+
+/* Le prix vit dans le bouton, avec son unite : un nombre nu a cote d'un « + »
+   ne disait pas qu'il s'agissait d'un cout. */
+.mini-upgrade .cost-label {
+  font-size: 0.72rem;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.mini-upgrade:not(.is-maxed) .cost-label::after {
+  content: " runes";
+}
+
+/* Achetable : le bouton se detache, on voit d'un regard ou depenser. */
+.mini-upgrade:not(:disabled):has(.cost-label) {
+  border-color: var(--accent);
+}
+
+.mini-upgrade:not(:disabled) .mini-upgrade__pas {
+  color: var(--accent);
 }
 
 .cost-label,
@@ -1456,11 +1669,44 @@ button:disabled {
   color: var(--text);
 }
 
+/* En-tete de panneau avec un bouton pour le replier (cendres de l'inventaire). */
+.panel-collapse-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.panel-collapse-row h3 {
+  margin: 0;
+}
+
 .inventory-toolbar {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 14px;
+}
+
+.inventory-search {
+  flex: 1 1 220px;
+  max-width: 320px;
+  min-width: 0;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: rgba(0, 0, 0, 0.25);
+  color: var(--text);
+  font: inherit;
+}
+
+.inventory-search::placeholder {
+  color: var(--text-soft);
+}
+
+.inventory-search:focus {
+  outline: none;
+  border-color: var(--accent);
 }
 
 .inventory-equipped-grid {
@@ -1525,9 +1771,11 @@ button:disabled {
   flex: 0 0 auto;
   padding: 9px;
   border-radius: var(--radius-sm);
-  background:
-    radial-gradient(circle at 50% 42%, var(--item-glow, transparent), transparent 68%),
-    var(--surface-subtle);
+  background: radial-gradient(
+      circle at 50% 42%,
+      var(--item-glow, transparent),
+      transparent 68%
+    ), var(--surface-subtle);
   border: 1px solid var(--border);
 }
 
@@ -1573,10 +1821,8 @@ button:disabled {
   justify-items: center;
   gap: 8px;
   text-align: center;
-  transition:
-    transform 0.18s ease,
-    border-color 0.18s ease,
-    box-shadow 0.18s ease;
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s
+    ease;
 }
 
 .inventory-item:hover {
@@ -1656,24 +1902,40 @@ button:disabled {
 
 .inventory-item.item-type-weapon,
 .inventory-equipped-card.item-type-weapon {
-  background: linear-gradient(180deg, rgba(60, 38, 31, 0.96), rgba(44, 28, 23, 0.94));
+  background: linear-gradient(
+    180deg,
+    rgba(60, 38, 31, 0.96),
+    rgba(44, 28, 23, 0.94)
+  );
   border-color: rgba(181, 109, 83, 0.35);
 }
 
 .inventory-item.item-type-armor,
 .inventory-equipped-card.item-type-armor {
-  background: linear-gradient(180deg, rgba(31, 40, 55, 0.96), rgba(22, 29, 41, 0.94));
+  background: linear-gradient(
+    180deg,
+    rgba(31, 40, 55, 0.96),
+    rgba(22, 29, 41, 0.94)
+  );
   border-color: rgba(120, 140, 185, 0.34);
 }
 
 .inventory-item.item-type-accessory,
 .inventory-equipped-card.item-type-accessory {
-  background: linear-gradient(180deg, rgba(39, 46, 28, 0.96), rgba(29, 34, 21, 0.94));
+  background: linear-gradient(
+    180deg,
+    rgba(39, 46, 28, 0.96),
+    rgba(29, 34, 21, 0.94)
+  );
   border-color: rgba(132, 155, 82, 0.34);
 }
 
 .inventory-equipped-card.item-type-ash {
-  background: linear-gradient(180deg, rgba(53, 40, 24, 0.96), rgba(40, 29, 18, 0.94));
+  background: linear-gradient(
+    180deg,
+    rgba(53, 40, 24, 0.96),
+    rgba(40, 29, 18, 0.94)
+  );
   border-color: rgba(184, 141, 76, 0.34);
 }
 
@@ -1720,6 +1982,12 @@ button:disabled {
   border-left: 4px solid var(--info);
 }
 
+/* Un deblocage n'est pas un avertissement : il se lit en accent, pas en rouge.
+   Meme forme que les deux autres tons, seule la couleur du liseret change. */
+.boot-notice--unlock {
+  border-left: 4px solid var(--accent);
+}
+
 .boot-notice--danger {
   border-left: 4px solid var(--danger);
 }
@@ -1735,6 +2003,103 @@ button:disabled {
   cursor: pointer;
 }
 
+/* Reponse a un geste du joueur : collee en haut de l'ecran, pour rester
+   visible quand il a fait defiler la page jusqu'au bouton clique. */
+.boot-notice--bref {
+  position: sticky;
+  top: 0;
+  z-index: 110;
+  animation: avis-bref 0.2s ease-out both;
+}
+
+@keyframes avis-bref {
+  from {
+    transform: translateY(-100%);
+  }
+}
+
+/* Confirmation et saisie (ui-dialogue.js). */
+.dialogue {
+  width: min(460px, calc(100vw - 32px));
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--surface-strong);
+  color: var(--text);
+  font-family: var(--body-font);
+  box-shadow: 0 24px 60px rgb(0 0 0 / 55%);
+}
+
+.dialogue::backdrop {
+  background: rgb(6 5 4 / 72%);
+}
+
+.dialogue--danger {
+  border-color: var(--danger);
+}
+
+.dialogue__corps {
+  display: grid;
+  gap: 18px;
+  margin: 0;
+  padding: 22px;
+}
+
+.dialogue__texte {
+  margin: 0;
+  line-height: 1.5;
+  white-space: pre-line;
+}
+
+.dialogue__champ {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+
+.dialogue__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.dialogue__bouton {
+  min-height: 44px;
+  padding: 10px 18px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.dialogue__bouton:hover {
+  background: var(--hover-btn);
+}
+
+.dialogue__bouton--principal {
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.dialogue--danger .dialogue__bouton--principal {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .boot-notice--bref {
+    animation: none;
+  }
+}
+
 .boot-notice__close:hover {
   background: var(--hover-btn);
 }
@@ -1743,6 +2108,49 @@ button:disabled {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 18px;
+}
+
+.artworks-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 18px;
+}
+
+.artwork-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.artwork-card img {
+  width: 100%;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.artwork-card .menu-button {
+  display: block;
+  appearance: none;
+  border: 1px solid var(--border-strong);
+  background: linear-gradient(
+    180deg,
+    var(--surface-strong),
+    var(--surface-muted)
+  );
+  color: var(--text);
+  border-radius: 10px;
+  padding: 0.8rem 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 10px 20px rgba(70, 54, 28, 0.08);
+  text-align: center;
+  text-decoration: none;
+}
+
+.artwork-card .menu-button:hover {
+  transform: translateY(-1px);
+  border-color: var(--accent);
+  box-shadow: 0 14px 26px rgba(70, 54, 28, 0.12);
 }
 
 .button-stack {
@@ -1822,8 +2230,7 @@ button:disabled {
   outline-offset: 4px;
 }
 
-.offline-controls,
-.offline-controls-b {
+.offline-controls {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -1832,6 +2239,17 @@ button:disabled {
 
 .bank-text {
   color: var(--text-soft);
+}
+
+/*
+ * Ce que la banque vaut reellement. En retrait : c'est une explication, pas
+ * une valeur a surveiller — le compteur au-dessus joue ce role.
+ */
+.bank-note {
+  margin: 4px 0 8px;
+  font-size: 0.74rem;
+  line-height: 1.4;
+  color: var(--text-faint);
 }
 
 .danger-panel .reset-btn {
@@ -1843,24 +2261,8 @@ button:disabled {
   position: relative;
 }
 
-.combat-shell {
-  gap: 18px;
-}
-
-#current-biome-header {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
 #cycle-count {
   color: var(--accent);
-}
-
-#dungeon-stepper-container {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
 }
 
 #stepper-track {
@@ -1897,21 +2299,6 @@ button:disabled {
   background: var(--danger);
 }
 
-#combat-zone {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
-  position: sticky;
-  /* Empilement : la barre d'actions est le plancher, la zone de combat se cale
-     juste au-dessus. Sans ce decalage le bouton "Se replier" recouvrait les
-     combattants. */
-  bottom: calc(var(--combat-actions-height, 68px) + 10px);
-  z-index: 3;
-  padding: 16px 18px;
-  border: 1px solid color-mix(in srgb, var(--accent) 24%, var(--border));
-  box-shadow: 0 18px 34px rgba(15, 10, 6, 0.22);
-}
-
 .combat-card {
   border-radius: var(--radius-md);
   padding: 16px;
@@ -1925,26 +2312,6 @@ button:disabled {
 
 .combat-card.enemy {
   box-shadow: inset 0 0 0 1px rgba(183, 91, 59, 0.14);
-}
-
-.battle-intel-strip {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-}
-
-.battle-intel-chip {
-  padding: 12px 14px;
-  border-radius: var(--radius-sm);
-  background: var(--surface-muted);
-  border: 1px solid var(--border);
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.battle-intel-chip strong {
-  font-size: 1.05rem;
 }
 
 .battle-log-frame {
@@ -1970,7 +2337,11 @@ button:disabled {
   z-index: 1;
   padding-bottom: 8px;
   border-bottom: 1px solid var(--border);
-  background: linear-gradient(180deg, var(--surface-strong), rgba(255, 255, 255, 0));
+  background: linear-gradient(
+    180deg,
+    var(--surface-strong),
+    rgba(255, 255, 255, 0)
+  );
   color: var(--text-soft);
 }
 
@@ -2053,13 +2424,16 @@ button:disabled {
 }
 
 .log-entry {
-  background: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.015)), var(--surface-muted);
+  background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.04),
+      rgba(255, 255, 255, 0.015)
+    ), var(--surface-muted);
 }
 
 .log-entry-latest {
-  box-shadow:
-    0 0 0 2px rgba(197, 173, 115, 0.16),
-    0 18px 30px rgba(0, 0, 0, 0.22);
+  box-shadow: 0 0 0 2px rgba(197, 173, 115, 0.16), 0 18px 30px
+    rgba(0, 0, 0, 0.22);
 }
 
 .log-repeat-badge {
@@ -2102,14 +2476,6 @@ button:disabled {
   display: none;
 }
 
-#ash-button {
-  min-width: 220px;
-  padding: 14px 18px;
-  border-radius: 999px;
-  box-shadow: 0 14px 28px rgba(15, 10, 6, 0.32);
-  pointer-events: auto;
-}
-
 #ash-button.ash-primed,
 .active-offline {
   border-color: var(--accent);
@@ -2136,8 +2502,12 @@ button:disabled {
   overflow: hidden;
   border-radius: 999px;
   border: 1px solid color-mix(in srgb, var(--border-strong) 78%, transparent);
-  background: linear-gradient(180deg, var(--surface-muted), color-mix(in srgb, var(--surface-strong) 88%, black));
-  box-shadow: inset 0 1px 0 rgba(255,255,255,0.08);
+  background: linear-gradient(
+    180deg,
+    var(--surface-muted),
+    color-mix(in srgb, var(--surface-strong) 88%, black)
+  );
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
 .hp-fill {
@@ -2170,42 +2540,85 @@ button:disabled {
 /* Combattants animes                                                 */
 /* ------------------------------------------------------------------ */
 
-/* Socle de chaque combattant. La hauteur est fixe pour que la ligne de sol
-   reste la meme quelle que soit la taille du sprite : les boss sont 45% plus
-   grands et debordent vers le haut, pas vers le bas. */
+/* Socle de chaque combattant : il epouse son sprite, pose sur le sol de la
+   scene. L'ombre et les chiffres de degats se centrent donc sur la creature,
+   quelle que soit sa taille. */
 .fighter-stage {
   position: relative;
-  /* Hauteur pilotee par le gabarit de l'ennemi, pose par mountCombatEnemy sur
-     #combat-zone. Mesures reelles du bestiaire : standard 102px, rare 118px,
-     boss 136px, et jusqu'a 148px pour les boss qui reutilisent une planche
-     commune de 64px. Un cadre fige a 104px en tronquait les trois quarts.
-     La zone de combat est collante en bas d'ecran, mais sa hauteur est publiee
-     par le ResizeObserver de ui.js : la pile se readapte toute seule. */
-  height: var(--fighter-stage-height, 104px);
+  z-index: 2;
+  grid-row: 1;
+  align-self: end;
   display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  margin-bottom: 6px;
+  width: fit-content;
+  /* Les PIEDS sur la ligne de sol du decor (a un sixieme de la hauteur, voir
+     PART_DU_SOL dans scene-combat.js), 4 px sous l'arete. On retranche le vide
+     que la cellule porte sous les pieds (--vide-pied, pose par ui.js) : il
+     va de 8 px pour le heros a 23 px pour un boss, qui flottait d'autant
+     quand on posait le bas de la cellule. */
+  margin-bottom: calc(
+    var(--hauteur-scene) / 6 -
+    (var(--vide-pied, 16px) + 4px) * var(--zoom-scene, 1)
+  );
+}
+
+.fighter-stage.is-vide::after,
+.fighter-stage.is-vide .fighter-emblem {
+  opacity: 0;
+}
+
+/* Les cellules des sprites ont une marge vide : on la reprend au centre, pour
+   que les deux combattants soient a portee de coup et non de part et d'autre
+   d'un fosse. */
+.combat-lane--joueur .fighter-stage {
+  grid-column: 1;
+  justify-self: end;
+  margin-right: calc(-26px * var(--zoom-scene, 1));
+}
+
+.combat-lane--ennemi .fighter-stage {
+  grid-column: 2;
+  justify-self: start;
+  margin-left: calc(-10px * var(--zoom-scene, 1));
 }
 
 .fighter-stage::after {
-  /* Ombre au sol, commune aux deux camps : c'est elle qui pose les
-     combattants sur un plan plutot que de les laisser flotter. */
+  /* Ombre au sol : c'est elle qui pose les combattants sur un plan. */
   content: "";
   position: absolute;
-  bottom: 2px;
-  width: 76px;
-  height: 12px;
+  left: 50%;
+  /* Sous les pieds, pas sous la cellule. */
+  bottom: calc(var(--vide-pied, 16px) * var(--zoom-scene, 1) - 5px);
+  width: 46%;
+  height: 10px;
   border-radius: 50%;
-  background: rgba(0, 0, 0, 0.45);
-  filter: blur(4px);
+  background: rgba(0, 0, 0, 0.5);
+  filter: blur(3px);
+  transform: translateX(-50%);
 }
 
 .fighter-sprite {
   position: relative;
   z-index: 1;
+  display: block;
+  /* Les sprites sont dessines pour une scene de 360 px de haut ; plus petite,
+     ils reduisent avec elle (variable posee par scene-combat.js). */
+  zoom: var(--zoom-scene, 1);
+  /* Lisere sombre : detache la creature du decor, meme ton sur ton. */
+  filter: drop-shadow(0 0 1px rgb(0 0 0 / 90%))
+    drop-shadow(0 3px 0 rgb(0 0 0 / 35%));
   image-rendering: pixelated;
   image-rendering: crisp-edges;
+}
+
+/* Copie du sprite sur laquelle se joue la mort (playEnemyDeath) : meme place
+   que l'original, qui est deja libre pour la creature suivante. */
+.fighter-fantome {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  z-index: 2;
+  pointer-events: none;
+  transform: scaleX(-1);
 }
 
 /* Les sprites sont tous dessines tournes vers la droite. L'ennemi occupe la
@@ -2220,8 +2633,8 @@ button:disabled {
    reste alors vide. */
 .fighter-emblem {
   position: absolute;
-  top: 4px;
-  right: 8px;
+  top: 0;
+  right: -18px;
   z-index: 2;
   display: grid;
   place-items: center;
@@ -2241,7 +2654,7 @@ button:disabled {
 #ash-effect-canvas {
   position: absolute;
   left: 50%;
-  top: 50%;
+  top: calc(var(--hauteur-scene) * 0.55);
   transform: translate(-50%, -50%);
   z-index: 3;
   pointer-events: none;
@@ -2309,41 +2722,6 @@ button:disabled {
   margin-right: 4px;
 }
 
-/* Colle sous la zone de combat, au meme titre que le bouton de cendre : se
-   replier est l'action la plus urgente d'un combat, elle ne doit pas demander
-   de defiler. La hauteur de la zone de combat est publiee par ui.js. */
-/* Fondu de raccord entre le journal qui defile et le bandeau opaque. */
-.biome-actions-bottom::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 100%;
-  height: 18px;
-  pointer-events: none;
-  background: linear-gradient(
-    180deg,
-    rgba(0, 0, 0, 0),
-    var(--surface-strong)
-  );
-}
-
-.biome-actions-bottom {
-  position: sticky;
-  bottom: 0;
-  z-index: 4;
-  /* Le journal defile derriere la barre. Un fond opaque, pas un degrade : un
-     degre d'opacite intermediaire laissait passer les entrees du journal
-     derriere le bouton. Le fondu est reporte sur le ::before, au-dessus. */
-  padding: 12px 14px;
-  margin: -4px -14px 0;
-  background: var(--surface-strong);
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-}
-
 .tooltip-hidden {
   display: none;
 }
@@ -2355,13 +2733,14 @@ button:disabled {
   padding: 14px 16px;
   border-radius: 8px;
   border: 1px solid rgba(122, 101, 64, 0.28);
-  background:
-    linear-gradient(180deg, rgba(255, 251, 243, 0.98), rgba(243, 234, 218, 0.96)),
-    var(--surface-strong);
+  background: linear-gradient(
+      180deg,
+      rgba(255, 251, 243, 0.98),
+      rgba(243, 234, 218, 0.96)
+    ), var(--surface-strong);
   color: var(--text);
-  box-shadow:
-    0 22px 46px rgba(69, 49, 26, 0.18),
-    0 4px 12px rgba(69, 49, 26, 0.08);
+  box-shadow: 0 22px 46px rgba(69, 49, 26, 0.18), 0 4px 12px
+    rgba(69, 49, 26, 0.08);
   pointer-events: none;
   line-height: 1.45;
   backdrop-filter: blur(12px);
@@ -2369,12 +2748,12 @@ button:disabled {
 
 #tooltip {
   border-color: rgba(205, 179, 115, 0.24);
-  background:
-    linear-gradient(180deg, rgba(30, 25, 20, 0.98), rgba(21, 18, 15, 0.97)),
-    var(--surface-strong);
-  box-shadow:
-    0 22px 46px rgba(0, 0, 0, 0.34),
-    0 4px 12px rgba(0, 0, 0, 0.18);
+  background: linear-gradient(
+      180deg,
+      rgba(30, 25, 20, 0.98),
+      rgba(21, 18, 15, 0.97)
+    ), var(--surface-strong);
+  box-shadow: 0 22px 46px rgba(0, 0, 0, 0.34), 0 4px 12px rgba(0, 0, 0, 0.18);
 }
 
 .tooltip-title {
@@ -2606,9 +2985,11 @@ button:disabled {
   display: grid;
   gap: 14px;
   opacity: 0.92;
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.06)),
-    color-mix(in srgb, var(--surface-strong) 92%, transparent);
+  background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.2),
+      rgba(255, 255, 255, 0.06)
+    ), color-mix(in srgb, var(--surface-strong) 92%, transparent);
   border-color: color-mix(in srgb, var(--border) 88%, transparent);
   margin-top: 18px;
 }
@@ -2621,24 +3002,24 @@ button:disabled {
   min-width: 160px;
   appearance: none;
   border: 1px solid var(--border-strong);
-  background:
-    linear-gradient(180deg, var(--surface-strong), var(--surface-muted));
+  background: linear-gradient(
+    180deg,
+    var(--surface-strong),
+    var(--surface-muted)
+  );
   color: var(--text);
   padding: 0.75rem 2.4rem 0.75rem 0.9rem;
   border-radius: 8px;
   box-shadow: 0 10px 20px rgba(58, 43, 20, 0.08);
-  background-image:
-    linear-gradient(180deg, var(--surface-strong), var(--surface-muted)),
-    linear-gradient(45deg, transparent 50%, var(--text-soft) 50%),
+  background-image: linear-gradient(
+      180deg,
+      var(--surface-strong),
+      var(--surface-muted)
+    ), linear-gradient(45deg, transparent 50%, var(--text-soft) 50%),
     linear-gradient(135deg, var(--text-soft) 50%, transparent 50%);
-  background-position:
-    0 0,
-    calc(100% - 18px) calc(50% - 3px),
-    calc(100% - 12px) calc(50% - 3px);
-  background-size:
-    100% 100%,
-    6px 6px,
-    6px 6px;
+  background-position: 0 0, calc(100% - 18px) calc(50% - 3px), calc(100% - 12px)
+    calc(50% - 3px);
+  background-size: 100% 100%, 6px 6px, 6px 6px;
   background-repeat: no-repeat;
 }
 
@@ -2732,28 +3113,25 @@ button:disabled {
 }
 
 @media (max-width: 1080px) {
+  /* Une seule colonne : la preparation retrouve sa hauteur naturelle, et ses
+     listes gardent une hauteur bornee pour ne pas repousser la page. */
+  .build-side-stack {
+    contain: none;
+  }
+
+  #preparation-section .prep-option-list {
+    max-height: 360px;
+  }
+
   .app-header,
   .hub-grid,
   .map-screen-grid,
   .build-grid,
   .codex-grid,
   .options-grid,
-  #combat-zone,
   .hero-stats__head,
   .hub-focus-card__stats {
     grid-template-columns: 1fr;
-  }
-
-  #combat-zone {
-    /* relative et non static : on desactive l'epinglage tout en gardant un
-       bloc conteneur pour l'overlay d'effet de cendre. */
-    position: relative;
-    bottom: auto;
-  }
-
-
-  #ash-button {
-    width: 100%;
   }
 
   .app-header {
@@ -2837,18 +3215,20 @@ button:disabled {
     padding: 16px;
   }
 
-  .screen-heading,
   .section-head,
   .panel-topline,
   .biome-detail-header,
   .biome-detail-actions,
-  .battle-heading,
   .inventory-toolbar,
-  .offline-controls,
-  .offline-controls-b,
-  .biome-actions-bottom {
+  .offline-controls {
     flex-direction: column;
     align-items: stretch;
+  }
+
+  /* En colonne, la base flex s'appliquerait a la hauteur du champ. */
+  .inventory-search {
+    flex: none;
+    max-width: none;
   }
 
   .hub-cta-grid,
@@ -2857,36 +3237,35 @@ button:disabled {
   .prep-columns,
   .save-buttons,
   .biome-detail-grid,
-  .battle-intel-strip,
   #action-log {
     grid-template-columns: 1fr;
   }
 
   #world-map-shell {
-      min-height: 300px;
-      height: 42vh;
-      padding: 12px;
-    }
+    min-height: 300px;
+    height: 42vh;
+    padding: 12px;
+  }
 
   #world-map-shell::before,
   #world-map-paths {
     display: none;
   }
 
-    #world-map {
-      position: absolute;
-      inset: 0;
-      display: block;
-    }
+  #world-map {
+    position: absolute;
+    inset: 0;
+    display: block;
+  }
 
-    .map-side-column {
-      grid-template-columns: 1fr;
-    }
+  .map-side-column {
+    grid-template-columns: 1fr;
+  }
 
-    #biome-list {
-      max-height: 30vh;
-      padding-right: 2px;
-    }
+  #biome-list {
+    max-height: 30vh;
+    padding-right: 2px;
+  }
 
   .world-node {
     position: static;
@@ -2990,16 +3369,6 @@ button:disabled {
   font-weight: 600;
 }
 
-/* Cadre elargi pour les gabarits qui ne tiennent pas dans la hauteur standard.
-   Pose sur la zone de combat pour que les deux lanes montent ensemble et que
-   la ligne de sol reste alignee. */
-#combat-zone.is-tier-rare {
-  --fighter-stage-height: 124px;
-}
-
-#combat-zone.is-tier-boss {
-  --fighter-stage-height: 156px;
-}
 
 /* ------------------------------------------------------------------ */
 /* Fin de partie : renaissance et epreuves                            */
@@ -3011,6 +3380,61 @@ button:disabled {
 
 .endgame-panel {
   border-color: color-mix(in srgb, var(--accent) 30%, var(--border));
+  /* Plus de voisin sur sa rangee depuis que le contrat et les actions sont
+     empiles a droite : il prend les deux colonnes. */
+  grid-column: 1 / -1;
+}
+
+/* Renaissance disponible : le cadre doit se voir d'un coup d'oeil. */
+.endgame-panel.is-ready {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent), 0 0 24px
+    color-mix(in srgb, var(--accent) 35%, transparent);
+  animation: endgame-lueur 2.4s ease-in-out infinite;
+}
+
+@keyframes endgame-lueur {
+  50% {
+    box-shadow: 0 0 0 1px var(--accent), 0 0 36px
+      color-mix(in srgb, var(--accent) 55%, transparent);
+  }
+}
+
+.endgame-ready-badge {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #1a1408;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+
+/* Pastille sur l'onglet Hub tant qu'une Renaissance attend. */
+.nav-btn.has-alert {
+  position: relative;
+}
+
+.nav-btn.has-alert::after {
+  content: "";
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 6px var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .endgame-panel.is-ready {
+    animation: none;
+  }
 }
 
 .endgame-stats {
@@ -3132,60 +3556,6 @@ button:disabled {
   cursor: default;
 }
 
-/* ------------------------------------------------------------------ */
-/* Automatisation d'expedition                                        */
-/* ------------------------------------------------------------------ */
-
-.automation-controls {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-#btn-auto-restart {
-  padding: 6px 12px;
-  font-size: 0.78rem;
-  border-radius: 999px;
-}
-
-/* L'etat actif doit se lire sans relire le texte du bouton. */
-#btn-auto-restart.is-active {
-  border-color: color-mix(in srgb, var(--success) 55%, var(--border-strong));
-  color: var(--success);
-}
-
-.automation-cycle {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 0.74rem;
-  color: var(--text-soft);
-}
-
-/* Les fleches natives du champ nombre jurent avec le reste : minuscules,
-   dessinees par le navigateur, differentes sur chaque plateforme. On les
-   supprime au profit de deux boutons qui reprennent la grammaire des boutons
-   d'amelioration. */
-.automation-cycle input {
-  width: 46px;
-  padding: 5px 4px;
-  font-size: 0.78rem;
-  text-align: center;
-  border: none;
-  background: none;
-  color: var(--text);
-  appearance: textfield;
-  -moz-appearance: textfield;
-}
-
-.automation-cycle input::-webkit-outer-spin-button,
-.automation-cycle input::-webkit-inner-spin-button {
-  appearance: none;
-  -webkit-appearance: none;
-  margin: 0;
-}
-
 /* La bordure passe sur l'ensemble : le champ et ses deux boutons forment un
    seul objet, pas trois elements poses cote a cote. */
 .cycle-stepper {
@@ -3221,11 +3591,24 @@ button:disabled {
 
 /* Arbre de renaissance. Meme grammaire visuelle que les epreuves : ce sont
    deux moities du meme panneau de fin de partie. */
+/* Dix voies : deux lignes de cinq, puis moins de colonnes sur petit ecran. */
 .rebirth-tree {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 12px;
   margin-bottom: 16px;
+}
+
+@media (max-width: 1080px) {
+  .rebirth-tree {
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  }
+}
+
+.rebirth-tree__final {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--text-soft);
 }
 
 .tree-node {
@@ -3315,13 +3698,19 @@ button:disabled {
 /*
  * Les evenements ne s'annonçaient que par une ligne dans le journal de
  * combat, noyee dans le flot des coups : le joueur ne les voyait pas passer.
- * La banniere se pose au-dessus de la zone de combat, reste cinq secondes et
- * disparait. Elle ne capte jamais le clic — l'expedition automatique doit
+ * La banniere se pose juste au-dessus de la zone de combat (sur l'en-tete de
+ * la zone, jamais sur les combattants), reste cinq secondes et disparait. Elle ne capte jamais le clic — l'expedition automatique doit
  * continuer sans intervention.
  */
+.event-banner-ancre {
+  position: relative;
+  height: 0;
+  z-index: 6;
+}
+
 .event-banner {
   position: absolute;
-  top: 10px;
+  bottom: 8px;
   left: 50%;
   transform: translateX(-50%) translateY(-8px);
   z-index: 6;
@@ -3352,10 +3741,18 @@ button:disabled {
   background: var(--accent);
 }
 
-.event-banner[data-tone="gain"] .event-banner__kind { background: #2ecc71; }
-.event-banner[data-tone="danger"] .event-banner__kind { background: #e74c3c; }
-.event-banner[data-tone="grace"] .event-banner__kind { background: #f1c40f; }
-.event-banner[data-tone="route"] .event-banner__kind { background: #54a0d4; }
+.event-banner[data-tone="gain"] .event-banner__kind {
+  background: #2ecc71;
+}
+.event-banner[data-tone="danger"] .event-banner__kind {
+  background: #e74c3c;
+}
+.event-banner[data-tone="grace"] .event-banner__kind {
+  background: #f1c40f;
+}
+.event-banner[data-tone="route"] .event-banner__kind {
+  background: #54a0d4;
+}
 
 .event-banner__body {
   min-width: 0;
@@ -3378,11 +3775,15 @@ button:disabled {
 
 @media (max-width: 640px) {
   .event-banner {
-    top: 6px;
+    bottom: 6px;
     padding: 8px 10px;
   }
-  .event-banner__title { font-size: 0.84rem; }
-  .event-banner__text { font-size: 0.72rem; }
+  .event-banner__title {
+    font-size: 0.84rem;
+  }
+  .event-banner__text {
+    font-size: 0.72rem;
+  }
 }
 
 /* ------------------------------------------------------------------ */
@@ -3425,35 +3826,12 @@ button:disabled {
 }
 
 @media (max-width: 640px) {
-  .combat-lane__name { font-size: 0.9rem; }
-  .combat-lane__meta { font-size: 0.7rem; }
-}
-
-/*
- * Le groupe de gauche de la barre d'actions.
- *
- * Il n'avait aucune regle : un div en bloc, donc ses boutons s'empilaient. En y
- * ajoutant la cendre, la barre est passee de 68 a 122 pixels de haut et a
- * mange le bas de l'ecran de combat.
- */
-.biome-bottom-left {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  /*
-   * Pas de flex-wrap ici, et une largeur automatique sur les boutons.
-   *
-   * .safe-btn s'etire sur toute la largeur disponible : avec un wrap, il
-   * poussait la cendre a la ligne suivante et la barre passait de 68 a 132
-   * pixels de haut, mangeant le bas de l'ecran de combat.
-   */
-  flex-wrap: nowrap;
-}
-
-.biome-bottom-left > button {
-  width: auto;
-  flex: 0 0 auto;
-  white-space: nowrap;
+  .combat-lane__name {
+    font-size: 0.9rem;
+  }
+  .combat-lane__meta {
+    font-size: 0.7rem;
+  }
 }
 
 /*
@@ -3481,10 +3859,2210 @@ button:disabled {
 }
 
 /* La severite teinte le libelle : c'est le seul mot a lire en urgence. */
-.combat-lane.intent-boss .combat-lane__intent { color: #e74c3c; }
-.combat-lane.intent-elite .combat-lane__intent { color: #f1c40f; }
-.combat-lane.intent-heavy .combat-lane__intent { color: #e67e22; }
+.combat-lane.intent-boss .combat-lane__intent {
+  color: #e74c3c;
+}
+.combat-lane.intent-elite .combat-lane__intent {
+  color: #f1c40f;
+}
+.combat-lane.intent-heavy .combat-lane__intent {
+  color: #e67e22;
+}
 
 @media (max-width: 640px) {
-  .combat-lane__intent { font-size: 0.78rem; }
+  .combat-lane__intent {
+    font-size: 0.78rem;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Transfert de sauvegarde                                            */
+/* ------------------------------------------------------------------ */
+
+/*
+ * Le code scelle fait pres de 3000 signes : il faut pouvoir le selectionner
+ * d'un coup, mais pas qu'il mange l'ecran. Trois lignes et un defilement.
+ */
+/* Un panneau masque par l'attribut `hidden` le reste, quelle que soit la mise
+   en page que ses classes lui donnent par ailleurs. */
+[hidden] {
+  display: none !important;
+}
+
+#save-transfer-status.is-ok {
+  color: #2ecc71;
+}
+#save-transfer-status.is-error {
+  color: #e74c3c;
+}
+
+/* ------------------------------------------------------------------ */
+/* Ferveur : la prime en jeu pendant une expedition                    */
+/* ------------------------------------------------------------------ */
+
+/*
+ * Le bandeau doit se lire d'un coup d'oeil au milieu d'un combat : c'est sur
+ * lui que repose la decision de se replier ou d'enchainer un cycle de plus.
+ * D'ou le montant en gros, le reste en petit.
+ */
+.ferveur-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin: 0 0 10px;
+  padding: 8px 12px;
+  border: 1px solid color-mix(in srgb, var(--accent) 42%, transparent);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius-sm);
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--accent-soft) 40%, transparent),
+    transparent 70%
+  );
+  font-family: var(--body-font);
+  line-height: 1.3;
+}
+
+/* Marqueurs de tete d'un contrat : etape de chaine, delai restant. */
+.contract__chain,
+.contract__deadline {
+  flex: 0 0 auto;
+  padding: 1px 7px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-family: var(--header-font);
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-soft);
+}
+
+.contract__chain {
+  border-color: color-mix(in srgb, var(--accent) 50%, var(--border));
+  color: var(--accent);
+}
+
+/* Sous trois cycles, le delai passe en alerte : c'est le moment ou la decision
+   de changer de zone doit se prendre, pas quand il est trop tard. */
+.contract__deadline.is-urgent {
+  border-color: color-mix(in srgb, var(--danger) 60%, var(--border));
+  color: var(--danger);
+}
+
+.contract.is-expired {
+  opacity: 0.65;
+}
+
+.contract.is-expired .contract__progress-fill {
+  background: var(--danger);
+}
+
+.contract__expired-note {
+  margin: 6px 0 0;
+  color: var(--danger);
+  font-size: 0.8rem;
+}
+
+.ferveur-banner.is-hidden {
+  display: none;
+}
+
+/* Le bandeau porte une explication : le curseur doit le dire, sinon personne
+   ne pense a le survoler. */
+.ferveur-banner {
+  cursor: help;
+}
+
+.ferveur-banner__rank {
+  flex: 0 0 auto;
+  font-family: var(--header-font);
+  font-size: 0.82rem;
+  letter-spacing: 0.03em;
+  color: var(--accent);
+}
+
+.ferveur-banner__bank {
+  flex: 0 0 auto;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.ferveur-banner__hint {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 0.72rem;
+  color: var(--text-soft);
+}
+
+/*
+ * Plafond de prime atteint : la menace continue de monter, plus la
+ * recompense. Le bandeau vire au rouge pour que cela se voie sans lire.
+ */
+.ferveur-banner.is-overheated {
+  border-color: color-mix(in srgb, var(--danger) 55%, transparent);
+  border-left-color: var(--danger);
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--danger) 18%, transparent),
+    transparent 70%
+  );
+}
+
+.ferveur-banner.is-overheated .ferveur-banner__rank {
+  color: var(--danger);
+}
+
+/*
+ * En etroit, l'indice passe sous le montant plutot que de comprimer les deux :
+ * le rang et la somme doivent rester sur la meme ligne, c'est le couple qui
+ * porte la decision.
+ */
+@media (max-width: 640px) {
+  .ferveur-banner {
+    padding: 7px 10px;
+    gap: 2px 8px;
+  }
+
+  .ferveur-banner__rank {
+    font-size: 0.74rem;
+  }
+
+  .ferveur-banner__bank {
+    font-size: 1rem;
+  }
+
+  .ferveur-banner__hint {
+    flex: 1 0 100%;
+    font-size: 0.68rem;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Panoplies enregistrees                                             */
+/* ------------------------------------------------------------------ */
+
+.loadouts {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.loadouts__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin-bottom: 10px;
+}
+
+.loadouts__title {
+  font-family: var(--header-font);
+  font-size: 0.95rem;
+  letter-spacing: 0.03em;
+  color: var(--text);
+}
+
+.loadouts__hint {
+  font-size: 0.74rem;
+  color: var(--text-soft);
+}
+
+/*
+ * Une seule colonne par defaut, et non une grille de trois.
+ *
+ * Trois colonnes obligeaient chaque carte a tenir dans un tiers de la largeur :
+ * sur telephone, les quatre boutons d'action passaient a la ligne un par un et
+ * la carte montait a pres de 200 pixels. En colonne, la carte est large, les
+ * boutons tiennent sur deux rangees, et la hauteur totale est plus faible.
+ * Les colonnes reviennent au-dela de 900px, ou la largeur les rend gratuites.
+ */
+.loadouts__list {
+  display: grid;
+  gap: 10px;
+}
+
+@media (min-width: 900px) {
+  .loadouts__list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.loadout {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.loadout.is-active {
+  border-color: var(--accent);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--accent-soft) 35%, transparent),
+    var(--surface)
+  );
+}
+
+/* Un emplacement vide ne doit pas peser autant qu'une panoplie remplie. */
+.loadout.is-empty {
+  padding: 0;
+  border-style: dashed;
+  background: none;
+}
+
+.loadout__save-empty {
+  width: 100%;
+  padding: 14px 12px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text-soft);
+  font-family: var(--body-font);
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.loadout__save-empty:hover {
+  color: var(--text);
+  background: var(--hover-btn);
+}
+
+.loadout__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.loadout__name {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-family: var(--header-font);
+  font-size: 0.92rem;
+  color: var(--text);
+  /* Un nom long ne doit pas pousser le badge hors de la carte. */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.loadout__badge {
+  flex: 0 0 auto;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--surface-strong);
+  font-size: 0.66rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.loadout__pieces {
+  margin: 0;
+  font-size: 0.76rem;
+  line-height: 1.4;
+  color: var(--text-soft);
+  /* Deux lignes au plus : quatre pieces ne doivent pas doubler la carte. */
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.loadout__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.loadout__actions button {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 8px 10px;
+  font-size: 0.76rem;
+  border-radius: var(--radius-sm);
+  white-space: nowrap;
+}
+
+/*
+ * Equiper est l'action principale : elle prend la place, les autres suivent.
+ *
+ * Selecteur volontairement aussi specifique que `.loadout__actions button`
+ * (0,2,1) : ecrit `.loadout__load` seul (0,1,0), il perdait contre la regle
+ * generique malgre l'ordre, et le bouton principal se retrouvait a la meme
+ * largeur que les trois autres.
+ */
+.loadout__actions .loadout__load {
+  flex: 2 1 100px;
+}
+
+.loadout__actions .loadout__load:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/*
+ * Sur telephone, les actions se rangent en rangees de deux plutot que de se
+ * comprimer sur une seule : sous 44 pixels de large, une cible tactile n'est
+ * plus fiable.
+ */
+/*
+ * Sur telephone : Equiper sur toute la largeur, les trois actions secondaires
+ * en dessous sur une seule rangee.
+ *
+ * Une rangee de trois plutot que deux rangees de deux : a deux par rangee,
+ * "Effacer" se retrouvait seul sur une pleine largeur, aussi gros que l'action
+ * principale alors qu'il est destructif — et la carte montait a 222 pixels.
+ * A trois, chaque bouton fait encore 90 pixels de large et la carte redescend
+ * sous 180.
+ */
+@media (max-width: 640px) {
+  .loadout__actions button {
+    flex: 1 1 calc(33.333% - 4px);
+    /* 44px de haut : en dessous, une cible tactile devient peu fiable. */
+    min-height: 44px;
+    padding: 10px 6px;
+    font-size: 0.72rem;
+  }
+
+  .loadout__actions .loadout__load {
+    flex: 1 1 100%;
+    font-size: 0.8rem;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Contrats de zone                                                   */
+/* ------------------------------------------------------------------ */
+
+.contract-empty {
+  margin: 0 0 10px;
+  color: var(--text-soft);
+  font-size: 0.82rem;
+}
+
+/*
+ * Faveur de contrat, affichee quand aucun contrat n'est en cours.
+ *
+ * Le pourcentage est la seule information du panneau vide qui aide a decider :
+ * il porte donc la couleur d'accent, et l'explication reste en retrait.
+ */
+.contract-faveur {
+  margin: 0 0 4px;
+  font-size: 0.86rem;
+  color: var(--text-soft);
+}
+
+.contract-faveur strong {
+  color: var(--accent-strong, var(--accent));
+  font-size: 0.95rem;
+}
+
+.contract-faveur__aide {
+  margin: 0 0 12px;
+  font-size: 0.76rem;
+  line-height: 1.4;
+  color: var(--text-faint, var(--text-soft));
+  opacity: 0.85;
+}
+
+.contract {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.contract__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 10px;
+  min-width: 0;
+}
+
+/*
+ * La rarete se lit avant le titre : c'est elle qui dit au joueur combien de
+ * temps l'engagement va lui couter, et donc s'il le prend maintenant.
+ */
+.contract__rarity {
+  flex: 0 0 auto;
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  font-size: 0.66rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.contract--commune .contract__rarity {
+  color: var(--text-soft);
+}
+
+.contract--rare .contract__rarity {
+  color: var(--info, #6ba9ff);
+}
+
+.contract--legendaire .contract__rarity {
+  color: var(--accent);
+}
+
+.contract__title {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-family: var(--header-font);
+  font-size: 1rem;
+  color: var(--text);
+}
+
+.contract__text {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: var(--text-soft);
+}
+
+.contract__progress {
+  position: relative;
+  height: 22px;
+  overflow: hidden;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-muted);
+}
+
+.contract__progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent-soft), var(--accent));
+  transition: width 0.35s ease;
+}
+
+.contract__progress-text {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.74rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.65);
+}
+
+.contract__reward {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--text);
+}
+
+.contract__actions {
+  display: flex;
+  gap: 8px;
+}
+
+.contract__actions button {
+  flex: 1 1 auto;
+  min-height: 44px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+}
+
+/* Reclamer est une recompense : le bouton doit se voir comme telle. */
+.contract__claim {
+  border-color: var(--accent);
+  background: linear-gradient(180deg, var(--accent-soft), var(--surface-strong));
+  font-weight: 700;
+}
+
+/*
+ * Contrat pret : le bouton doit se voir DE LOIN.
+ *
+ * Il ne se distinguait de l'abandon que par son libelle, et un joueur a lu
+ * "Abandonner" comme un "Reclamer" grise. Le halo pulse deux fois puis
+ * s'arrete : assez pour attirer l'oeil en arrivant sur le Hub, pas assez pour
+ * clignoter en permanence dans un jeu qu'on laisse ouvert.
+ */
+.contract__claim.is-ready {
+  animation: contract-ready 1.6s ease-out 2;
+  box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 55%, transparent);
+}
+
+@keyframes contract-ready {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 55%, transparent);
+  }
+  70% {
+    box-shadow: 0 0 0 10px color-mix(in srgb, var(--accent) 0%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 0%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contract__claim.is-ready {
+    animation: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 35%, transparent);
+  }
+}
+
+.contract.is-done .contract__progress-fill {
+  background: linear-gradient(90deg, var(--accent), var(--accent));
+}
+
+/* Relancer ne doit pas attirer l'oeil autant que reclamer. */
+.contract__abandon {
+  opacity: 0.8;
+  font-size: 0.8rem;
+}
+
+/*
+ * Relance disponible : teinte de rouge, discretement.
+ *
+ * Assez pour qu'on lise « ceci detruit le contrat en cours » sans regarder le
+ * libelle, pas assez pour rivaliser avec le bouton de reclamation ni sortir de
+ * la palette du camp — c'est le meme --danger que le reste de la page.
+ */
+.contract__abandon.is-armed {
+  opacity: 1;
+  color: var(--danger);
+  border-color: color-mix(in srgb, var(--danger) 45%, transparent);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--danger) 12%, transparent),
+    var(--surface-strong)
+  );
+}
+
+.contract__abandon.is-armed:hover {
+  border-color: color-mix(in srgb, var(--danger) 70%, transparent);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--danger) 20%, transparent),
+    var(--surface-strong)
+  );
+}
+
+/* Delai en cours : le bouton dit pourquoi il ne fait rien. */
+.contract__abandon[disabled] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/*
+ * Un contrat legendaire se distingue par le cadre, pas par une couleur de
+ * texte de plus : le panneau contient deja trois niveaux de gris.
+ */
+.contract--legendaire {
+  padding: 10px;
+  margin: -10px;
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+  border-radius: var(--radius-sm);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--accent-soft) 22%, transparent),
+    transparent 60%
+  );
+}
+
+@media (max-width: 640px) {
+  .contract__title {
+    font-size: 0.92rem;
+  }
+
+  .contract__text {
+    font-size: 0.78rem;
+  }
+
+  /*
+   * Le titre passe sous la pastille de rarete plutot que de partager sa ligne :
+   * a 375px, un titre comme "Tete mise a prix : Profondeurs de la Souche" se
+   * retrouvait comprime sur trois lignes etroites a cote de la pastille.
+   */
+  .contract__head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Effets : entree des boss, runes, feu de camp                       */
+/* ------------------------------------------------------------------ */
+
+/* Entree d'un boss. Meme banniere que les evenements, en version grande :
+   nom en lettres dorees, arrivee en force, reflet qui la traverse. Elle ne
+   capte toujours aucun clic. */
+.event-banner[data-tone="boss"] {
+  justify-content: center;
+  width: min(560px, calc(100% - 24px));
+  padding: 14px 22px 12px;
+  overflow: hidden;
+  text-align: center;
+  border-color: rgb(214 180 110 / 75%);
+  background: linear-gradient(180deg, rgb(24 19 12 / 95%), rgb(12 10 7 / 95%));
+  box-shadow: inset 0 0 0 1px rgb(214 180 110 / 18%), 0 0 42px
+    rgb(232 192 106 / 35%), 0 10px 26px rgb(0 0 0 / 45%);
+  transform: translateX(-50%) scale(1.25);
+  transition: opacity 0.3s ease, transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.event-banner[data-tone="boss"].is-visible {
+  transform: translateX(-50%) scale(1);
+}
+
+.event-banner[data-tone="boss"] .event-banner__kind {
+  display: none;
+}
+
+.event-banner[data-tone="boss"] .event-banner__body {
+  display: flex;
+  flex-direction: column;
+}
+
+.event-banner[data-tone="boss"] .event-banner__text {
+  order: -1;
+  margin-bottom: 4px;
+  font-family: var(--header-font);
+  font-size: 0.68rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.event-banner[data-tone="boss"] .event-banner__title {
+  margin: 0;
+  font-size: clamp(1.25rem, 3.4vw, 1.9rem);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: linear-gradient(
+    180deg,
+    #fff7dc 0%,
+    #f4d88e 40%,
+    #d6a743 66%,
+    #8a5a1c 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 10px rgb(255 175 60 / 45%));
+}
+
+.event-banner[data-tone="boss"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    105deg,
+    transparent 35%,
+    rgb(255 245 210 / 38%) 50%,
+    transparent 65%
+  );
+  transform: translateX(-120%);
+  pointer-events: none;
+}
+
+.event-banner[data-tone="boss"].is-visible::after {
+  animation: boss-glint 1.1s 0.25s ease-out both;
+}
+
+@keyframes boss-glint {
+  to {
+    transform: translateX(120%);
+  }
+}
+
+/* Flash dore sur la zone de combat, une seule fois a l'entree du boss. */
+.boss-flash {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    circle at 72% 50%,
+    rgb(255 240 200 / 85%),
+    rgb(255 210 120 / 30%) 45%,
+    transparent 75%
+  );
+}
+
+.boss-flash.is-on {
+  animation: boss-flash 0.7s ease-out;
+}
+
+@keyframes boss-flash {
+  0% {
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Runes qui filent de l'ennemi vaincu vers le compteur. Positionnees par
+   juice.js, en fixe : elles traversent la page quel que soit le defilement. */
+.rune-mote {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 60;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border: 2px solid #ffe07a;
+  background: rgb(255 224 122 / 30%);
+  box-shadow: 0 0 10px rgb(255 200 60 / 90%), 0 0 3px #fff3b8;
+  pointer-events: none;
+}
+
+#carried-runes {
+  display: inline-block;
+}
+
+#carried-runes.rune-pulse {
+  animation: rune-pulse 0.6s ease-out;
+}
+
+@keyframes rune-pulse {
+  30% {
+    transform: scale(1.18);
+    color: #ffe9a8;
+    text-shadow: 0 0 12px rgb(255 200 90 / 90%);
+  }
+}
+
+/* Feu de camp, pose sur le foyer eteint du calque du sol : (150, 218) sur une
+   image de 480x270 affichee a la largeur du decor. Les unites cqw suivent la
+   largeur reelle du calque, barre de defilement exclue. */
+#camp-fire {
+  position: absolute;
+  inset: 0;
+  container-type: inline-size;
+  transform: translate3d(0, var(--parallax, 0px), 0);
+  will-change: transform;
+}
+
+.camp-fire__foyer {
+  position: absolute;
+  left: 31.25%;
+  top: calc(100cqw * 0.5625 * 0.822);
+  width: calc(100cqw * 12 / 480);
+  height: calc(100cqw * 16 / 480);
+  min-width: 12px;
+  min-height: 16px;
+  transform: translate(-50%, -88%);
+}
+
+.camp-fire__flame {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+.camp-fire__glow {
+  position: absolute;
+  left: 50%;
+  top: 70%;
+  width: calc(100cqw * 0.26);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(
+    circle,
+    rgb(255 150 50 / 34%),
+    rgb(255 120 40 / 10%) 35%,
+    transparent 65%
+  );
+  mix-blend-mode: screen;
+  animation: fire-flicker 1.9s ease-in-out infinite;
+}
+
+@keyframes fire-flicker {
+  0%,
+  100% {
+    opacity: 0.85;
+  }
+  18% {
+    opacity: 1;
+  }
+  33% {
+    opacity: 0.7;
+  }
+  52% {
+    opacity: 0.95;
+  }
+  71% {
+    opacity: 0.75;
+  }
+}
+
+.camp-fire__embers {
+  position: absolute;
+  left: 50%;
+  top: 40%;
+}
+
+.camp-fire__ember {
+  position: absolute;
+  width: max(2px, calc(100cqw / 480));
+  height: max(2px, calc(100cqw / 480));
+  background: #ffd08a;
+  box-shadow: 0 0 6px rgb(255 150 50 / 90%);
+  opacity: 0;
+  animation: camp-ember-rise 2.4s linear infinite;
+}
+
+@keyframes camp-ember-rise {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(var(--dx) * 1px), calc(100cqw * -0.08));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .event-banner[data-tone="boss"],
+  .event-banner[data-tone="boss"].is-visible {
+    transform: translateX(-50%);
+  }
+  .event-banner[data-tone="boss"].is-visible::after,
+  .boss-flash.is-on,
+  #carried-runes.rune-pulse,
+  .camp-fire__glow,
+  .camp-fire__ember {
+    animation: none;
+  }
+}
+
+/* Chiffres de degats au-dessus des combattants, poses par juice.js. */
+.floating-number {
+  position: absolute;
+  top: 12%;
+  z-index: 4;
+  font-family: var(--header-font);
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  color: #f4ead2;
+  text-shadow: 0 2px 0 rgb(0 0 0 / 85%), 0 0 8px rgb(0 0 0 / 60%);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.floating-number--critique {
+  font-size: 1.5rem;
+  color: #ffd66e;
+  text-shadow: 0 2px 0 rgb(40 20 0 / 90%), 0 0 12px rgb(255 170 40 / 85%);
+}
+
+.floating-number--subi {
+  color: #ff8a6e;
+}
+
+.floating-number--esquive {
+  font-size: 0.95rem;
+  letter-spacing: 0.08em;
+  color: #9fc4e8;
+}
+
+.floating-number--affliction {
+  font-size: 0.95rem;
+}
+
+/* Le survol d'une affliction ouvre son explication. */
+.status-icon {
+  cursor: help;
+}
+
+/* ------------------------------------------------------------------ */
+/* Ecrans du camp : titres, niveaux, equipement, retour, codex         */
+/* ------------------------------------------------------------------ */
+
+/* Compteurs qui pulsent a l'arrivee des runes. */
+#banked-runes {
+  display: inline-block;
+}
+
+#banked-runes.rune-pulse {
+  animation: rune-pulse 0.6s ease-out;
+}
+
+.fx-pulse {
+  animation: fx-pulse 0.55s ease-out;
+}
+
+@keyframes fx-pulse {
+  30% {
+    transform: scale(1.35);
+    color: #ffe9a8;
+    text-shadow: 0 0 14px rgb(255 200 90 / 90%);
+  }
+}
+
+.stat-values b {
+  display: inline-block;
+}
+
+.fx-line-flash {
+  animation: fx-line-flash 0.8s ease-out;
+}
+
+@keyframes fx-line-flash {
+  0% {
+    box-shadow: inset 0 0 0 1px rgb(233 200 120 / 0%);
+    background-color: transparent;
+  }
+  20% {
+    box-shadow: inset 0 0 0 1px rgb(233 200 120 / 70%);
+    background-color: rgb(233 200 120 / 12%);
+  }
+  100% {
+    box-shadow: inset 0 0 0 1px rgb(233 200 120 / 0%);
+    background-color: transparent;
+  }
+}
+
+/* Bandeau fixe du camp : nouveau niveau. Il ne capte aucun clic et
+   disparait seul. Le retour d'expedition a son propre panneau (.bilan). */
+#level-toast {
+  position: fixed;
+  left: 50%;
+  z-index: 70;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 12px 28px 10px;
+  border: 1px solid rgb(214 180 110 / 75%);
+  border-radius: var(--radius-md);
+  background: linear-gradient(180deg, rgb(24 19 12 / 95%), rgb(12 10 7 / 95%));
+  box-shadow: inset 0 0 0 1px rgb(214 180 110 / 18%), 0 0 42px
+    rgb(232 192 106 / 32%), 0 12px 30px rgb(0 0 0 / 50%);
+  text-align: center;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateX(-50%);
+}
+
+#level-toast {
+  top: 18%;
+}
+
+#level-toast.is-on {
+  animation: toast-slam 1.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes toast-slam {
+  0% {
+    opacity: 0;
+    transform: translateX(-50%) scale(1.3);
+  }
+  12% {
+    opacity: 1;
+    transform: translateX(-50%) scale(1);
+  }
+  82% {
+    opacity: 1;
+    transform: translateX(-50%) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-50%) translateY(-10px) scale(1);
+  }
+}
+
+.level-toast__kicker {
+  font-family: var(--header-font);
+  font-size: 0.68rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.level-toast__value {
+  font-family: var(--header-font);
+  font-size: clamp(1.5rem, 4vw, 2.2rem);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  background: linear-gradient(
+    180deg,
+    #fff7dc 0%,
+    #f4d88e 40%,
+    #d6a743 66%,
+    #8a5a1c 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 10px rgb(255 175 60 / 45%));
+}
+
+/* Equipement : la carte s'allume, l'icone vole, l'emplacement pulse. */
+.fx-equip {
+  animation: fx-equip 0.7s ease-out;
+}
+
+@keyframes fx-equip {
+  0% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgb(233 200 120 / 0%);
+  }
+  25% {
+    transform: scale(1.06);
+    box-shadow: 0 0 0 2px rgb(233 200 120 / 90%), 0 0 26px
+      rgb(233 200 120 / 55%);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgb(233 200 120 / 0%);
+  }
+}
+
+.fx-equip-slot {
+  animation: fx-equip-slot 0.75s ease-out;
+}
+
+@keyframes fx-equip-slot {
+  0% {
+    box-shadow: 0 0 0 0 rgb(255 217 138 / 0%);
+  }
+  20% {
+    box-shadow: 0 0 0 2px rgb(255 217 138 / 95%), 0 0 30px rgb(255 200 90 / 60%);
+    filter: brightness(1.35);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgb(255 217 138 / 0%);
+    filter: none;
+  }
+}
+
+.fx-flying-icon {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 65;
+  margin: 0;
+  pointer-events: none;
+  filter: drop-shadow(0 0 10px rgb(255 200 90 / 85%));
+}
+
+/* Codex : galerie des boss, silhouettes pour ceux qu'on n'a pas croises. */
+#codex-bosses {
+  max-height: 560px;
+}
+
+.codex-boss-count {
+  margin: 0 0 4px;
+  font-size: 0.85rem;
+  color: var(--text-soft);
+}
+
+.codex-boss-count strong {
+  color: var(--accent);
+}
+
+.codex-boss-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  gap: 10px;
+}
+
+.codex-boss {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: radial-gradient(
+    circle at 50% 38%,
+    rgb(198 172 116 / 10%),
+    transparent 70%
+  );
+  text-align: center;
+}
+
+.codex-boss__sprite {
+  width: 84px;
+  height: 84px;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+.codex-boss__name {
+  font-family: var(--header-font);
+  font-size: 0.72rem;
+  line-height: 1.2;
+  color: var(--text);
+}
+
+.codex-boss__zone {
+  font-size: 0.68rem;
+  color: var(--text-faint);
+}
+
+.codex-boss.is-unknown {
+  background: none;
+}
+
+.codex-boss.is-unknown .codex-boss__sprite {
+  filter: brightness(0) drop-shadow(0 0 1px rgb(198 172 116 / 35%));
+  opacity: 0.55;
+}
+
+.codex-boss.is-unknown .codex-boss__name {
+  letter-spacing: 0.2em;
+  color: var(--text-faint);
+}
+
+.codex-boss.is-revealing {
+  animation: codex-revele-carte 1.4s ease-out both;
+}
+
+.codex-boss.is-revealing .codex-boss__sprite {
+  animation: codex-revele-sprite 1.4s ease-out both;
+  animation-delay: inherit;
+}
+
+@keyframes codex-revele-carte {
+  0% {
+    box-shadow: 0 0 0 0 rgb(255 217 138 / 0%);
+  }
+  35% {
+    box-shadow: 0 0 0 2px rgb(255 217 138 / 90%), 0 0 28px rgb(255 200 90 / 55%);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgb(255 217 138 / 0%);
+  }
+}
+
+@keyframes codex-revele-sprite {
+  0% {
+    filter: brightness(0);
+    transform: scale(0.9);
+  }
+  45% {
+    filter: brightness(2.4) saturate(0);
+    transform: scale(1.12);
+  }
+  100% {
+    filter: none;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #banked-runes.rune-pulse,
+  .fx-pulse,
+  .fx-line-flash,
+  .fx-equip,
+  .fx-equip-slot,
+  .codex-boss.is-revealing,
+  .codex-boss.is-revealing .codex-boss__sprite {
+    animation: none;
+  }
+  #level-toast.is-on {
+    animation: toast-fondu 2.5s linear both;
+  }
+  @keyframes toast-fondu {
+    0%,
+    85% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Bilan de fin d'expedition (ui-bilan.js)                             */
+/* ------------------------------------------------------------------ */
+
+/* Le voile couvre le camp : le bilan est la seule chose a lire. Sur mobile la
+   carte monte du bas de l'ecran, la ou le pouce atteint les boutons. */
+.bilan {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  /* Flex + marge automatique sur la carte, et non place-items: center : une
+     carte plus haute que l'ecran serait centree hors champ, son en-tete
+     coupe et inatteignable au defilement. */
+  display: flex;
+  padding: 20px;
+  padding-bottom: max(20px, env(safe-area-inset-bottom));
+  background: rgb(6 5 4 / 78%);
+  animation: bilan-voile 0.25s ease-out both;
+  overflow-y: auto;
+}
+
+body.bilan-ouvert {
+  overflow: hidden;
+}
+
+.bilan__carte {
+  position: relative;
+  margin: auto;
+  width: min(560px, 100%);
+  padding: 28px 28px 22px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(180deg, #1c1710 0%, #100d09 100%);
+  box-shadow: var(--shadow-card);
+  animation: bilan-carte 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Un filet de couleur en tete de carte dit l'issue avant qu'on lise un mot. */
+.bilan__carte::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  background: var(--accent);
+}
+
+.bilan--retour .bilan__carte::before {
+  background: var(--success);
+}
+
+.bilan--mort .bilan__carte::before {
+  background: var(--danger);
+}
+
+.bilan--mort .bilan__carte {
+  border-color: rgb(184 84 58 / 45%);
+}
+
+.bilan__entete {
+  text-align: center;
+  margin-bottom: 18px;
+}
+
+/* Sceau : une rune tracee en CSS, entiere pour un retour, brisee pour une
+   mort. Aucune image a charger. */
+.bilan__sceau {
+  display: block;
+  width: 44px;
+  height: 44px;
+  margin: 0 auto 10px;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  position: relative;
+  box-shadow: 0 0 22px rgb(198 172 116 / 25%);
+}
+
+.bilan__sceau::before,
+.bilan__sceau::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 2px;
+  height: 22px;
+  background: var(--accent);
+  transform: translate(-50%, -50%) rotate(0deg);
+}
+
+.bilan__sceau::after {
+  transform: translate(-50%, -50%) rotate(90deg);
+}
+
+.bilan--mort .bilan__sceau {
+  border-color: var(--danger);
+  border-style: dashed;
+  box-shadow: 0 0 22px rgb(184 84 58 / 30%);
+}
+
+.bilan--mort .bilan__sceau::before {
+  background: var(--danger);
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.bilan--mort .bilan__sceau::after {
+  background: var(--danger);
+  transform: translate(-50%, -50%) rotate(-45deg);
+}
+
+.bilan__kicker {
+  margin: 0 0 4px;
+  font-size: 0.72rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+.bilan__titre {
+  margin: 0;
+  font-family: var(--header-font);
+  font-size: clamp(1.4rem, 5vw, 1.9rem);
+  letter-spacing: 0.04em;
+  color: var(--accent);
+}
+
+.bilan--mort .bilan__titre {
+  color: #d98a70;
+}
+
+.bilan__cause {
+  margin: 10px 0 0;
+  font-size: 0.98rem;
+  line-height: 1.45;
+  color: var(--text-soft);
+}
+
+.bilan__comptes {
+  margin: 0;
+  padding: 4px 0;
+  border-block: 1px solid var(--border);
+}
+
+.bilan__ligne {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  padding: 7px 0;
+}
+
+.bilan__ligne dt {
+  color: var(--text-soft);
+}
+
+.bilan__ligne dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  color: var(--text);
+  text-align: right;
+}
+
+.bilan__ligne--gain dd {
+  color: var(--success);
+}
+
+.bilan__ligne--perte dd {
+  color: #e0795c;
+}
+
+.bilan__ligne--total {
+  margin-top: 4px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--border);
+}
+
+.bilan__ligne--total dd {
+  font-size: 1.15rem;
+  color: var(--accent);
+}
+
+.bilan__note {
+  margin: 10px 0 0;
+  font-size: 0.86rem;
+  line-height: 1.45;
+  color: var(--text-faint);
+}
+
+.bilan__sous-titre {
+  margin: 18px 0 8px;
+  font-family: var(--body-font);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+.bilan__objets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bilan__objet {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-muted);
+}
+
+.bilan__objet--nouveau {
+  border-color: var(--border-strong);
+}
+
+.bilan__objet-nom {
+  color: var(--text);
+}
+
+.bilan__objet-statut {
+  font-size: 0.76rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+.bilan__objet--nouveau .bilan__objet-statut {
+  color: var(--accent);
+}
+
+.bilan__conseil {
+  margin: 0 0 8px;
+  padding: 10px 14px;
+  border-left: 3px solid var(--accent);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: var(--accent-soft);
+  line-height: 1.45;
+  color: var(--text);
+}
+
+.bilan__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.bilan__bouton {
+  flex: 1 1 150px;
+  min-height: 48px;
+  padding: 10px 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--active-btn);
+  color: var(--text);
+  font-family: var(--body-font);
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.bilan__bouton:hover {
+  background: var(--hover-btn);
+}
+
+.bilan__bouton:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.bilan__bouton--principal {
+  flex-basis: 100%;
+  border-color: var(--accent);
+  background: linear-gradient(180deg, #d9be83, #a98c52);
+  color: #17120a;
+}
+
+.bilan__bouton--principal:hover {
+  background: linear-gradient(180deg, #e6cd95, #b5985c);
+}
+
+@keyframes bilan-voile {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes bilan-carte {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .bilan {
+    padding: 0;
+  }
+
+  .bilan__carte {
+    margin: auto 0 0;
+    width: 100%;
+    max-height: 92dvh;
+    overflow-y: auto;
+    padding: 22px 18px;
+    padding-bottom: max(18px, env(safe-area-inset-bottom));
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    border-bottom: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bilan,
+  .bilan__carte {
+    animation: none;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Ecran de combat                                                     */
+/* ------------------------------------------------------------------ */
+
+/*
+ * Ordre de lecture, du haut vers le bas : ou l'on est, les combattants et
+ * leurs points de vie, les deux gestes du combat, puis les journaux.
+ *
+ * L'ancienne mise en page epinglait la zone de combat en bas d'ecran, au-dessus
+ * d'une barre d'actions elle aussi epinglee, et laissait le journal occuper le
+ * haut. Sur telephone les points de vie se retrouvaient deux ecrans plus bas ;
+ * a 1024 px la cendre passait sous les reglages d'automatisation. Plus rien
+ * n'est epingle ici, sauf la barre d'actions sur petit ecran.
+ */
+.combat-shell {
+  /* Ce qui entoure la vue sur petit ecran : en-tete reduit, marges et
+     bordures du cadre du jeu. Sert a caler la barre d'actions en bas. */
+  --hors-vue-combat: 124px;
+
+  gap: 12px;
+}
+
+.combat-entete {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.combat-entete__ligne {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+#current-biome-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  min-width: 0;
+  margin: 0;
+  font-size: clamp(1.15rem, 3.4vw, 1.9rem);
+  line-height: 1.15;
+}
+
+#stepper-text {
+  margin: 0;
+  flex: none;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-soft);
+}
+
+#combat-zone {
+  /* La scene prend 40 % de la hauteur d'ecran, sans depasser ce qu'un
+     telephone tenu droit peut montrer avec les barres de vie dessous. */
+  --hauteur-scene: clamp(170px, min(40vh, 62vw), 420px);
+  position: relative;
+  display: grid;
+  /* Deux colonnes : les combattants se font face au centre de la scene, et
+     chaque barre de vie reste sous son combattant. */
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 14px;
+  padding: 0 0 14px;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--accent) 24%, var(--border));
+}
+
+/* Les deux lanes ne sont plus des boites : leurs enfants se rangent
+   directement dans la grille de la zone, sprite en haut, vie dessous. */
+.combat-lane {
+  display: contents;
+}
+
+.combat-lane--joueur > .hp-container,
+.combat-lane--joueur > .status-container {
+  grid-column: 1;
+  padding-left: 18px;
+}
+
+.combat-lane--ennemi > .hp-container,
+.combat-lane--ennemi > .status-container {
+  grid-column: 2;
+  padding-right: 18px;
+}
+
+#combat-zone .hp-container {
+  grid-row: 2;
+  padding-top: 12px;
+}
+
+#combat-zone .status-container {
+  grid-row: 3;
+  padding-top: 8px;
+}
+
+/* --- Decor ---------------------------------------------------------- */
+
+.scene-decor {
+  position: relative;
+  grid-row: 1;
+  grid-column: 1 / -1;
+  height: var(--hauteur-scene);
+  overflow: hidden;
+  background: #0d0c0a;
+}
+
+.scene-decor__calque {
+  position: absolute;
+  inset: 0;
+  background-repeat: repeat-x;
+  background-size: auto 100%;
+  background-position: 0 0;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+/* Premier plan, hors de la scene pour passer DEVANT les combattants : meme
+   case de grille, meme hauteur, mais au-dessus des socles. */
+#combat-zone > .scene-decor__avant {
+  position: relative;
+  inset: auto;
+  z-index: 3;
+  grid-row: 1;
+  grid-column: 1 / -1;
+  height: var(--hauteur-scene);
+  pointer-events: none;
+}
+
+/* Le ciel ne defile pas : il couvre la scene, quitte a rogner les cotes. */
+.scene-decor__ciel {
+  background-size: cover;
+  background-position: center;
+}
+
+/* Vignette : assombrit les bords pour ramener l'oeil sur le duel. */
+.scene-decor::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+      ellipse at 50% 60%,
+      transparent 45%,
+      rgb(0 0 0 / 55%) 100%
+    ),
+    linear-gradient(180deg, transparent 80%, rgb(0 0 0 / 35%));
+  pointer-events: none;
+}
+
+#scene-fx {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  image-rendering: pixelated;
+}
+
+/* Pronostic du joueur : discret tant que tout va bien, rouge quand il ne
+   reste que quelques coups a encaisser. */
+#player-lane-intent {
+  color: var(--text-soft);
+}
+
+#player-lane-intent.is-critique {
+  color: #e0795c;
+  font-weight: 700;
+}
+
+/* --- Barre d'actions ------------------------------------------------ */
+
+.combat-barre {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.combat-barre__gestes {
+  display: flex;
+  flex: 1 1 340px;
+  gap: 10px;
+  min-width: 0;
+}
+
+.combat-barre__gestes > button {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  width: auto;
+  min-width: 0;
+  min-height: 56px;
+  margin: 0;
+  padding: 8px 14px;
+  border-radius: var(--radius-sm);
+  line-height: 1.2;
+}
+
+.combat-barre__libelle {
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.combat-barre__detail {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 0.78rem;
+  font-weight: 400;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  opacity: 0.85;
+}
+
+/* La cendre est le geste actif du combat : seul bouton plein de la barre. */
+.combat-barre__cendre {
+  border-color: var(--accent);
+  background: linear-gradient(180deg, #d9be83, #a98c52);
+  color: #17120a;
+}
+
+.combat-barre__cendre:hover:not(:disabled) {
+  background: linear-gradient(180deg, #e6cd95, #b5985c);
+  color: #17120a;
+}
+
+.combat-barre__cendre:disabled {
+  border-color: var(--border);
+  background: var(--surface-muted);
+  color: var(--text-faint);
+  cursor: default;
+}
+
+#ash-button.ash-primed {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+/* Points de vie bas, soin disponible : le bouton appelle le pouce. */
+#ash-button.is-conseille {
+  animation: cendre-appel 1.1s ease-in-out infinite;
+}
+
+/* Debut de partie : assez de runes pour un niveau, le repli se signale. */
+.combat-barre__repli.is-conseille {
+  border-color: var(--accent);
+  color: var(--accent);
+  animation: cendre-appel 1.6s ease-in-out infinite;
+}
+
+@keyframes cendre-appel {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgb(217 190 131 / 55%);
+  }
+  50% {
+    box-shadow: 0 0 0 7px rgb(217 190 131 / 0%);
+  }
+}
+
+/* --- Reglages d'automatisation -------------------------------------- */
+
+.combat-reglages {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.combat-reglages[open] {
+  flex: 1 1 100%;
+}
+
+.combat-reglages > summary,
+.combat-pli > summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.combat-reglages > summary::-webkit-details-marker,
+.combat-pli > summary::-webkit-details-marker {
+  display: none;
+}
+
+/* Chevron commun aux blocs depliables. */
+.combat-reglages > summary::after,
+.combat-pli > summary::after {
+  content: "";
+  flex: none;
+  width: 7px;
+  height: 7px;
+  margin-left: auto;
+  border-right: 2px solid currentcolor;
+  border-bottom: 2px solid currentcolor;
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform 0.15s ease;
+}
+
+.combat-reglages[open] > summary::after,
+.combat-pli[open] > summary::after {
+  transform: translateY(2px) rotate(-135deg);
+}
+
+.combat-reglages > summary:focus-visible,
+.combat-pli > summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.combat-reglages > summary {
+  min-height: 56px;
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-muted);
+  color: var(--text-soft);
+  font-weight: 700;
+}
+
+.combat-reglages__etat {
+  font-size: 0.78rem;
+  font-weight: 400;
+  color: var(--text-faint);
+}
+
+.combat-reglages__etat.is-actif {
+  color: var(--success);
+}
+
+.combat-reglages__corps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.combat-reglage {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-muted);
+  color: var(--text-soft);
+}
+
+.combat-reglage > button {
+  width: auto;
+  min-height: 44px;
+  margin: 0;
+  padding: 8px 14px;
+}
+
+.combat-reglage__note {
+  flex: 1 1 100%;
+  margin: 0;
+  font-size: 0.76rem;
+  line-height: 1.4;
+  color: var(--text-faint);
+}
+
+#btn-auto-restart.is-active {
+  border-color: color-mix(in srgb, var(--success) 55%, var(--border-strong));
+  color: var(--success);
+}
+
+/* Pas de fleches natives : les deux boutons du pas les remplacent. */
+.combat-reglage input[type="number"] {
+  width: 52px;
+  min-height: 44px;
+  padding: 0;
+  border: none;
+  border-inline: 1px solid var(--border);
+  background: transparent;
+  color: var(--text);
+  font-weight: 700;
+  appearance: textfield;
+  text-align: center;
+}
+
+.combat-reglage input::-webkit-outer-spin-button,
+.combat-reglage input::-webkit-inner-spin-button {
+  margin: 0;
+  appearance: none;
+}
+
+.combat-reglage .cycle-stepper__btn {
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+}
+
+/* --- Journaux depliables -------------------------------------------- */
+
+.combat-pli {
+  padding: 0;
+}
+
+.combat-pli > summary {
+  min-height: 48px;
+  padding: 10px 16px;
+  font-family: var(--header-font);
+  letter-spacing: 0.04em;
+  color: var(--text-soft);
+}
+
+.combat-pli__apercu {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  font-family: var(--body-font);
+  font-size: 0.86rem;
+  letter-spacing: 0;
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-faint);
+}
+
+/* Bloc ouvert, l'apercu repeterait la premiere ligne du journal. */
+.combat-pli[open] > summary > .combat-pli__apercu {
+  visibility: hidden;
+}
+
+.combat-pli > .battle-log-frame,
+.combat-pli > .journal-entries,
+.combat-pli > .journal-filters {
+  padding: 0 16px 14px;
+}
+
+.combat-pli .log-column {
+  min-height: 0;
+}
+
+.combat-pli .log-column-body {
+  max-height: 280px;
+}
+
+/* --- Petit ecran ---------------------------------------------------- */
+
+@media (max-width: 767px) {
+  /* En expedition, l'en-tete du jeu se reduit a une ligne : le nom du jeu
+     n'aide pas a combattre, les runes si. */
+  body.en-expedition .app-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+  }
+
+  body.en-expedition .brand-lockup {
+    display: none;
+  }
+
+  body.en-expedition .header-tools {
+    flex: 1;
+  }
+
+  body.en-expedition #currency-panel {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 0.9rem;
+  }
+
+  body.en-expedition #currency-panel p {
+    margin: 0;
+    white-space: nowrap;
+  }
+
+  #combat-zone {
+    gap: 0 10px;
+    padding-bottom: 12px;
+  }
+
+  .combat-lane--joueur > .hp-container,
+  .combat-lane--joueur > .status-container {
+    padding-left: 10px;
+  }
+
+  .combat-lane--ennemi > .hp-container,
+  .combat-lane--ennemi > .status-container {
+    padding-right: 10px;
+  }
+
+  /* « FOR 5 · VIG 0 · ARM 100 » doit tenir en entier dans une demi-largeur
+     de 320 px. */
+  .combat-lane__meta {
+    font-size: 0.66rem;
+    letter-spacing: 0;
+  }
+
+  .combat-lane__name {
+    font-size: 0.84rem;
+    letter-spacing: 0;
+  }
+
+  /*
+   * Barre d'actions epinglee en bas, a portee de pouce. `order` la place apres
+   * les journaux : sticky ne tient un element en bas que s'il est le dernier
+   * de son conteneur. (Pas de position: fixed — #game-container porte un
+   * backdrop-filter, qui en ferait le repere a la place de l'ecran.)
+   */
+  /* La vue occupe au moins la hauteur de l'ecran, et la barre se cale tout en
+     bas (margin-top: auto) : sans cela, journaux replies, elle flotterait au
+     milieu de l'ecran, hors de portee du pouce. */
+  .combat-shell {
+    min-height: calc(100dvh - var(--hors-vue-combat));
+  }
+
+  .combat-barre {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    order: 99;
+    margin-top: auto;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: 8px;
+    margin-inline: -10px;
+    padding: 10px 10px max(10px, env(safe-area-inset-bottom));
+    border-top: 1px solid var(--border);
+    background: var(--surface-strong);
+  }
+
+  .combat-barre__gestes {
+    flex: 1 1 0;
+    gap: 8px;
+  }
+
+  .combat-barre__gestes > button {
+    padding: 6px 8px;
+  }
+
+  .combat-reglages,
+  .combat-reglages[open] {
+    flex: 0 0 auto;
+  }
+
+  .combat-reglages > summary {
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    width: 64px;
+    height: 100%;
+    padding: 6px 4px;
+    font-size: 0.78rem;
+  }
+
+  /* Le libelle long devient « Auto » : la place manque, le sens reste. */
+  .combat-reglages > summary > span:first-child {
+    font-size: 0;
+  }
+
+  .combat-reglages > summary > span:first-child::before {
+    content: "Auto";
+    font-size: 0.86rem;
+  }
+
+  .combat-reglages > summary::after {
+    display: none;
+  }
+
+  .combat-reglages__etat {
+    font-size: 0.68rem;
+  }
+
+  /* Un point plutot qu'une phrase : actif ou non. */
+  .combat-reglages__etat {
+    width: 8px;
+    height: 8px;
+    overflow: hidden;
+    border-radius: 50%;
+    background: var(--border-strong);
+    color: transparent;
+  }
+
+  .combat-reglages__etat.is-actif {
+    background: var(--success);
+    color: transparent;
+  }
+
+  /* Les reglages s'ouvrent en feuille au-dessus de la barre. */
+  .combat-reglages__corps {
+    position: absolute;
+    right: 0;
+    bottom: 100%;
+    left: 0;
+    grid-template-columns: 1fr;
+    max-height: 60dvh;
+    margin: 0;
+    padding: 12px 10px;
+    overflow-y: auto;
+    border-top: 1px solid var(--border-strong);
+    background: var(--surface-strong);
+    box-shadow: 0 -14px 30px rgb(0 0 0 / 45%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #ash-button.is-conseille,
+  .combat-barre__repli.is-conseille {
+    animation: none;
+    box-shadow: 0 0 0 3px rgb(217 190 131 / 55%);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Deblocage progressif                                                */
+/* ------------------------------------------------------------------ */
+
+/* Un ecran qui vient de s'ouvrir porte une pastille jusqu'a sa premiere
+   visite. */
+.nav-btn.is-nouveau {
+  position: relative;
+  border-color: var(--accent);
+}
+
+.nav-btn.is-nouveau::after {
+  content: "";
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px rgb(198 172 116 / 25%);
 }

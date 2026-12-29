@@ -4,6 +4,72 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Elden Chill</title>
+    <!--
+      Modules du jeu, annonces d'emblee : sans cette liste le navigateur les
+      decouvre etage par etage (game.js, puis ses imports, puis les leurs).
+      tests/chargement.test.mjs echoue si elle n'est plus a jour.
+    -->
+    <link rel="modulepreload" href="actions.js" />
+    <link rel="modulepreload" href="ashes.js" />
+    <link rel="modulepreload" href="bilan.js" />
+    <link rel="modulepreload" href="biome-traits.js" />
+    <link rel="modulepreload" href="biome.js" />
+    <link rel="modulepreload" href="boss-phases.js" />
+    <link rel="modulepreload" href="combat.js" />
+    <link rel="modulepreload" href="comparaison.js" />
+    <link rel="modulepreload" href="constants.js" />
+    <link rel="modulepreload" href="contracts.js" />
+    <link rel="modulepreload" href="contrats-zone.js" />
+    <link rel="modulepreload" href="core.js" />
+    <link rel="modulepreload" href="crit.js" />
+    <link rel="modulepreload" href="deblocage.js" />
+    <link rel="modulepreload" href="debut.js" />
+    <link rel="modulepreload" href="decors.js" />
+    <link rel="modulepreload" href="escalation.js" />
+    <link rel="modulepreload" href="hors-ligne.js" />
+    <link rel="modulepreload" href="i18n.js" />
+    <link rel="modulepreload" href="icons.js" />
+    <link rel="modulepreload" href="inventory-search.js" />
+    <link rel="modulepreload" href="item.js" />
+    <link rel="modulepreload" href="items/contracts.js" />
+    <link rel="modulepreload" href="items/depths.js" />
+    <link rel="modulepreload" href="items/lands.js" />
+    <link rel="modulepreload" href="items/marais.js" />
+    <link rel="modulepreload" href="items/nokron.js" />
+    <link rel="modulepreload" href="items/river.js" />
+    <link rel="modulepreload" href="items/v21.js" />
+    <link rel="modulepreload" href="juice.js" />
+    <link rel="modulepreload" href="loadouts.js" />
+    <link rel="modulepreload" href="locales/en.js" />
+    <link rel="modulepreload" href="monster-visuals.js" />
+    <link rel="modulepreload" href="monster.js" />
+    <link rel="modulepreload" href="monsters/endgame.js" />
+    <link rel="modulepreload" href="monsters/lands.js" />
+    <link rel="modulepreload" href="monsters/v21.js" />
+    <link rel="modulepreload" href="pronostic.js" />
+    <link rel="modulepreload" href="pwa.js" />
+    <link rel="modulepreload" href="rebirth.js" />
+    <link rel="modulepreload" href="save-crypto.js" />
+    <link rel="modulepreload" href="save.js" />
+    <link rel="modulepreload" href="scene-combat.js" />
+    <link rel="modulepreload" href="sfx.js" />
+    <link rel="modulepreload" href="shared/player-profile.js" />
+    <link rel="modulepreload" href="shared/runes.js" />
+    <link rel="modulepreload" href="spawn.js" />
+    <link rel="modulepreload" href="sprites.js" />
+    <link rel="modulepreload" href="state.js" />
+    <link rel="modulepreload" href="status-apply.js" />
+    <link rel="modulepreload" href="status.js" />
+    <link rel="modulepreload" href="systems.js" />
+    <link rel="modulepreload" href="telemetrie.js" />
+    <link rel="modulepreload" href="tempo.js" />
+    <link rel="modulepreload" href="ui-action-log.js" />
+    <link rel="modulepreload" href="ui-bilan.js" />
+    <link rel="modulepreload" href="ui-dialogue.js" />
+    <link rel="modulepreload" href="ui-tooltip.js" />
+    <link rel="modulepreload" href="ui.js" />
+    <link rel="modulepreload" href="version-check.js" />
+    <link rel="modulepreload" href="world-map.js" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -12,7 +78,16 @@
     />
     <link rel="stylesheet" href="style.css" />
     <link rel="shortcut icon" href="favicon.ico" type="image/x-icon" />
-    <script src="https://unpkg.com/cytoscape@3.30.4/dist/cytoscape.min.js"></script>
+    <!--
+      Bibliotheque de la carte, chargee sans bloquer la page : elle ne sert
+      qu'a l'ecran Carte, et un CDN lent ou injoignable retardait sinon tout
+      l'affichage du jeu. ui.js redessine la carte quand elle arrive.
+    -->
+    <script
+      async
+      src="https://unpkg.com/cytoscape@3.30.4/dist/cytoscape.min.js"
+      onload="window.dispatchEvent(new Event('carte-prete'))"
+    ></script>
   </head>
   <body>
     <!-- Decor du camp, calques generes par tools/build_camp_scene.py.
@@ -34,7 +109,7 @@
         </div>
 
         <nav id="primary-nav" class="primary-nav">
-          <button class="nav-btn" type="button" onclick="navigateTo('hub')">Hub</button>
+          <button class="nav-btn" id="nav-hub" type="button" onclick="navigateTo('hub')">Hub</button>
           <button class="nav-btn" type="button" onclick="navigateTo('map')">Carte</button>
           <button class="nav-btn" type="button" onclick="navigateTo('build')">Build</button>
           <button class="nav-btn" type="button" onclick="navigateTo('inventory')">Inventaire</button>
@@ -53,15 +128,7 @@
       <section id="camp-view">
         <section id="screen-hub" class="app-screen">
           <div class="screen-shell">
-            <div class="screen-heading">
-              <div>
-                <p class="screen-kicker">Camp de grace</p>
-                <h2>Hub du Sans-eclat</h2>
-                <p class="screen-copy">
-                  Une page d'accueil legere pour lire la progression, preparer le build et repartir sans se perdre.
-                </p>
-              </div>
-            </div>
+            <h2 class="visually-hidden">Hub</h2>
 
             <div class="hub-grid">
               <div id="campaign-overview" class="camp-panel hero-panel">
@@ -105,20 +172,55 @@
                     <div class="slot" id="slot-ash">Vide</div>
                   </div>
                 </div>
+
+                <!--
+                  Panoplies enregistrees.
+                  Rendu par ui.js : le contenu depend de ce qui est enregistre.
+                -->
+                <div class="loadouts">
+                  <div class="loadouts__head">
+                    <span class="loadouts__title">Panoplies</span>
+                    <span class="loadouts__hint">Enregistrez un build, rechargez-le d'un geste.</span>
+                  </div>
+                  <div id="loadouts-list" class="loadouts__list"></div>
+                </div>
               </div>
 
-              <div class="camp-panel hub-actions-panel">
-                <div class="section-head">
-                  <div>
-                    <h3>Actions principales</h3>
-                    <p>Les raccourcis utiles sans bruit parasite.</p>
+              <!--
+                Colonne de droite, en face de l'equipement.
+                Le contrat et les actions sont deux cartes empilees plutot
+                qu'une carte etiree : un contrat tient en six lignes, et
+                l'etirer sur la hauteur de l'equipement laissait un grand vide
+                sous le bouton. Les actions viennent combler ce vide.
+              -->
+              <div class="hub-side-stack">
+                <!--
+                  Contrat en cours. Place avant les actions : c'est ce que le
+                  joueur doit voir en revenant au camp pour savoir ou repartir.
+                -->
+                <div class="camp-panel contract-panel">
+                  <div class="section-head">
+                    <div>
+                      <h3>Contrat en cours</h3>
+                      <p>Une raison de retourner ou vous etes deja passe.</p>
+                    </div>
                   </div>
+                  <div id="contract-body"></div>
                 </div>
-                <div class="hub-cta-grid">
-                  <button type="button" onclick="navigateTo('map')">Ouvrir la carte</button>
-                  <button type="button" onclick="navigateTo('inventory')">Voir l'inventaire</button>
-                  <button type="button" onclick="navigateTo('build')">Optimiser le build</button>
-                  <button type="button" onclick="navigateTo('options')">Options</button>
+
+                <div class="camp-panel hub-actions-panel">
+                  <div class="section-head">
+                    <div>
+                      <h3>Actions principales</h3>
+                      <p>Les raccourcis utiles sans bruit parasite.</p>
+                    </div>
+                  </div>
+                  <div class="hub-cta-grid">
+                    <button type="button" onclick="navigateTo('map')">Ouvrir la carte</button>
+                    <button type="button" onclick="navigateTo('inventory')">Voir l'inventaire</button>
+                    <button type="button" onclick="navigateTo('build')">Optimiser le build</button>
+                    <button type="button" onclick="navigateTo('options')">Options</button>
+                  </div>
                 </div>
               </div>
 
@@ -131,15 +233,7 @@
 
         <section id="screen-map" class="app-screen">
           <div class="screen-shell">
-            <div class="screen-heading">
-              <div>
-                <p class="screen-kicker">Exploration</p>
-                <h2>Carte des Terres Intermediaires</h2>
-                <p class="screen-copy">
-                  Une carte lisible, une fiche de zone fixe et un parcours plus clair sur mobile comme sur desktop.
-                </p>
-              </div>
-            </div>
+            <h2 class="visually-hidden">Carte</h2>
 
             <div id="biome-selection" class="camp-panel map-screen-panel">
                 <div class="section-head">
@@ -160,8 +254,8 @@
                   <svg id="world-map-paths" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
                   <div id="world-map"></div>
                   <div class="map-controls">
-                    <button type="button" id="map-zoom-out" title="Dezoomer" aria-label="Dezoomer">&minus;</button>
-                    <button type="button" id="map-zoom-in" title="Zoomer" aria-label="Zoomer">+</button>
+                    <button type="button" id="map-zoom-out" title="Dezoomer (ou Ctrl + molette)" aria-label="Dezoomer">&minus;</button>
+                    <button type="button" id="map-zoom-in" title="Zoomer (ou Ctrl + molette)" aria-label="Zoomer">+</button>
                     <button type="button" id="map-fit" title="Vue d'ensemble">Tout voir</button>
                     <button type="button" id="map-locate" title="Centrer sur la zone selectionnee">Recentrer</button>
                   </div>
@@ -186,17 +280,25 @@
 
         <section id="screen-build" class="app-screen">
           <div class="screen-shell">
-            <div class="screen-heading">
-              <div>
-                <p class="screen-kicker">Build</p>
-                <h2>Attributs et cendres</h2>
-                <p class="screen-copy">
-                  Toute la profondeur du theorycraft, sans polluer l'ecran principal.
-                </p>
-              </div>
-              <div id="real-time-stats-toggle">
-                <button type="button" onclick="toggleRealTimeStats()">Voir les stats effectives</button>
-              </div>
+            <h2 class="visually-hidden">Build</h2>
+            <div id="real-time-stats-toggle" class="screen-toolbar">
+              <button
+                type="button"
+                id="btn-real-time-stats"
+                aria-expanded="false"
+                aria-controls="real-time-stats-panel"
+                onclick="toggleRealTimeStats()"
+                >Voir les stats effectives</button>
+            </div>
+
+            <!--
+              Au-dessus de la grille, juste sous le bouton : place en bas de la
+              colonne de droite, le panneau s'ouvrait hors de l'ecran et le
+              bouton semblait ne rien faire.
+            -->
+            <div id="real-time-stats-panel" class="camp-panel hidden-panel build-effective-panel">
+              <h4>Statistiques effectives</h4>
+              <div id="real-time-content"></div>
             </div>
 
             <div class="build-grid">
@@ -219,12 +321,9 @@
                       </span>
                     </div>
                     <div class="upgrade-action">
-                      <span class="cost-label" id="cost-vigor">0</span>
-                      <button class="mini-upgrade" id="btn-vigor-1" onclick="upgradeStat('vigor')">+</button>
-                      <span class="cost-label" id="cost-vigor-5">0</span>
-                      <button class="mini-upgrade" id="btn-vigor-5" onclick="upgradeStatMultiple('vigor', 5)">+</button>
-                      <span class="cost-label" id="cost-vigor-10">0</span>
-                      <button class="mini-upgrade" id="btn-vigor-10" onclick="upgradeStatMultiple('vigor', 10)">+</button>
+                      <button class="mini-upgrade" type="button" id="btn-vigor-1" onclick="upgradeStat('vigor')"><span class="mini-upgrade__pas">+1</span><span class="cost-label" id="cost-vigor">0</span></button>
+                      <button class="mini-upgrade" type="button" id="btn-vigor-5" onclick="upgradeStatMultiple('vigor', 5)"><span class="mini-upgrade__pas">+5</span><span class="cost-label" id="cost-vigor-5">0</span></button>
+                      <button class="mini-upgrade" type="button" id="btn-vigor-10" onclick="upgradeStatMultiple('vigor', 10)"><span class="mini-upgrade__pas">+10</span><span class="cost-label" id="cost-vigor-10">0</span></button>
                     </div>
                   </div>
 
@@ -243,12 +342,9 @@
                       </span>
                     </div>
                     <div class="upgrade-action">
-                      <span class="cost-label" id="cost-strength">0</span>
-                      <button class="mini-upgrade" id="btn-strength-1" onclick="upgradeStat('strength')">+</button>
-                      <span class="cost-label" id="cost-strength-5">0</span>
-                      <button class="mini-upgrade" id="btn-strength-5" onclick="upgradeStatMultiple('strength', 5)">+</button>
-                      <span class="cost-label" id="cost-strength-10">0</span>
-                      <button class="mini-upgrade" id="btn-strength-10" onclick="upgradeStatMultiple('strength', 10)">+</button>
+                      <button class="mini-upgrade" type="button" id="btn-strength-1" onclick="upgradeStat('strength')"><span class="mini-upgrade__pas">+1</span><span class="cost-label" id="cost-strength">0</span></button>
+                      <button class="mini-upgrade" type="button" id="btn-strength-5" onclick="upgradeStatMultiple('strength', 5)"><span class="mini-upgrade__pas">+5</span><span class="cost-label" id="cost-strength-5">0</span></button>
+                      <button class="mini-upgrade" type="button" id="btn-strength-10" onclick="upgradeStatMultiple('strength', 10)"><span class="mini-upgrade__pas">+10</span><span class="cost-label" id="cost-strength-10">0</span></button>
                     </div>
                   </div>
 
@@ -267,12 +363,9 @@
                       </span>
                     </div>
                     <div class="upgrade-action">
-                      <span class="cost-label" id="cost-dexterity">0</span>
-                      <button class="mini-upgrade" id="btn-dexterity-1" onclick="upgradeStat('dexterity')">+</button>
-                      <span class="cost-label" id="cost-dexterity-5">0</span>
-                      <button class="mini-upgrade" id="btn-dexterity-5" onclick="upgradeStatMultiple('dexterity', 5)">+</button>
-                      <span class="cost-label" id="cost-dexterity-10">0</span>
-                      <button class="mini-upgrade" id="btn-dexterity-10" onclick="upgradeStatMultiple('dexterity', 10)">+</button>
+                      <button class="mini-upgrade" type="button" id="btn-dexterity-1" onclick="upgradeStat('dexterity')"><span class="mini-upgrade__pas">+1</span><span class="cost-label" id="cost-dexterity">0</span></button>
+                      <button class="mini-upgrade" type="button" id="btn-dexterity-5" onclick="upgradeStatMultiple('dexterity', 5)"><span class="mini-upgrade__pas">+5</span><span class="cost-label" id="cost-dexterity-5">0</span></button>
+                      <button class="mini-upgrade" type="button" id="btn-dexterity-10" onclick="upgradeStatMultiple('dexterity', 10)"><span class="mini-upgrade__pas">+10</span><span class="cost-label" id="cost-dexterity-10">0</span></button>
                     </div>
                   </div>
 
@@ -291,12 +384,9 @@
                       </span>
                     </div>
                     <div class="upgrade-action">
-                      <span class="cost-label" id="cost-intelligence">0</span>
-                      <button class="mini-upgrade" id="btn-intelligence-1" onclick="upgradeStat('intelligence')">+</button>
-                      <span class="cost-label" id="cost-intelligence-5">0</span>
-                      <button class="mini-upgrade" id="btn-intelligence-5" onclick="upgradeStatMultiple('intelligence', 5)">+</button>
-                      <span class="cost-label" id="cost-intelligence-10">0</span>
-                      <button class="mini-upgrade" id="btn-intelligence-10" onclick="upgradeStatMultiple('intelligence', 10)">+</button>
+                      <button class="mini-upgrade" type="button" id="btn-intelligence-1" onclick="upgradeStat('intelligence')"><span class="mini-upgrade__pas">+1</span><span class="cost-label" id="cost-intelligence">0</span></button>
+                      <button class="mini-upgrade" type="button" id="btn-intelligence-5" onclick="upgradeStatMultiple('intelligence', 5)"><span class="mini-upgrade__pas">+5</span><span class="cost-label" id="cost-intelligence-5">0</span></button>
+                      <button class="mini-upgrade" type="button" id="btn-intelligence-10" onclick="upgradeStatMultiple('intelligence', 10)"><span class="mini-upgrade__pas">+10</span><span class="cost-label" id="cost-intelligence-10">0</span></button>
                     </div>
                   </div>
 
@@ -367,17 +457,6 @@
                   </div>
                 </div>
 
-                <div id="real-time-stats-panel" class="camp-panel hidden-panel">
-                  <h4>Statistiques effectives</h4>
-                  <div id="real-time-content"></div>
-                </div>
-
-                <div id="ashes-selection-section" class="camp-panel">
-                  <h3>Cendres de guerre</h3>
-                  <div id="ashes-list" class="ashes-container">
-                    Aucune cendre de guerre possedee
-                  </div>
-                </div>
               </div>
             </div>
           </div>
@@ -385,15 +464,7 @@
 
         <section id="screen-inventory" class="app-screen">
           <div class="screen-shell">
-            <div class="screen-heading">
-              <div>
-                <p class="screen-kicker">Butin</p>
-                <h2>Inventaire</h2>
-                <p class="screen-copy">
-                  Tous vos objets dans un ecran dedie, avec filtres et equipement en un clic.
-                </p>
-              </div>
-            </div>
+            <h2 class="visually-hidden">Inventaire</h2>
 
             <div class="inventory-toolbar camp-panel">
               <button onclick="toggleInventoryCollapse()" id="btn-collapse">Reduire l'inventaire</button>
@@ -403,6 +474,19 @@
                 <button onclick="setInventoryFilter('Armure')">Armures</button>
                 <button onclick="setInventoryFilter('Accessoire')">Accessoires</button>
               </div>
+              <!--
+                Filtre sur le nom et la description : "int" retrouve tout ce qui
+                parle d'Intelligence. Voir inventory-search.js.
+              -->
+              <input
+                id="inventory-search"
+                class="inventory-search"
+                type="search"
+                placeholder="Rechercher : int, feu, critique..."
+                aria-label="Rechercher dans l'inventaire"
+                autocomplete="off"
+                oninput="setInventorySearch(this.value)"
+              />
             </div>
 
             <div id="inventory-equipped-panel" class="camp-panel">
@@ -415,6 +499,34 @@
               <div id="inventory-equipped-grid" class="inventory-equipped-grid"></div>
             </div>
 
+            <!--
+              Les cendres ne s'equipaient que depuis l'onglet Build. L'inventaire
+              en affichait une carte morte, avec la mention "A selectionner dans
+              Build" : le seul des quatre emplacements a ne pas repondre au clic.
+            -->
+            <div id="inventory-ashes-panel" class="camp-panel">
+              <div class="panel-collapse-row">
+                <h3>Cendres de guerre</h3>
+                <button
+                  type="button"
+                  id="btn-collapse-ashes"
+                  aria-expanded="true"
+                  aria-controls="inventory-ashes-body"
+                  onclick="toggleInventoryAshesCollapse()"
+                >
+                  Replier
+                </button>
+              </div>
+              <div id="inventory-ashes-body">
+                <p class="option-hint">
+                  Une seule cendre part en expedition. Cliquez pour l'equiper.
+                </p>
+                <div id="inventory-ashes-list" class="ashes-container">
+                  Aucune cendre de guerre possedee
+                </div>
+              </div>
+            </div>
+
             <div id="inventory-section" class="camp-panel">
               <h3>Objets possedes</h3>
               <div id="inventory-grid"></div>
@@ -424,15 +536,7 @@
 
         <section id="screen-codex" class="app-screen">
           <div class="screen-shell">
-            <div class="screen-heading">
-              <div>
-                <p class="screen-kicker">Memoire</p>
-                <h2>Codex des decouvertes</h2>
-                <p class="screen-copy">
-                  Tout ce que le Sans-eclat a rencontre, nettoye ou assemble au fil des expeditions.
-                </p>
-              </div>
-            </div>
+            <h2 class="visually-hidden">Codex</h2>
 
             <div class="codex-grid">
               <section class="camp-panel">
@@ -490,15 +594,7 @@
 
         <section id="screen-options" class="app-screen">
           <div class="screen-shell">
-            <div class="screen-heading">
-              <div>
-                <p class="screen-kicker">Monde</p>
-                <h2>Options</h2>
-                <p class="screen-copy">
-                  Reglages, sauvegarde locale et operations de maintenance dans un seul endroit.
-                </p>
-              </div>
-            </div>
+            <h2 class="visually-hidden">Options</h2>
 
             <div id="options-modal" class="options-page">
               <div class="options-grid">
@@ -537,14 +633,50 @@
                   <div class="option-row">
                     <button id="btn-narrator" class="menu-button" onclick="toggleNarrator()">Ecouter le narrateur</button>
                   </div>
+                  <div class="option-row">
+                    <button id="btn-trailer-music" class="menu-button" onclick="toggleTrailerMusic()">Musique du trailer</button>
+                  </div>
+                </div>
+
+                <div class="camp-panel">
+                  <h3>Artworks</h3>
+                  <p class="option-hint">Images du trailer, a telecharger.</p>
+                  <div class="button-stack">
+                    <button class="menu-button" onclick="navigateTo('artworks')">Voir les artworks</button>
+                  </div>
                 </div>
 
                 <div class="camp-panel">
                   <h3>Temps sauvegarde</h3>
                   <div id="offline-controls" class="offline-controls">
                     <div class="bank-text">Banque disponible <span id="offline-bank">0s</span></div>
+                    <p class="bank-note" id="offline-note"></p>
                     <button id="btn-use-offline" onclick="toggleUseOfflineTime()">Utiliser : OFF</button>
                   </div>
+                </div>
+
+                <div class="camp-panel">
+                  <h3>Sauvegarde manuelle</h3>
+                  <p class="option-hint">
+                    Exporter telecharge un fichier .txt. Importer le recharge et remplace la partie en cours.
+                  </p>
+                  <!--
+                    Un fichier plutot qu'un code a copier-coller : la chaine
+                    scellee depasse ce que certains presse-papiers acceptent,
+                    sur telephone comme sur PC, et arrivait tronquee.
+                  -->
+                  <div class="button-stack">
+                    <button onclick="exportSave()">Exporter ma sauvegarde</button>
+                    <button onclick="importSave()">Importer une sauvegarde</button>
+                  </div>
+                  <input
+                    id="save-file-input"
+                    type="file"
+                    accept=".txt,text/plain"
+                    hidden
+                    onchange="importSaveFile(this)"
+                  />
+                  <p class="option-hint" id="save-transfer-status" role="status" aria-live="polite"></p>
                 </div>
 
                 <div class="camp-panel danger-panel">
@@ -558,50 +690,107 @@
             </div>
           </div>
         </section>
+
+        <section id="screen-artworks" class="app-screen">
+          <div class="screen-shell">
+            <h2 class="visually-hidden">Artworks</h2>
+            <div class="screen-toolbar">
+              <button type="button" class="menu-button" onclick="navigateTo('options')">Retour aux options</button>
+            </div>
+
+            <div class="artworks-grid">
+              <div class="camp-panel artwork-card">
+                <img src="./assets/video/trailer-stills/01-camp-depart.png" alt="Camp de depart" loading="lazy" />
+                <a class="menu-button" href="./assets/video/trailer-stills/01-camp-depart.png" download>Telecharger</a>
+              </div>
+              <div class="camp-panel artwork-card">
+                <img src="./assets/video/trailer-stills/02-ferveur.png" alt="Ferveur" loading="lazy" />
+                <a class="menu-button" href="./assets/video/trailer-stills/02-ferveur.png" download>Telecharger</a>
+              </div>
+              <div class="camp-panel artwork-card">
+                <img src="./assets/video/trailer-stills/03-boss-gauntlet.png" alt="Boss gauntlet" loading="lazy" />
+                <a class="menu-button" href="./assets/video/trailer-stills/03-boss-gauntlet.png" download>Telecharger</a>
+              </div>
+              <div class="camp-panel artwork-card">
+                <img src="./assets/video/trailer-stills/04-renaissance.png" alt="Renaissance" loading="lazy" />
+                <a class="menu-button" href="./assets/video/trailer-stills/04-renaissance.png" download>Telecharger</a>
+              </div>
+            </div>
+          </div>
+        </section>
       </section>
 
       <section id="biome-view" class="combat-view" style="display: none">
         <div class="screen-shell combat-shell">
-          <div id="battle-header-panel" class="battle-panel">
-            <div class="battle-heading">
-              <div>
-                <p id="battle-meta">Expedition</p>
+          <!--
+            En-tete d'expedition, sur deux lignes au plus : ou l'on est, ou
+            l'on en est. Tout ce qui suit doit tenir dans le premier ecran,
+            telephone compris : les combattants et leurs points de vie sont la
+            raison d'etre de cette vue.
+          -->
+          <header class="combat-entete">
+            <div class="combat-entete__ligne">
+              <h2 id="current-biome-header">
+                <span id="current-biome-text">Necrolimbe</span>
+                <span id="cycle-count"></span>
+              </h2>
+              <p id="stepper-text">0 / 10</p>
+            </div>
+            <div id="dungeon-stepper-container">
+              <div id="stepper-track">
+                <div id="stepper-fill"></div>
+                <div id="stepper-markers"></div>
               </div>
-              <p id="battle-hint">Preparez vos ressources avant le mur suivant.</p>
             </div>
+          </header>
+
+          <!--
+            Bandeau de Ferveur. Masque au rang 0 : tant que rien n'est en jeu,
+            il n'a rien a dire et ne doit pas manger de hauteur.
+          -->
+          <div id="ferveur-banner" class="ferveur-banner is-hidden">
+            <span class="ferveur-banner__rank" id="ferveur-rank">Ferveur 0</span>
+            <span class="ferveur-banner__bank" id="ferveur-bank">0</span>
+            <span class="ferveur-banner__hint" id="ferveur-hint">
+              en jeu — perdu a la mort, encaisse au repli
+            </span>
           </div>
 
-          <h2 id="current-biome-header">
-            <span id="current-biome-text">Necrolimbe</span>
-            <span id="cycle-count"></span>
-          </h2>
-
-          <div id="dungeon-stepper-container">
-            <div id="stepper-track">
-              <div id="stepper-fill"></div>
-              <div id="stepper-markers"></div>
+          <!-- Banniere d'evenement et d'entree de boss. Elle est ancree AU-DESSUS
+               de la zone de combat, hors d'elle : posee dedans, elle recouvrait
+               la tete des boss, qui occupent toute la hauteur de la scene.
+               Purement informative, elle ne bloque rien. -->
+          <div class="event-banner-ancre">
+          <div id="event-banner" class="event-banner" role="status" aria-live="polite" hidden>
+            <div class="event-banner__kind" id="event-banner-kind"></div>
+            <div class="event-banner__body">
+              <p class="event-banner__title" id="event-banner-title"></p>
+              <p class="event-banner__text" id="event-banner-text"></p>
             </div>
-            <p id="stepper-text">Progression : 0 / 10</p>
           </div>
-
-          <div class="battle-log-frame battle-panel">
-            <div id="action-log"></div>
           </div>
 
           <div id="combat-zone" class="battle-panel">
+            <!-- Decor de la zone, dessine par scene-combat.js : quatre calques
+                 qui defilent a des vitesses differentes quand le heros avance,
+                 et la toile des particules par-dessus. -->
+            <div id="scene-decor" class="scene-decor" aria-hidden="true">
+              <div class="scene-decor__calque scene-decor__ciel"></div>
+              <div class="scene-decor__calque scene-decor__fond"></div>
+              <div class="scene-decor__calque scene-decor__lointain"></div>
+              <div class="scene-decor__calque scene-decor__moyen"></div>
+              <div class="scene-decor__calque scene-decor__sol"></div>
+              <canvas id="scene-fx"></canvas>
+            </div>
             <!-- Effet de cendre de guerre, joue par-dessus la zone de combat.
                  Vide au repos, efface a la fin de chaque animation. -->
             <canvas id="ash-effect-canvas" aria-hidden="true"></canvas>
-            <!-- Banniere d'evenement. Purement informative : elle ne bloque
-                 rien, pour rester compatible avec l'expedition automatique. -->
-            <div id="event-banner" class="event-banner" role="status" aria-live="polite" hidden>
-              <div class="event-banner__kind" id="event-banner-kind"></div>
-              <div class="event-banner__body">
-                <p class="event-banner__title" id="event-banner-title"></p>
-                <p class="event-banner__text" id="event-banner-text"></p>
-              </div>
-            </div>
-            <div class="combat-lane">
+            <!-- Flash de l'entree d'un boss, rejoue par showBossBanner(). -->
+            <div id="boss-flash" class="boss-flash" aria-hidden="true"></div>
+
+            <!-- Premier plan : devant les combattants, il defile plus vite. -->
+            <div class="scene-decor__calque scene-decor__avant" aria-hidden="true"></div>
+            <div class="combat-lane combat-lane--joueur">
               <div class="fighter-stage">
                 <canvas id="player-sprite" class="fighter-sprite" aria-hidden="true"></canvas>
               </div>
@@ -622,7 +811,7 @@
               <div id="player-status-container" class="status-container"></div>
             </div>
 
-            <div class="combat-lane">
+            <div class="combat-lane combat-lane--ennemi">
               <div class="fighter-stage fighter-stage--enemy">
                 <canvas id="enemy-sprite" class="fighter-sprite" aria-hidden="true"></canvas>
                 <div id="enemy-emblem" class="fighter-emblem" aria-hidden="true"></div>
@@ -644,61 +833,92 @@
             </div>
           </div>
 
-          <div id="combat-actions" class="biome-actions-bottom">
-            <div class="biome-bottom-left">
-              <button class="safe-btn" onclick="toggleView('camp')">Se replier au camp</button>
-              <!-- La cendre avait sa propre couche collante, calee sur la
-                   hauteur de la zone de combat. Elle retombait sur les
-                   combattants des que cette hauteur changeait. Elle est
-                   maintenant un utilitaire parmi les autres. -->
-              <button id="ash-button" onclick="primeAsh()">
-                Cendre : <span id="ash-name">---</span> (<span id="ash-uses">0</span>)
+          <!--
+            Barre d'actions. Deux gestes comptent en combat : la cendre et le
+            repli. Ils sont seuls au premier plan, a portee de pouce. Les
+            reglages d'automatisation se deplient a la demande.
+          -->
+          <div id="combat-actions" class="combat-barre">
+            <div class="combat-barre__gestes">
+              <button id="ash-button" class="combat-barre__cendre" type="button" onclick="primeAsh()">
+                <!-- Les charges dans le libelle, pas dans le detail : sur
+                     telephone le nom de la cendre est tronque, le nombre de
+                     charges ne doit jamais l'etre. -->
+                <span class="combat-barre__libelle">Cendre &times;<span id="ash-uses">0</span></span>
+                <span class="combat-barre__detail" id="ash-name">---</span>
+              </button>
+              <button class="safe-btn combat-barre__repli" type="button" onclick="toggleView('camp')">
+                <span class="combat-barre__libelle">Se replier</span>
+                <span class="combat-barre__detail" id="repli-detail">met vos runes au coffre</span>
               </button>
             </div>
-            <div class="automation-controls">
-              <button id="btn-auto-restart" onclick="toggleAutoRestart()" title="Relance l'expedition dans le meme biome apres une mort">
-                Relance auto : OFF
-              </button>
-              <div class="automation-cycle">
-                <label for="input-stop-cycle">Replier au cycle</label>
-                <span class="cycle-stepper">
-                  <button type="button" class="cycle-stepper__btn" onclick="nudgeStopCycle(-1)" aria-label="Un cycle de moins">&minus;</button>
-                  <input
-                    id="input-stop-cycle"
-                    type="number"
-                    min="0"
-                    max="999"
-                    step="1"
-                    onchange="setStopAfterCycle(this.value)"
-                  />
-                  <button type="button" class="cycle-stepper__btn" onclick="nudgeStopCycle(1)" aria-label="Un cycle de plus">+</button>
-                </span>
+            <details id="combat-reglages" class="combat-reglages">
+              <summary>
+                <span>Automatisation</span>
+                <span id="combat-reglages-etat" class="combat-reglages__etat"></span>
+              </summary>
+              <div class="combat-reglages__corps">
+                <div class="combat-reglage">
+                  <button id="btn-auto-restart" type="button" onclick="toggleAutoRestart()">
+                    Relance auto : OFF
+                  </button>
+                  <p class="combat-reglage__note">Repart dans la meme zone apres une mort.</p>
+                </div>
+                <div class="combat-reglage">
+                  <label for="input-stop-cycle">Replier au cycle</label>
+                  <span class="cycle-stepper">
+                    <button type="button" class="cycle-stepper__btn" onclick="nudgeStopCycle(-1)" aria-label="Un cycle de moins">&minus;</button>
+                    <input
+                      id="input-stop-cycle"
+                      type="number"
+                      inputmode="numeric"
+                      min="0"
+                      max="999"
+                      step="1"
+                      onchange="setStopAfterCycle(this.value)"
+                    />
+                    <button type="button" class="cycle-stepper__btn" onclick="nudgeStopCycle(1)" aria-label="Un cycle de plus">+</button>
+                  </span>
+                  <p class="combat-reglage__note">0 : ne jamais se replier seul.</p>
+                </div>
+                <div id="offline-controls-b" class="combat-reglage">
+                  <div class="bank-text">Temps sauvegarde <span id="offline-bank-b">0s</span></div>
+                  <button id="btn-use-offline-b" type="button" onclick="toggleUseOfflineTime()">Utiliser : OFF</button>
+                  <p class="combat-reglage__note" id="offline-note-b"></p>
+                </div>
               </div>
-            </div>
-            <div id="offline-controls-b" class="offline-controls-b">
-              <div class="bank-text">Temps sauvegarde <span id="offline-bank-b">0s</span></div>
-              <button id="btn-use-offline-b" onclick="toggleUseOfflineTime()">Utiliser : OFF</button>
-            </div>
+            </details>
           </div>
 
-          <div id="journal-panel" class="battle-panel journal-panel">
-            <div class="section-head section-head-tight">
-              <div>
-                <h3>Journal d'exploration</h3>
-                <p>Evenements, choix de route et grands marqueurs de run.</p>
-              </div>
-              <div class="journal-filters">
-                <select id="journal-filter-kind" onchange="setJournalFilter(this.value)">
-                  <option value="all">Tout</option>
-                  <option value="event">Evenements</option>
-                  <option value="route">Routes</option>
-                  <option value="loot">Butin</option>
-                  <option value="checkpoint">Checkpoints</option>
-                </select>
-              </div>
+          <!-- Journal de combat : secondaire. Ferme par defaut sur petit
+               ecran, ou il repoussait les combattants deux ecrans plus bas. -->
+          <details id="combat-journal" class="battle-panel combat-pli">
+            <summary>
+              <span>Journal de combat</span>
+              <span id="combat-journal-dernier" class="combat-pli__apercu"></span>
+            </summary>
+            <div class="battle-log-frame">
+              <div id="action-log"></div>
+            </div>
+          </details>
+
+          <details id="journal-panel" class="battle-panel combat-pli journal-panel">
+            <summary>
+              <span>Journal d'exploration</span>
+              <span class="combat-pli__apercu">evenements, routes, butin</span>
+            </summary>
+            <div class="journal-filters">
+              <label class="visually-hidden" for="journal-filter-kind">Filtrer le journal</label>
+              <select id="journal-filter-kind" onchange="setJournalFilter(this.value)">
+                <option value="all">Tout</option>
+                <option value="event">Evenements</option>
+                <option value="route">Routes</option>
+                <option value="loot">Butin</option>
+                <option value="checkpoint">Checkpoints</option>
+              </select>
             </div>
             <div id="journal-entries" class="journal-entries"></div>
-          </div>
+          </details>
         </div>
       </section>
     </div>

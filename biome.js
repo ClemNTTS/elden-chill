@@ -13,6 +13,7 @@ export const LOOT_TABLES = {
     Tier 1 -> 2 Biomes
   ============================*/
   limgrave_east: [
+    { ashId: "bloody_slash", chance: 0.2 }, // Entaille Sanglante : ~6 runs
     { id: "bloodhound_fang", chance: 0.4 },
     { id: "leather_vest", chance: 0.2 },
     { id: "kama", chance: 0.4 },
@@ -27,20 +28,17 @@ export const LOOT_TABLES = {
     { id: "burned_dragon_hearth", chance: 0.15 },
     { id: "burn_sword", chance: 0.5 },
   ],
-  caelid_west: [
-    { ashId: "great_shield", chance: 0.1 },
-    { id: "keen_dagger", chance: 0.6 },
-    { id: "leather_boots", chance: 0.3 },
-  ],
   /*===========================
     Tier 3
   ============================*/
   weeping_peninsula: [
+    { ashId: "great_shield", chance: 0.2 }, // Rempart Inebranlable : ~6 runs
     { id: "zamor_curved_sword", chance: 0.5 },
     { id: "radagon_scarseal", chance: 0.5 },
   ],
 
   enter_stormwind_castle: [
+    { ashId: "storm_stomp", chance: 0.2 }, // Pietinement Tempetueux : ~6 runs
     { id: "twin_blade", chance: 0.5 },
     { id: "forged_grip", chance: 0.5 },
   ],
@@ -73,6 +71,12 @@ export const LOOT_TABLES = {
     { id: "academy_glintstone_staff", chance: 0.3 },
     { id: "carian_crusher", chance: 0.3 },
     { id: "karolos_mask", chance: 0.4 },
+  ],
+  carrion_marsh: [
+    { id: "carrion_scythe", chance: 0.28 },
+    { id: "plague_hide_armor", chance: 0.3 },
+    { id: "plague_amulet", chance: 0.22 },
+    { id: "rune_fragment", chance: 0.2 },
   ],
   liurnia_west: [
     { id: "raya_lucaria_robe", chance: 0.4 },
@@ -112,6 +116,7 @@ export const LOOT_TABLES = {
   ],
 
   mount_gelmir: [
+    { ashId: "order_decree", chance: 0.16 },
     { id: "gelmir_dragon_fang", chance: 0.22 },
     { id: "gelmir_dragon_hide", chance: 0.26 },
     { id: "gelmir_dragon_eye", chance: 0.12 },
@@ -120,6 +125,7 @@ export const LOOT_TABLES = {
   ],
 
   mountaintops: [
+    { ashId: "beast_roar", chance: 0.16 },
     { id: "giant_breaker_maul", chance: 0.2 },
     { id: "arena_colossus_plate", chance: 0.24 },
     { id: "arena_colossus_token", chance: 0.18 },
@@ -128,6 +134,7 @@ export const LOOT_TABLES = {
   ],
 
   leyndell_royal: [
+    { ashId: "comet_azur", chance: 0.16 },
     { id: "altus_exec_sigil", chance: 0.2 },
     { id: "talisman_posture", chance: 0.2 },
     { id: "arena_colossus_plate", chance: 0.18 },
@@ -135,6 +142,7 @@ export const LOOT_TABLES = {
   ],
 
   forbidden_land: [
+    { ashId: "death_seal", chance: 0.16 },
     { id: "talisman_wayfarer", chance: 0.22 },
     { id: "arena_colossus_token", chance: 0.18 },
     { id: "giant_breaker_maul", chance: 0.16 },
@@ -142,6 +150,7 @@ export const LOOT_TABLES = {
   ],
 
   consecrated_snowfield: [
+    { ashId: "blade_dance", chance: 0.16 },
     { id: "arena_colossus_plate", chance: 0.2 },
     { id: "talisman_posture", chance: 0.2 },
     { id: "talisman_blackrot", chance: 0.16 },
@@ -149,6 +158,7 @@ export const LOOT_TABLES = {
   ],
 
   mohgwyn_palace: [
+    { ashId: "elphael_sting", chance: 0.16 },
     { id: "azula_black_censer", chance: 0.2 },
     { id: "talisman_blackrot", chance: 0.2 },
     { id: "azula_black_veil", chance: 0.18 },
@@ -156,6 +166,7 @@ export const LOOT_TABLES = {
   ],
 
   miquella_haligtree: [
+    { ashId: "miquella_tear", chance: 0.16 },
     { id: "azula_black_idol", chance: 0.2 },
     { id: "azula_black_veil", chance: 0.2 },
     { id: "talisman_wayfarer", chance: 0.18 },
@@ -163,6 +174,7 @@ export const LOOT_TABLES = {
   ],
 
   crumbling_farum_azula: [
+    { ashId: "ashen_oath", chance: 0.16 },
     { id: "azula_black_censer", chance: 0.18 },
     { id: "azula_black_veil", chance: 0.24 },
     { id: "azula_black_idol", chance: 0.16 },
@@ -243,6 +255,7 @@ export const LOOT_TABLES = {
     { id: "rune_fragment", chance: 0.2 },
   ],
   giants_catacombs: [
+    { ashId: "jar_vessel", chance: 0.16 },
     { id: "zamor_ice_curved", chance: 0.22 },
     { id: "giant_crusher_plate", chance: 0.26 },
     { id: "zamor_ice_seal", chance: 0.16 },
@@ -252,6 +265,8 @@ export const LOOT_TABLES = {
     { id: "cleanrot_spear", chance: 0.2 },
     { id: "haligtree_crest_shield", chance: 0.22 },
     { id: "scarlet_bloom_charm", chance: 0.16 },
+    { id: "necromancer_seal", chance: 0.18 },
+    { id: "gravewarden_cloak", chance: 0.18 },
     { id: "rune_fragment", chance: 0.2 },
   ],
   farum_azula_deep: [
@@ -262,6 +277,7 @@ export const LOOT_TABLES = {
     { id: "rune_fragment", chance: 0.2 },
   ],
   leyndell_ash: [
+    { ashId: "broken_echo", chance: 0.16 },
     { id: "ozz_grimoire", chance: 0.18 },
     { id: "all_knowing_helm", chance: 0.2 },
     { id: "ashen_capital_seal", chance: 0.15 },
@@ -380,7 +396,6 @@ export const BIOMES = {
     monsters: ["rotten_stray", "kindred_of_rot"],
     boss: "commander_oneil_weak",
     length: 14,
-    unlocks: null,
     unlocks: ["caelid_south", "caelid_dragonbarrow"],
   },
 
@@ -434,13 +449,33 @@ export const BIOMES = {
     monsters: ["marionette_soldier", "raya_sorcerer"],
     boss: "rennala",
     length: 12,
-    unlocks: ["altus_plateau", "caria_mansion"],
+    unlocks: ["altus_plateau", "caria_mansion", "carrion_marsh"],
+  },
+
+  /*
+   * Donjon annexe : le Poison qui s'intensifie (voir CHAROGNARD dans
+   * constants.js). Cul-de-sac volontaire, comme Jarburg ou l'Enclos des
+   * Champions — un detour, pas un passage oblige.
+   */
+  carrion_marsh: {
+    name: "Marais de la Charogne",
+    monsters: ["marsh_carrion_crow", "marsh_bloated_ghoul"],
+    rareMonsters: ["marsh_plague_matriarch"],
+    maxRareSpawns: 2,
+    boss: "carrion_marsh_queen",
+    length: 11,
+    unlocks: [],
+    hazards: ["putrefaction", "poison"],
   },
 
   altus_plateau: {
     name: "Plateau d'Altus",
     monsters: ["leyndell_soldier", "altus_omen", "altus_praetor_guard"],
-    rareMonsters: ["tree_sentinel_altus", "wormface_altus", "altus_chariot_knight"],
+    rareMonsters: [
+      "tree_sentinel_altus",
+      "wormface_altus",
+      "altus_chariot_knight",
+    ],
     maxRareSpawns: 3,
     boss: "draconic_tree_sentinel",
     length: 15,
@@ -472,6 +507,8 @@ export const BIOMES = {
     name: "Tertre Draconique",
     monsters: ["giant_dog", "radahn_soldier"],
     rareMonsters: ["rotten_marionetist"],
+    // Meme oubli qu'au Chateau du Lion Rouge.
+    maxRareSpawns: 2,
     boss: "ekzykes",
     length: 6,
     unlocks: null,
@@ -481,6 +518,12 @@ export const BIOMES = {
     name: "Château du Lion Rouge",
     monsters: ["radahn_soldier"],
     rareMonsters: ["winged_paladin"],
+    // Sans ce champ, core.js lit `maxRareSpawns || 0` et le Paladin
+    // Aile n'apparaissait JAMAIS : ni ses 2500 runes, ni la panoplie du
+    // Bourreau, ni le Cri des Astres, seule entree du jeu qui n'avait
+    // aucune autre source. Radahn arrivait donc sur un joueur prive du
+    // butin de son propre chateau.
+    maxRareSpawns: 2,
     boss: "radahn",
     length: 8,
     // unlocks: null,
@@ -828,4 +871,3 @@ export const BIOMES = {
     traits: ["gauntlet"],
   },
 };
-

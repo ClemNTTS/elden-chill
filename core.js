@@ -1,6 +1,17 @@
+import { envolerRunes } from "./juice.js";
 import { ASHES_OF_WAR } from "./ashes.js";
-import { playSfx } from "./sfx.js";
+import { delayedSetTimeout, reinitialiserRattrapage } from "./tempo.js";
+import {
+  getFerveurBoostRarete,
+  getFerveurLibelle,
+  getFerveurRang,
+  getFerveurTiragesButin,
+  getPrimeFerveur,
+} from "./escalation.js";
 import { getTraitRunBuffs } from "./biome-traits.js";
+import { BIOMES, LOOT_TABLES } from "./biome.js";
+import { ITEMS } from "./item.js";
+import { MONSTERS } from "./monster.js";
 import {
   MAIN_BOSS_BIOMES,
   getProgressionCap,
@@ -10,29 +21,38 @@ import {
   markFinalBiomeCleared,
   markTrialCleared,
 } from "./rebirth.js";
-import { BIOMES, LOOT_TABLES } from "./biome.js";
-import { ITEMS } from "./item.js";
+import { saveGame } from "./save.js";
+import { encaisserRunes } from "./shared/runes.js";
+import { playSfx } from "./sfx.js";
+import { compter, jalon } from "./telemetrie.js";
+import { DEBUT, MARQUE_PREMIER_BUTIN, elitesAutorisees } from "./debut.js";
+import {
+  ARME_PAR_DEFAUT,
+  SEUIL_GAIN,
+  ecartsAvec,
+  emplacementDe,
+} from "./comparaison.js";
+import {
+  ISSUES,
+  cloreBilan,
+  consommerPremiereMort,
+  noterCendreObtenue,
+  noterCycle,
+  noterEnnemi,
+  noterMiseALAbri,
+  noterObjet,
+  ouvrirBilan,
+} from "./bilan.js";
 import { devSpawnQueue, spawnMonster } from "./spawn.js";
 import {
+  INT_RUNE_CAP,
   gameState,
   getEffectiveStats,
-  INT_RUNE_CAP,
-  runtimeState,
   getHealth,
+  runtimeState,
 } from "./state.js";
-import { saveGame } from "./save.js";
-import {
-  ActionLog,
-  formatNumber,
-  toggleView,
-  triggerShake,
-  updateCycleDisplay,
-  updateHealthBars,
-  showEventBanner,
-  updateStepper,
-  updateUI,
-} from "./ui.js";
-import { MONSTERS } from "./monster.js";
+import { proposerContrat, signalerContrat } from "./actions.js";
+import { FILTRES } from "./contracts.js";
 import {
   addJournalEntry,
   applyPreparationLoadout,
@@ -49,44 +69,81 @@ import {
   resolveBiomeEvent,
   syncCodexFromInventory,
 } from "./systems.js";
+import {
+  ActionLog,
+  afficherAvis,
+  formatNumber,
+  showEventBanner,
+  toggleView,
+  triggerShake,
+  updateCycleDisplay,
+  updateHealthBars,
+  updateStepper,
+  updateUI,
+} from "./ui.js";
 
-// Helper to use offline-time bank to speed up timeouts when enabled.
-function delayedSetTimeout(fn, ms) {
-  let delay = ms;
-  try {
-    const save = gameState.save || {};
-    const use =
-      save.useOfflineTime &&
-      (save.offlineTimeBank || 0) > 0 &&
-      gameState.world.isExploring;
-    const M = runtimeState.offlineSpeedMultiplier || 3;
-    if (use && M > 1 && ms > 0) {
-      const fullSavedMs = Math.max(0, ms - Math.floor(ms / M));
-      const bankMs = (save.offlineTimeBank || 0) * 1000;
-      if (bankMs >= fullSavedMs) {
-        delay = Math.max(0, Math.floor(ms / M));
-        save.offlineTimeBank = Math.max(
-          0,
-          (save.offlineTimeBank || 0) - fullSavedMs / 1000,
-        );
-      } else if (bankMs > 0) {
-        delay = Math.max(0, Math.floor(ms - bankMs));
-        save.offlineTimeBank = 0;
-      }
-      try {
-        updateUI();
-      } catch (e) {}
-    }
-  } catch (e) {
-    console.warn("delayedSetTimeout error:", e);
+/*
+ * Etiquettes d'un ennemi abattu.
+ *
+ * Ce sont les seules « familles » que les fiches de monstres decrivent
+ * reellement : une affliction posee au contact, une attaque multiple, un
+ * groupe. On ne fabrique pas de taxonomie par-dessus les donnees — un
+ * archetype invente ici devrait etre maintenu a la main pour 225 monstres.
+ *
+ * `tailleDuGroupe` vient de la rencontre, pas de la fiche : c'est le spawn qui
+ * decide si la creature arrive seule ou accompagnee.
+ */
+const etiquettesEnnemi = (enemy, tailleDuGroupe = 1) => {
+  const tags = [];
+  if (enemy.onHitEffect) tags.push(FILTRES.AFFLICTION);
+  if ((enemy.specificStats?.attacksPerTurn || enemy.attacksPerTurn || 1) > 1) {
+    tags.push(FILTRES.RAPIDE);
   }
-  return setTimeout(fn, delay);
-}
+  if (tailleDuGroupe >= 3) tags.push(FILTRES.MEUTE);
+  return tags;
+};
+
+/*
+ * Un objet trouve va de lui-meme dans un emplacement LIBRE.
+ *
+ * Le premier butin d'une partie etait une epee que le joueur gardait dans son
+ * sac : rien ne lui disait de l'equiper, et il affrontait le premier boss a
+ * mains nues. Un emplacement vide — ou l'arme tenue par les seuls poings —
+ * n'est pas un choix de build a respecter, c'est un oubli a corriger.
+ *
+ * Jamais de remplacement d'un objet choisi, et seulement si la puissance y
+ * gagne : un objet a contrepartie reste une decision du joueur.
+ */
+const equiperSiEmplacementLibre = (itemId) => {
+  const emplacement = emplacementDe(itemId);
+  if (!emplacement) return false;
+  const porte = gameState.equipped[emplacement];
+  if (porte && porte !== ARME_PAR_DEFAUT) return false;
+  if (ecartsAvec(itemId).gain <= SEUIL_GAIN) return false;
+  gameState.equipped[emplacement] = itemId;
+  runtimeState.filterChanged = true;
+  jalon("first_item_equipped", { item: itemId, slot: emplacement, auto: true });
+  ActionLog(
+    `${ITEMS[itemId].name} équipé : l'emplacement était libre.`,
+    "log-loot",
+  );
+  return true;
+};
 
 const dropItem = (itemId) => {
   const itemTemplate = ITEMS[itemId];
   if (!itemTemplate) return;
-  let inventoryItem = gameState.inventory.find((item) => item.id === itemId);
+  const inventoryItem = gameState.inventory.find((item) => item.id === itemId);
+
+  /*
+   * Le contrat « depeceur » compte les objets tombes par rarete. On signale
+   * AVANT de trancher entre premiere trouvaille et doublon : un contrat de
+   * butin compte ce qui tombe, pas ce qui est nouveau — sinon un joueur bien
+   * equipe ne pourrait plus jamais l'honorer.
+   */
+  signalerContrat("butin", 1, gameState.world.currentBiome, [
+    getItemRarity(itemId),
+  ]);
 
   if (!inventoryItem) {
     gameState.inventory.push({
@@ -102,11 +159,19 @@ const dropItem = (itemId) => {
       gameState.world.currentBiome,
     );
     ActionLog(`Vous avez trouvé : ${itemTemplate.name} !`);
+    noterObjet(
+      itemId,
+      equiperSiEmplacementLibre(itemId) ? "equipe" : "nouveau",
+      1,
+    );
     playSfx("loot");
   } else {
     if (inventoryItem.level >= 10) {
       if (inventoryItem.level > 10) inventoryItem.level = 10;
-      ActionLog(`${itemTemplate.name} est déjà au niveau maximum (10) !`);
+      ActionLog(
+        `${itemTemplate.name} est déjà au niveau maximum (10) !`,
+        "log-loot",
+      );
       /*
        * Indexee sur la valeur du biome, pas sur le niveau.
        *
@@ -121,6 +186,8 @@ const dropItem = (itemId) => {
         7 * gameState.stats.level;
       const compensation = Math.floor(biomeUnit);
       gameState.runes.banked += compensation;
+      noterMiseALAbri(compensation);
+      noterObjet(itemId, "max", 10);
       ActionLog(
         `Vous recevez ${formatNumber(compensation)} runes en compensation.`,
       );
@@ -132,10 +199,13 @@ const dropItem = (itemId) => {
     if (inventoryItem.count >= inventoryItem.level) {
       inventoryItem.level++;
       inventoryItem.count = 0;
+      noterObjet(itemId, "niveau", inventoryItem.level);
       ActionLog(
         `${itemTemplate.name} monte au niveau ${inventoryItem.level} !`,
+        "log-loot",
       );
     } else {
+      noterObjet(itemId, "copie", inventoryItem.level);
       ActionLog(
         `Copie de ${itemTemplate.name} trouvée (${inventoryItem.count}/${inventoryItem.level})`,
       );
@@ -150,7 +220,9 @@ const dropItem = (itemId) => {
 };
 
 const getWeightedDrop = (lootTable) => {
-  const rarityBoost = getRunModifier("lootRarityBoost", 0);
+  const rarityBoost =
+    getRunModifier("lootRarityBoost", 0) +
+    getFerveurBoostRarete(runtimeState.currentLoopCount);
   const weightedLoot = lootTable.map((item) => {
     const rarityWeight = getItemRarityWeight(getItemRarity(item.id || ""));
     return {
@@ -168,20 +240,103 @@ const getWeightedDrop = (lootTable) => {
   return weightedLoot[0];
 };
 
+/*
+ * Butin de premiere victoire.
+ *
+ * Le premier objet du jeu ne tombait que d'une elite ou du boss : un joueur
+ * pouvait passer dix minutes sans rien trouver. Le tout premier ennemi vaincu
+ * d'une partie laisse desormais une arme, une seule fois. La marque vit dans
+ * la liste des jalons, donc dans la sauvegarde ; une partie anterieure, deja
+ * equipee, n'y a pas droit.
+ */
+export const remettrePremierButin = () => {
+  if (!Array.isArray(gameState.jalons)) gameState.jalons = [];
+  if (gameState.jalons.includes(MARQUE_PREMIER_BUTIN)) return;
+  if (gameState.jalons.includes("herite")) return;
+  if (!runtimeState.defeatedEnemies.length) return;
+  gameState.jalons.push(MARQUE_PREMIER_BUTIN);
+  const id = DEBUT.BUTIN_PREMIERE_VICTOIRE;
+  if (gameState.inventory.some((objet) => objet.id === id)) return;
+  dropItem(id);
+};
+
 /** Morts consecutives sans progresser avant de couper la relance automatique. */
 const MAX_AUTO_DEATHS = 5;
 
+/** Le temps de voir la barre de vie tomber, pas davantage. */
+const DELAI_RETOUR_APRES_MORT_MS = 1800;
+
+/**
+ * Mort suivie d'une relance : le bilan est consomme ici, sous forme de
+ * bandeau, pour ne pas ressortir en panneau au prochain passage au camp.
+ */
+const annoncerMortEnRelance = (bilan) => {
+  runtimeState.bilanEnAttente = null;
+  if (!bilan) return;
+  const perte =
+    bilan.runesEpargnees > 0
+      ? `${formatNumber(bilan.runesEpargnees)} runes epargnees`
+      : `${formatNumber(bilan.runesPerdues)} runes perdues`;
+  showEventBanner({
+    title: "Expedition perdue",
+    kind: "danger",
+    text: `${bilan.bourreau?.nom || "Un ennemi"} vous a vaincu apres ${bilan.ennemis} ennemi(s) : ${perte}. Relance en cours.`,
+  });
+};
+
 export const handleDeath = () => {
   playSfx("death");
-  ActionLog(`Vous êtes mort. Les runes portées sont perdues ...`);
+  const biomeAtDeath = gameState.world.currentBiome;
+  const bourreau = runtimeState.currentEnemyGroup?.[0] || null;
+  const portees = Math.floor(gameState.runes.carried || 0);
+  const ferveurPerdue = Math.floor(runtimeState.ferveurBank || 0);
+  /*
+   * Premiere mort d'une partie : les runes portees vont au coffre, une seule
+   * fois (voir bilan.js). La Ferveur, elle, reste un pari et part toujours.
+   */
+  const epargnee = portees > 0 && consommerPremiereMort();
+  if (epargnee) {
+    gameState.runes.banked += portees;
+    ActionLog(
+      `Premiere chute : la Grace vous epargne. Vos ${formatNumber(portees)} runes rejoignent le coffre. La prochaine fois, elles seront perdues.`,
+      "log-runes",
+    );
+  } else {
+    ActionLog("Vous êtes mort. Les runes portées sont perdues ...");
+  }
   addJournalEntry(
     "checkpoint",
     "Expedition interrompue",
-    "Votre tentative s'effondre ici. Les runes portees sont perdues.",
+    epargnee
+      ? "Votre tentative s'effondre ici. La Grace vous rend vos runes, pour cette fois."
+      : "Votre tentative s'effondre ici. Les runes portees sont perdues.",
     gameState.world.currentBiome,
   );
-  const biomeAtDeath = gameState.world.currentBiome;
+  jalon("first_death", {
+    cause: bourreau?.id || "inconnue",
+    enemy_rare: Boolean(bourreau?.isRare),
+    enemy_boss: Boolean(bourreau?.isBoss),
+    runes_lost: epargnee ? 0 : portees,
+    deaths: compter("morts"),
+  });
   gameState.runes.carried = 0;
+  const bilan = cloreBilan({
+    issue: ISSUES.MORT,
+    bourreau,
+    runesPerdues: (epargnee ? 0 : portees) + ferveurPerdue,
+    runesEpargnees: epargnee ? portees : 0,
+    ferveurPerdue,
+  });
+  // La reserve de Ferveur part avec l'expedition : c'est tout l'enjeu.
+  if (runtimeState.ferveurBank > 0) {
+    ActionLog(
+      `Ferveur perdue : ${formatNumber(Math.floor(runtimeState.ferveurBank))} runes de prime s'evanouissent.`,
+      "log-crit",
+    );
+    runtimeState.ferveurBank = 0;
+  }
+  // Annule les contrats « sans mourir », ou qu'on soit tombe.
+  signalerContrat("mort", 1, null);
   gameState.world.isExploring = false;
   gameState.playerEffects = [];
   gameState.ennemyEffects = [];
@@ -217,6 +372,9 @@ export const handleDeath = () => {
       return;
     }
     ActionLog("Relance automatique de l'expedition...", "log-runes");
+    // Pas de panneau : il bloquerait un joueur qui a choisi de ne pas
+    // regarder. Le bilan passe par un bandeau qui ne demande rien.
+    annoncerMortEnRelance(bilan);
     delayedSetTimeout(() => {
       runtimeState.currentCombatSession++;
       startExploration(biomeAtDeath);
@@ -231,26 +389,38 @@ export const handleDeath = () => {
     gameState.save?.useOfflineTime &&
     (gameState.save.offlineTimeBank || 0) > 0
   ) {
+    annoncerMortEnRelance(bilan);
     delayedSetTimeout(() => {
       runtimeState.currentCombatSession++;
       startExploration(biomeAtDeath);
     }, 1000);
   } else {
-    delayedSetTimeout(() => toggleView("camp"), 3000);
+    // toggleView("camp") affiche le bilan en attente (voir ui.js).
+    delayedSetTimeout(() => toggleView("camp"), DELAI_RETOUR_APRES_MORT_MS);
   }
 };
 
 export const handleDrops = (sessionId) => {
   const eff = getEffectiveStats();
   const intBonus =
-    1 + Math.min(INT_RUNE_CAP, eff.intelligence / 100) + (eff.runeGainMult || 0);
+    1 +
+    Math.min(INT_RUNE_CAP, eff.intelligence / 100) +
+    (eff.runeGainMult || 0);
   let wasABossEncounter = false;
   if (runtimeState.defeatedEnemies.length > 1) {
-    ActionLog(`Vous avez triomphé ! Voici un détail des gains : `, "log-crit");
+    ActionLog("Vous avez triomphé ! Voici un détail des gains : ", "log-crit");
   }
+  remettrePremierButin();
   runtimeState.defeatedEnemies.forEach((enemy) => {
+    jalon("first_enemy_defeated", { enemy: enemy.id || "inconnu" });
+    noterEnnemi(enemy);
     if (enemy.isBoss) {
       wasABossEncounter = true;
+      jalon("first_boss_defeated", {
+        boss: enemy.id || "inconnu",
+        attempts: gameState.suivi?.tentativesBoss || 0,
+        deaths: gameState.suivi?.morts || 0,
+      });
       /*
        * On note le biome, pas le boss : c'est le biome qui figure dans la
        * liste des boss principaux, et deux zones peuvent partager un modele
@@ -272,8 +442,30 @@ export const handleDrops = (sessionId) => {
     }
     const runesAwarded = Math.floor(enemy.runes * intBonus) || 1;
     gameState.runes.carried += Math.floor(runesAwarded);
+    envolerRunes(runesAwarded);
+    /*
+     * La prime de Ferveur ne passe PAS par runes.carried : celles-ci sont
+     * encaissees a chaque cycle nettoye, ce qui la mettrait aussitot a l'abri
+     * et supprimerait le pari. Elle attend dans une reserve a part, versee au
+     * repli volontaire et perdue a la mort. Voir escalation.js.
+     */
+    signalerContrat(
+      "monstre",
+      1,
+      gameState.world.currentBiome,
+      etiquettesEnnemi(enemy, runtimeState.defeatedEnemies.length),
+    );
+    if (enemy.isRare) signalerContrat("rare", 1, gameState.world.currentBiome);
+    if (enemy.isBoss) signalerContrat("boss", 1, gameState.world.currentBiome);
+
+    const prime = getPrimeFerveur(runesAwarded, runtimeState.currentLoopCount);
+    if (prime > 0) {
+      runtimeState.ferveurBank += prime;
+    }
     ActionLog(
-      `${enemy.name} a été vaincu ! (+${formatNumber(runesAwarded)} runes)`,
+      `${enemy.name} a été vaincu ! (+${formatNumber(runesAwarded)} runes${
+        prime > 0 ? ` · +${formatNumber(prime)} en Ferveur` : ""
+      })`,
       "log-runes",
     );
     if (enemy.isRare && enemy.drops) {
@@ -284,6 +476,7 @@ export const handleDrops = (sessionId) => {
             Math.random() < loot.chance
           ) {
             gameState.ashesOfWarOwned.push(loot.ashId);
+            noterCendreObtenue(loot.ashId);
             ActionLog(
               `OBJET UNIQUE OBTENU : Cendre de Guerre - ${ASHES_OF_WAR[loot.ashId].name} !`,
               "log-crit",
@@ -301,6 +494,57 @@ export const handleDrops = (sessionId) => {
   runtimeState.defeatedEnemies = []; // Clear after processing
 };
 
+/**
+ * Verse la reserve de Ferveur au coffre. A n'appeler que sur un repli
+ * VOLONTAIRE : c'est la seule facon de securiser la prime.
+ */
+export const encaisserFerveur = (raison = "Repli") => {
+  const montant = Math.floor(runtimeState.ferveurBank || 0);
+  if (montant <= 0) {
+    runtimeState.ferveurBank = 0;
+    return 0;
+  }
+  gameState.runes.banked += montant;
+  noterMiseALAbri(montant);
+  runtimeState.ferveurBank = 0;
+  ActionLog(
+    `${raison} : ${formatNumber(montant)} runes de Ferveur mises a l'abri.`,
+    "log-runes",
+  );
+  addJournalEntry(
+    "checkpoint",
+    "Ferveur encaissee",
+    `Vous rentrez avec ${formatNumber(montant)} runes de prime.`,
+    gameState.world.currentBiome,
+  );
+  return montant;
+};
+
+/** Libelle du repli declenche par « Replier au cycle N ». */
+const RAISON_OBJECTIF = "Objectif de cycles atteint";
+
+/** Termine un retour reussi avant que l'interface n'affiche le camp. */
+export const terminerRetourAuCamp = (raison = "Repli au camp") => {
+  const revenaitDExpedition = gameState.world.isExploring;
+  const ferveur = revenaitDExpedition ? encaisserFerveur(raison) : 0;
+  const portees = encaisserRunes(gameState);
+  noterMiseALAbri(portees);
+  const montant = portees + ferveur;
+  if (revenaitDExpedition) {
+    jalon("first_retreat", { runes_secured: montant });
+    cloreBilan({
+      issue: raison === RAISON_OBJECTIF ? ISSUES.OBJECTIF : ISSUES.REPLI,
+    });
+  }
+  gameState.world.isExploring = false;
+  runtimeState.currentCombatSession++;
+  runtimeState.enemyIntent = null;
+  clearRunBuffs();
+  gameState.ui.currentScreen = "hub";
+  saveGame("retour-au-camp");
+  return { revenaitDExpedition, montant, ferveur };
+};
+
 export const handleVictory = (sessionId) => {
   handleDrops(sessionId);
   gameState.ennemyEffects = [];
@@ -313,7 +557,10 @@ export const handleVictory = (sessionId) => {
     runtimeState.areaCleared = false;
     runtimeState.usedRenaissance = false;
     runtimeState.usedAbsolution = false;
+    runtimeState.avareUtilise = false;
     if (gameState.runes.carried > 0) playSfx("runes");
+    noterMiseALAbri(gameState.runes.carried);
+    noterCycle();
     gameState.runes.banked += gameState.runes.carried;
     gameState.runes.carried = 0;
 
@@ -350,9 +597,28 @@ export const handleVictory = (sessionId) => {
         "La route est achevee. La Renaissance vous attend au camp.",
         "log-crit",
       );
+      /*
+       * La ligne de journal ne suffisait pas : dans un jeu qui tourne seul,
+       * l'expedition enchaine le cycle suivant et la ligne file hors de vue.
+       * Le bandeau reste en haut de page, sur tous les ecrans, jusqu'a ce que
+       * le joueur le ferme ; l'onglet Hub garde ensuite une pastille (voir
+       * renderEndgamePanel dans ui.js).
+       */
+      afficherAvis(
+        "La Bete d'Elden est tombee : vous avez termine le jeu. La Renaissance et les Epreuves sont ouvertes dans le Hub, cadre Fin de partie.",
+        "unlock",
+      );
+      addJournalEntry(
+        "checkpoint",
+        "Fin de partie",
+        "La Bete d'Elden est tombee. La Renaissance et les Epreuves sont ouvertes au camp.",
+        biomeId,
+      );
     }
 
-    const prepUnlocks = grantPreparationRewardForBiome(gameState.world.currentBiome);
+    const prepUnlocks = grantPreparationRewardForBiome(
+      gameState.world.currentBiome,
+    );
     if (prepUnlocks.length) {
       ActionLog(
         `Nouvelle preparation disponible : ${prepUnlocks.join(", ")}.`,
@@ -419,7 +685,9 @@ export const handleVictory = (sessionId) => {
        * 2.2 se lit donc : deux objets garantis, plus 20% de chance d'un
        * troisieme.
        */
-      const tirages = Math.max(1, getRunModifier("lootChanceMult", 1));
+      const tirages =
+        Math.max(1, getRunModifier("lootChanceMult", 1)) +
+        getFerveurTiragesButin(runtimeState.currentLoopCount);
       const garantis = Math.floor(tirages);
       const total = garantis + (Math.random() < tirages - garantis ? 1 : 0);
 
@@ -429,6 +697,7 @@ export const handleVictory = (sessionId) => {
         if (rolled?.ashId) {
           if (!gameState.ashesOfWarOwned.includes(rolled.ashId)) {
             gameState.ashesOfWarOwned.push(rolled.ashId);
+            noterCendreObtenue(rolled.ashId);
             ActionLog(
               `CENDRE DE GUERRE OBTENUE : ${ASHES_OF_WAR[rolled.ashId].name} !`,
               "log-crit",
@@ -442,6 +711,25 @@ export const handleVictory = (sessionId) => {
     }
 
     runtimeState.currentLoopCount++;
+    /*
+     * Un cycle boucle sans qu'aucune cendre n'ait ete activee vaut une
+     * etiquette : c'est ce qui fait avancer le contrat « Discipline », sans
+     * qu'il faille un evenement de plus dans la boucle.
+     */
+    const etiquettesCycle = runtimeState.ashUsedThisLoop
+      ? []
+      : [FILTRES.SANS_CENDRE];
+    runtimeState.ashUsedThisLoop = false;
+    signalerContrat("cycle", 1, gameState.world.currentBiome, etiquettesCycle);
+    /*
+     * La Ferveur se signale en PALIER atteint et non en increment : c'est un
+     * rang courant, pas un cumul. avancerContrat le sait et prend le maximum.
+     */
+    signalerContrat(
+      "ferveur",
+      getFerveurRang(runtimeState.currentLoopCount),
+      gameState.world.currentBiome,
+    );
     gameState.world.progress = 0;
     gameState.world.checkpointReached = false;
     // Un cycle boucle : l'expedition progresse, le garde-fou repart de zero.
@@ -460,15 +748,19 @@ export const handleVictory = (sessionId) => {
         `Objectif de ${stopAt} cycle(s) atteint : repli au camp.`,
         "log-crit",
       );
-      gameState.world.isExploring = false;
-      clearRunBuffs();
-      saveGame();
+      terminerRetourAuCamp(RAISON_OBJECTIF);
       delayedSetTimeout(() => toggleView("camp"), 1500);
       updateUI();
       return;
     }
 
     ActionLog(`--- DÉBUT DU CYCLE ${runtimeState.currentLoopCount + 1} ---`);
+    if (runtimeState.currentLoopCount > 0) {
+      ActionLog(
+        getFerveurLibelle(runtimeState.currentLoopCount),
+        "log-ash-activation",
+      );
+    }
 
     delayedSetTimeout(() => {
       updateStepper();
@@ -485,6 +777,7 @@ const handleCampfireEvent = (sessionId) => {
   const container = document.getElementById("game-container");
   container.classList.add("blink-effect");
 
+  noterMiseALAbri(gameState.runes.carried);
   gameState.runes.banked += gameState.runes.carried;
   gameState.runes.carried = 0;
   runtimeState.playerCurrentHp = getHealth(getEffectiveStats().vigor);
@@ -537,7 +830,10 @@ export function nextEncounter(sessionId) {
 
   if (canTriggerEvent) {
     const eventDef = getWeightedBiomeEvent(gameState.world.currentBiome);
-    const eventResult = resolveBiomeEvent(eventDef, gameState.world.currentBiome);
+    const eventResult = resolveBiomeEvent(
+      eventDef,
+      gameState.world.currentBiome,
+    );
     gameState.world.lastEventProgress = gameState.world.progress;
 
     if (eventResult?.log) {
@@ -567,17 +863,25 @@ export function nextEncounter(sessionId) {
       updateUI();
     }
 
-    if (eventResult?.forceRare && biome.rareMonsters?.length) {
+    if (
+      eventResult?.forceRare &&
+      biome.rareMonsters?.length &&
+      elitesAutorisees(gameState.stats.level)
+    ) {
       const rareId =
-        biome.rareMonsters[Math.floor(Math.random() * biome.rareMonsters.length)];
+        biome.rareMonsters[
+          Math.floor(Math.random() * biome.rareMonsters.length)
+        ];
       gameState.world.rareSpawnsCount++;
       spawnMonster(rareId, sessionId);
       return;
     }
   }
 
+  // Pas d'elite devant un personnage qui debute : voir debut.js.
   const canSpawnRare =
     biome.rareMonsters &&
+    elitesAutorisees(gameState.stats.level) &&
     gameState.world.rareSpawnsCount < (biome.maxRareSpawns || 0);
 
   const rareSpawnChance =
@@ -593,13 +897,12 @@ export function nextEncounter(sessionId) {
     gameState.world.rareSpawnsCount++;
     spawnMonster(rareId, sessionId);
     return;
-  } else {
-    spawnMonster(
-      biome.monsters[Math.floor(Math.random() * biome.monsters.length)],
-      sessionId,
-    );
-    return;
   }
+  spawnMonster(
+    biome.monsters[Math.floor(Math.random() * biome.monsters.length)],
+    sessionId,
+  );
+  return;
 }
 
 export const startExploration = (biomeId) => {
@@ -610,7 +913,16 @@ export const startExploration = (biomeId) => {
 
   runtimeState.currentLoopCount = 0;
   runtimeState.currentCombatSession++;
+  ouvrirBilan(biomeId);
+  compter("expeditions");
+  jalon("first_expedition_started", { biome: biomeId });
+  // Le rattrapage est propre a une expedition : une dette laissee par la
+  // precedente offrirait des etapes gratuites au demarrage de celle-ci.
+  reinitialiserRattrapage();
   runtimeState.usedRenaissance = false;
+  // Bourse plombee (ECONOME) : "une fois par expedition", meme portee que
+  // usedRenaissance ci-dessus.
+  runtimeState.avareUtilise = false;
   const sessionAtStart = runtimeState.currentCombatSession;
   const biome = BIOMES[biomeId];
   clearRunBuffs();
@@ -632,6 +944,7 @@ export const startExploration = (biomeId) => {
     ? selectedAsh.maxUses + getRebirthAshBonus()
     : 0;
   runtimeState.ashIsPrimed = false;
+  runtimeState.ashUsedThisLoop = false;
   runtimeState.nextNbAtkBonus = 0;
   applyPreparationLoadout();
   // Apres applyPreparationLoadout, qui vide activeRunBuffs.

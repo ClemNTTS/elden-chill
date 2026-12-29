@@ -1,10 +1,11 @@
+import { ENDGAME_MONSTERS, TRIAL_MONSTERS } from "./monsters/endgame.js";
+import { LANDS_MONSTERS } from "./monsters/lands.js";
 /*regles de bases que je vais tester
 hp d'origine divisé par 10 pour les mobs. pour les normaux, un multiplicateur de 1 a 2 sure la vie et le drop de runes
 mobs normaux ont un drop de rune de base egal au minimum in game. les Rares ont un tier. Les boss sont divisé par 10. Exception si le monstre n est normalement pas un boss, tiraité au cas par cas.
 */
 import { V21_MONSTERS } from "./monsters/v21.js";
-import { ENDGAME_MONSTERS, TRIAL_MONSTERS } from "./monsters/endgame.js";
-import { LANDS_MONSTERS } from "./monsters/lands.js";
+import { getEffectiveStats } from "./state.js";
 
 export const MONSTERS = {
   // === LIMGRAVE WEST===
@@ -40,6 +41,7 @@ export const MONSTERS = {
     ],
   },
   troll1_boss: {
+    comportementsPhase2: ["frenesie"],
     name: "Troll des Collines",
     hp: 147,
     atk: 15,
@@ -83,7 +85,7 @@ export const MONSTERS = {
     ],
   },
   runeBear1: {
-    name: "Ours Runique",
+    name: "Sanglier Runique",
     hp: 210,
     atk: 22,
     runes: 850,
@@ -163,6 +165,21 @@ export const MONSTERS = {
     isBoss: true,
     dodgeChance: 0.2,
     onHitEffect: { id: "STUN", duration: 1, chance: 0.333 },
+    /*
+     * Ecriture moderne des secondes phases : un seul objet au lieu de six
+     * champs epars. Les boss anterieurs gardent la leur, boss-phases.js lit
+     * les deux — voir lirePhase2().
+     *
+     * Margit est le premier boss principal a n'en avoir jamais eu. C'est aussi
+     * le bon endroit pour apprendre la mecanique : un seul comportement,
+     * lisible, sur un boss qu'on rencontre tot.
+     */
+    phase2: {
+      seuil: 0.5,
+      texte: "Margit degaine sa dague de lumiere. Le rythme change.",
+      multDegats: 1.2,
+      comportements: ["frenesie"],
+    },
   },
   // === LIMGRAVE LAKE===
   noble_sword: {
@@ -403,6 +420,11 @@ export const MONSTERS = {
   },
 
   grafted_scion: {
+    comportementsPhase2: ["invocation"],
+
+    phaseInvocations: 2,
+
+    phasePuissanceEcho: 0.2,
     name: "Rejeton Greffé",
     hp: 412,
     atk: 35,
@@ -435,8 +457,9 @@ export const MONSTERS = {
   },
 
   godrick: {
+    comportementsPhase2: ["carapace"],
     name: "Godrick le Greffé",
-    hp: 1100,
+    hp: 920,
     atk: 38,
     runes: 5000,
     armor: 125,
@@ -452,8 +475,8 @@ export const MONSTERS = {
 
   rotten_stray: {
     name: "Chien Errant Putréfié",
-    hp: 85,
-    atk: 22,
+    hp: 47,
+    atk: 12,
     runes: 210,
     onHitEffect: { id: "SCARLET_ROT", duration: 3, chance: 0.35 },
     groupCombinations: [
@@ -464,8 +487,8 @@ export const MONSTERS = {
 
   kindred_of_rot: {
     name: "Serviteur de la Putréfaction",
-    hp: 120,
-    atk: 28,
+    hp: 66,
+    atk: 15,
     runes: 250,
     groupCombinations: [
       { size: 2, chance: 0.6 },
@@ -476,8 +499,8 @@ export const MONSTERS = {
 
   crystal_snail: {
     name: "Escargot de Cristal",
-    hp: 440,
-    atk: 35,
+    hp: 308,
+    atk: 24,
     runes: 300,
     armor: 250,
     isRare: true,
@@ -491,8 +514,8 @@ export const MONSTERS = {
 
   caelid_knight: {
     name: "Chevalier de Caélid",
-    hp: 550,
-    atk: 55,
+    hp: 385,
+    atk: 38,
     runes: 1200,
     isRare: true,
     armor: 140,
@@ -505,8 +528,8 @@ export const MONSTERS = {
 
   commander_oneil_weak: {
     name: "Commandant O'Neil (Exilé)",
-    hp: 1400,
-    atk: 50,
+    hp: 840,
+    atk: 30,
     runes: 4500,
     isBoss: true,
     armor: 150,
@@ -521,8 +544,8 @@ export const MONSTERS = {
 
   commander_oneil_strong: {
     name: "Commandant O'Neil (Exilé)",
-    hp: 1400,
-    atk: 90,
+    hp: 700,
+    atk: 45,
     runes: 4500,
     isBoss: true,
     armor: 150,
@@ -578,6 +601,7 @@ export const MONSTERS = {
   },
 
   red_wolf_radagon: {
+    comportementsPhase2: ["frenesie"],
     name: "Loup Rouge de Radagon",
     hp: 916,
     atk: 41,
@@ -593,6 +617,7 @@ export const MONSTERS = {
 
   // --- BOSS DE LIURNIA EST ---
   bell_bearing_hunter_liurnia: {
+    comportementsPhase2: ["drain"],
     name: "Chasseur de Perles de Liurnia",
     hp: 1200,
     atk: 62,
@@ -672,6 +697,13 @@ export const MONSTERS = {
   },
 
   rennala: {
+    comportementsPhase2: ["regeneration", "invocation"],
+
+    phaseRegen: 0.03,
+
+    phaseInvocations: 2,
+
+    phasePuissanceEcho: 0.2,
     name: "Rennala, Reine de la Pleine Lune",
     hp: 1700,
     atk: 63,
@@ -684,6 +716,60 @@ export const MONSTERS = {
     effectsPhase2: { id: "STUN", duration: 2, chance: 0.1 },
     specificStats: { attacksPerTurn: 1, critChance: 0.2, critDamage: 2.0 },
     onHitEffect: { id: "STUN", duration: 1, chance: 0.15 },
+  },
+
+  // === MARAIS DE LA CHAROGNE (donjon annexe, apres l'Academie) ===
+  marsh_carrion_crow: {
+    name: "Corbeau charognard",
+    hp: 140,
+    atk: 32,
+    runes: 580,
+    onHitEffect: { id: "POISON", duration: 2, chance: 0.35 },
+    groupCombinations: [
+      { size: 1, chance: 0.6 },
+      { size: 2, chance: 0.3 },
+      { size: 3, chance: 0.1 },
+    ],
+  },
+  marsh_bloated_ghoul: {
+    name: "Goule boursouflée",
+    hp: 190,
+    atk: 40,
+    armor: 70,
+    runes: 650,
+    onHitEffect: { id: "POISON", duration: 3, chance: 0.3 },
+    groupCombinations: [
+      { size: 1, chance: 0.7 },
+      { size: 2, chance: 0.3 },
+    ],
+  },
+  marsh_plague_matriarch: {
+    name: "Matriarche de la peste",
+    hp: 950,
+    atk: 58,
+    armor: 150,
+    runes: 2400,
+    isRare: true,
+    onHitEffect: { id: "POISON", duration: 3, chance: 0.4 },
+    drops: [
+      { id: "carrion_scythe", chance: 0.5 },
+      { id: "plague_hide_armor", chance: 0.5 },
+    ],
+  },
+  // Boss du donjon, avec une planche 96 px dediee.
+  carrion_marsh_queen: {
+    name: "Reine de la Charogne",
+    hp: 2200,
+    atk: 68,
+    runes: 12000,
+    isBoss: true,
+    armor: 90,
+    hasSecondPhase: true,
+    thresholdForPhase2: 0.45,
+    flavorTextPhase2: "La charogne se souleve et grouille de vermine.",
+    effectsPhase2: { id: "POISON", duration: 4, chance: 0.3 },
+    specificStats: { attacksPerTurn: 1 },
+    onHitEffect: { id: "POISON", duration: 3, chance: 0.3 },
   },
 
   // === MARAIS DE LIURNIA
@@ -740,7 +826,7 @@ export const MONSTERS = {
     thresholdForPhase2: 0.5,
     flavorTextPhase2:
       "Loretta prépare son arc de pierre d'éclat... Le grand arc de Loretta !",
-    specificStats: { attacksPerTurn: 1, splashDamage: 40 }, // Dégâts de zone en P2
+    specificStats: { attacksPerTurn: 1 }, // Dégâts de zone en P2
     onHitEffect: { id: "FROSTBITE", duration: 3, chance: 0.4 },
   },
 
@@ -766,8 +852,8 @@ export const MONSTERS = {
   },
   giant_crow: {
     name: "Corbeau Monstrueux",
-    hp: 380,
-    atk: 65,
+    hp: 665,
+    atk: 114,
     runes: 920,
     dodgeChance: 0.15,
     groupCombinations: [
@@ -819,7 +905,7 @@ export const MONSTERS = {
     runes: 55000,
     isBoss: true,
     armor: 220,
-    specificStats: { attacksPerTurn: 2, splashDamage: 100 },
+    specificStats: { attacksPerTurn: 2 },
     hasSecondPhase: true,
     thresholdForPhase2: 0.5,
     flavorTextPhase2: "Radahn disparaît dans le ciel... UNE MÉTÉORE APPROCHE !",
@@ -829,8 +915,8 @@ export const MONSTERS = {
   // --- BOSS : EKZYKES L'INCURABLE ---
   ekzykes: {
     name: "Ekzykes l'Incurable",
-    hp: 5300,
-    atk: 138,
+    hp: 4505,
+    atk: 117,
     runes: 55000,
     isBoss: true,
     armor: 160,
@@ -840,8 +926,8 @@ export const MONSTERS = {
   // --- Plateau ---
   leyndell_soldier: {
     name: "Soldat de Leyndell",
-    hp: 220,
-    atk: 58,
+    hp: 139,
+    atk: 37,
     runes: 1500,
     armor: 150,
     onHitEffect: { id: "STUN", duration: 1, chance: 0.08 },
@@ -853,16 +939,16 @@ export const MONSTERS = {
 
   altus_omen: {
     name: "Augure du Plateau",
-    hp: 650,
-    atk: 75,
+    hp: 432,
+    atk: 49,
     runes: 2100,
     onHitEffect: { id: "FROSTBITE", duration: 3, chance: 0.25 },
   },
 
   tree_sentinel_altus: {
     name: "Sentinelle de l'Arbre (Altus)",
-    hp: 2800,
-    atk: 110,
+    hp: 2607,
+    atk: 103,
     runes: 14500,
     isRare: true,
     armor: 220,
@@ -875,21 +961,35 @@ export const MONSTERS = {
 
   wormface_altus: {
     name: "Visage de Ver",
-    hp: 2200,
-    atk: 85,
+    hp: 2048,
+    atk: 79,
     runes: 6200,
     isRare: true,
     onHitEffect: { id: "FROSTBITE", duration: 3, chance: 0.4 },
     drops: [{ id: "sentinel_greatshield_talisman", chance: 0.7 }],
   },
 
+  /*
+   * Ramene sur la courbe : 8500 pv / 165 atk / 250 armure.
+   *
+   * C'etait la seule marche a x5,00 en points de vie d'un boss principal au
+   * suivant, quand toutes les autres valent x1,0 a x1,4 — et elle tombait
+   * juste la ou le plafond de niveau, lui, n'avance que de 20. Un joueur
+   * plafonne a 165 avait besoin de 140 pour survivre et de 200 pour etre a
+   * l'aise : la zone qui debloque les niveaux exigeait le haut de la fourchette
+   * qu'elle debloque.
+   *
+   * Voir tests/plafond-progression.test.mjs, qui interdit desormais qu'un boss
+   * principal reclame plus de 80% du plafond disponible a son etape.
+   */
   draconic_tree_sentinel: {
+    comportementsPhase2: ["carapace"],
     name: "Sentinelle Dracogarde de l'Arbre",
-    hp: 8500,
-    atk: 165,
+    hp: 3071,
+    atk: 70,
     runes: 52000,
     isBoss: true,
-    armor: 250,
+    armor: 225,
     hasSecondPhase: true,
     thresholdForPhase2: 0.5,
     flavorTextPhase2:
@@ -902,15 +1002,15 @@ export const MONSTERS = {
 
   ancestral_follower: {
     name: "Disciple Ancestral",
-    hp: 475,
-    atk: 45,
+    hp: 214,
+    atk: 20,
     runes: 450,
   },
 
   siofra_rat: {
     name: "Rat de Siofra",
-    hp: 475,
-    atk: 18,
+    hp: 214,
+    atk: 8,
     runes: 120,
     groupCombinations: [
       { size: 3, chance: 0.6 },
@@ -920,10 +1020,10 @@ export const MONSTERS = {
 
   ancestral_sniper: {
     name: "Archer Ancestral",
-    hp: 1000,
+    hp: 1150,
     runes: 5000,
     armor: 80,
-    atk: 83,
+    atk: 95,
     isRare: true,
     isCharging: false,
     drops: [
@@ -938,17 +1038,16 @@ export const MONSTERS = {
           msg: `${enemy.name} bande son arc de corne...`,
           skipAttack: true,
         };
-      } else {
-        enemy.isCharging = false;
-        return { msg: "TIR MAGIQUE !", dmgMult: 3.0 };
       }
+      enemy.isCharging = false;
+      return { msg: "TIR MAGIQUE !", dmgMult: 3.0 };
     },
   },
 
   ancestral_spirit: {
     name: "Esprit Ancestral",
-    hp: 2500,
-    atk: 100,
+    hp: 1750,
+    atk: 70,
     runes: 12000,
     isBoss: true,
     dodgeChance: 0.2,
@@ -1029,7 +1128,7 @@ export const MONSTERS = {
 
   mimic_tear_boss: {
     name: "Larme Imitatrice",
-    hp: 10500,
+    hp: 9453,
     atk: 100,
     runes: 45000,
     isBoss: true,
@@ -1098,7 +1197,7 @@ export const MONSTERS = {
     runes: 8600,
     armor: 165,
     isRare: true,
-    specificStats: { attacksPerTurn: 1, splashDamage: 40 },
+    specificStats: { attacksPerTurn: 1 },
     drops: [
       { id: "ainsel_shard_spear", chance: 0.7 },
       { id: "ainsel_starmap", chance: 0.45 },
@@ -1118,12 +1217,12 @@ export const MONSTERS = {
 
   dragonkin_ainsel: {
     name: "Soldat Draconide d'Ainsel",
-    hp: 15300,
-    atk: 222,
+    hp: 7197,
+    atk: 103,
     runes: 68000,
     isBoss: true,
     armor: 240,
-    specificStats: { attacksPerTurn: 2, splashDamage: 80 },
+    specificStats: { attacksPerTurn: 2 },
     hasSecondPhase: true,
     thresholdForPhase2: 0.45,
     flavorTextPhase2:
@@ -1185,8 +1284,8 @@ export const MONSTERS = {
 
   fia_champion_echo: {
     name: "Reflet du Champion de Fia",
-    hp: 17500,
-    atk: 225,
+    hp: 7753,
+    atk: 108,
     runes: 72000,
     isBoss: true,
     armor: 260,
@@ -1211,8 +1310,8 @@ export const MONSTERS = {
   // --- LAKE OF ROT ---
   rot_pest: {
     name: "Serviteur Pestiféré",
-    hp: 1825,
-    atk: 105,
+    hp: 963,
+    atk: 57,
     runes: 2200,
     armor: 150,
     groupCombinations: [
@@ -1224,8 +1323,8 @@ export const MONSTERS = {
 
   scarlet_monk: {
     name: "Moine Ecarlate",
-    hp: 1825,
-    atk: 118,
+    hp: 963,
+    atk: 63,
     runes: 2500,
     armor: 175,
     onHitEffect: { id: "POISON", duration: 2, chance: 0.35 },
@@ -1233,8 +1332,8 @@ export const MONSTERS = {
 
   cleanrot_revenant: {
     name: "Revenant Putréchevalier",
-    hp: 2600,
-    atk: 148,
+    hp: 3334,
+    atk: 191,
     runes: 9800,
     armor: 210,
     isRare: true,
@@ -1248,12 +1347,12 @@ export const MONSTERS = {
 
   ulcerated_rot_spirit: {
     name: "Esprit Putride Ulcéré",
-    hp: 3200,
-    atk: 165,
+    hp: 4104,
+    atk: 212,
     runes: 11000,
     armor: 180,
     isRare: true,
-    specificStats: { attacksPerTurn: 2, splashDamage: 60 },
+    specificStats: { attacksPerTurn: 2 },
     drops: [
       { id: "rotbloom_mail", chance: 0.7 },
       { id: "rotbloom_blade", chance: 0.45 },
@@ -1263,12 +1362,12 @@ export const MONSTERS = {
 
   astel_bud: {
     name: "Bourgeon d'Astel",
-    hp: 20500,
-    atk: 285,
+    hp: 8186,
+    atk: 98,
     runes: 86000,
     isBoss: true,
     armor: 230,
-    specificStats: { attacksPerTurn: 2, splashDamage: 120, critChance: 0.12 },
+    specificStats: { attacksPerTurn: 2, critChance: 0.12 },
     hasSecondPhase: true,
     thresholdForPhase2: 0.45,
     flavorTextPhase2:

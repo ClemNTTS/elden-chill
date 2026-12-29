@@ -17,8 +17,8 @@ export const ENDGAME_MONSTERS = {
   // apparaitre plantait le combat sur `MONSTERS[id]` undefined.
   mountaintops_bird: {
     name: "Rapace des cimes",
-    hp: 4100,
-    atk: 255,
+    hp: 1338,
+    atk: 83,
     armor: 150,
     runes: 31500,
     specificStats: { attacksPerTurn: 2 },
@@ -28,8 +28,8 @@ export const ENDGAME_MONSTERS = {
   /* ================= LEYNDELL, CITE ROYALE ================= */
   leyndell_gilded_knight: {
     name: "Chevalier dore de Leyndell",
-    hp: 3600,
-    atk: 196,
+    hp: 1800,
+    atk: 98,
     armor: 240,
     runes: 27700,
     specificStats: { attacksPerTurn: 1 },
@@ -37,8 +37,8 @@ export const ENDGAME_MONSTERS = {
   },
   leyndell_omen_killer: {
     name: "Tueur d'Omen",
-    hp: 3850,
-    atk: 205,
+    hp: 1925,
+    atk: 102,
     armor: 170,
     runes: 29600,
     specificStats: { attacksPerTurn: 2 },
@@ -46,8 +46,8 @@ export const ENDGAME_MONSTERS = {
   },
   leyndell_tree_watcher: {
     name: "Veilleur de l'Arbre",
-    hp: 4400,
-    atk: 228,
+    hp: 6831,
+    atk: 354,
     armor: 260,
     runes: 33400,
     isRare: true,
@@ -60,32 +60,44 @@ export const ENDGAME_MONSTERS = {
       // Alterne garde et represailles : deux tours a encaisser, un a craindre.
       enemy._guard = (enemy._guard || 0) + 1;
       if (enemy._guard % 3 === 0) {
-        return { dmgMult: 2.1, msg: "Le veilleur abat sa hallebarde de tout son poids." };
+        return {
+          dmgMult: 2.1,
+          msg: "Le veilleur abat sa hallebarde de tout son poids.",
+        };
       }
       enemy.armor += 25;
       return { msg: "Le veilleur resserre sa garde dorée.", skipAttack: true };
     },
   },
   leyndell_erdtree_avatar: {
+    comportementsPhase2: ["regeneration"],
+    phaseRegen: 0.04,
     name: "Avatar de l'Arbre-Monde",
-    hp: 27000,
-    atk: 305,
-    armor: 250,
+    hp: 20261,
+    atk: 229,
+    armor: 181,
     runes: 143000,
     isBoss: true,
-    specificStats: { attacksPerTurn: 1, splashDamage: 80 },
+    specificStats: { attacksPerTurn: 1 },
     onHitEffect: { id: "STUN", duration: 1, chance: 0.22 },
     hasSecondPhase: true,
     thresholdForPhase2: 0.5,
-    flavorTextPhase2: "L'avatar fend son propre tronc : la sève dorée prend feu.",
+    flavorTextPhase2:
+      "L'avatar fend son propre tronc : la sève dorée prend feu.",
     effectsPhase2: { id: "BURN", duration: 3, chance: 0.4 },
     onTurnAction: (enemy) => {
       enemy._pattern = (enemy._pattern || 0) + 1;
       if (enemy._pattern % 3 === 1) {
-        return { msg: "L'avatar plante ses racines et aspire la lumière.", skipAttack: true };
+        return {
+          msg: "L'avatar plante ses racines et aspire la lumière.",
+          skipAttack: true,
+        };
       }
       if (enemy._pattern % 3 === 2) {
-        return { dmgMult: 1.7, msg: "Un balayage de racines dorées traverse la cour." };
+        return {
+          dmgMult: 1.7,
+          msg: "Un balayage de racines dorées traverse la cour.",
+        };
       }
       return { msg: "L'avatar frappe du plat de son tronc." };
     },
@@ -94,8 +106,8 @@ export const ENDGAME_MONSTERS = {
   /* ================= TERRE INTERDITE ================= */
   forbidden_black_knife: {
     name: "Lame noire des interdits",
-    hp: 4200,
-    atk: 248,
+    hp: 1885,
+    atk: 112,
     armor: 160,
     runes: 32300,
     specificStats: { attacksPerTurn: 2 },
@@ -103,8 +115,8 @@ export const ENDGAME_MONSTERS = {
   },
   forbidden_grave_bird: {
     name: "Corbeau des sepultures",
-    hp: 4350,
-    atk: 232,
+    hp: 1953,
+    atk: 104,
     armor: 140,
     runes: 33500,
     specificStats: { attacksPerTurn: 2 },
@@ -112,8 +124,8 @@ export const ENDGAME_MONSTERS = {
   },
   forbidden_deathbird: {
     name: "Oiseau de mort",
-    hp: 5100,
-    atk: 262,
+    hp: 5960,
+    atk: 306,
     armor: 200,
     runes: 38800,
     isRare: true,
@@ -125,28 +137,37 @@ export const ENDGAME_MONSTERS = {
     onTurnAction: (enemy) => {
       enemy._swoop = (enemy._swoop || 0) + 1;
       if (enemy._swoop % 2 === 0) {
-        return { dmgMult: 1.9, msg: "L'oiseau de mort fond sur vous, faux en avant." };
+        return {
+          dmgMult: 1.9,
+          msg: "L'oiseau de mort fond sur vous, faux en avant.",
+        };
       }
       return { msg: "L'oiseau de mort prend de l'altitude." };
     },
   },
   forbidden_gravekeeper: {
+    comportementsPhase2: ["malediction"],
+    phaseMalediction: { id: "DEATH_BLIGHT", duration: 2 },
     name: "Gardien des tombes interdites",
-    hp: 30500,
-    atk: 335,
-    armor: 235,
+    hp: 19851,
+    atk: 218,
+    armor: 170,
     runes: 162000,
     isBoss: true,
-    specificStats: { attacksPerTurn: 1, splashDamage: 90 },
+    specificStats: { attacksPerTurn: 1 },
     onHitEffect: { id: "BLEED", duration: 3, chance: 0.3 },
     hasSecondPhase: true,
     thresholdForPhase2: 0.45,
-    flavorTextPhase2: "Le gardien laisse tomber son manteau : dessous, il n'y a plus de chair.",
+    flavorTextPhase2:
+      "Le gardien laisse tomber son manteau : dessous, il n'y a plus de chair.",
     effectsPhase2: { id: "BLEED", duration: 4, chance: 0.48 },
     onTurnAction: (enemy) => {
       enemy._pattern = (enemy._pattern || 0) + 1;
       if (enemy._pattern % 4 === 0) {
-        return { dmgMult: 2.2, msg: "Le gardien libère une lame de brume glacée." };
+        return {
+          dmgMult: 2.2,
+          msg: "Le gardien libère une lame de brume glacée.",
+        };
       }
       return { msg: "Le gardien avance d'un pas mesuré." };
     },
@@ -155,8 +176,8 @@ export const ENDGAME_MONSTERS = {
   /* ================= PLAINE ENNEIGEE CONSACREE ================= */
   snowfield_albinauric_rider: {
     name: "Cavalier albinaurique",
-    hp: 5400,
-    atk: 272,
+    hp: 2896,
+    atk: 145,
     armor: 210,
     runes: 41500,
     specificStats: { attacksPerTurn: 1 },
@@ -164,8 +185,8 @@ export const ENDGAME_MONSTERS = {
   },
   snowfield_frost_hound: {
     name: "Molosse de givre",
-    hp: 5250,
-    atk: 286,
+    hp: 2815,
+    atk: 155,
     armor: 165,
     runes: 40400,
     specificStats: { attacksPerTurn: 2 },
@@ -173,8 +194,8 @@ export const ENDGAME_MONSTERS = {
   },
   snowfield_night_cavalry: {
     name: "Cavalerie nocturne",
-    hp: 6800,
-    atk: 305,
+    hp: 9710,
+    atk: 437,
     armor: 250,
     runes: 51700,
     isRare: true,
@@ -186,31 +207,41 @@ export const ENDGAME_MONSTERS = {
     onTurnAction: (enemy) => {
       enemy._charge = (enemy._charge || 0) + 1;
       if (enemy._charge % 3 === 1) {
-        return { msg: "La cavalerie nocturne prend son elan dans la neige.", skipAttack: true };
+        return {
+          msg: "La cavalerie nocturne prend son elan dans la neige.",
+          skipAttack: true,
+        };
       }
       return { dmgMult: 1.6, msg: "La charge nocturne fend la plaine." };
     },
   },
   snowfield_rime_dragon: {
     name: "Dragon de givre consacre",
-    hp: 38000,
-    atk: 352,
+    hp: 21646,
+    atk: 200,
     armor: 255,
     runes: 201000,
     isBoss: true,
-    specificStats: { attacksPerTurn: 1, splashDamage: 110 },
+    specificStats: { attacksPerTurn: 1 },
     onHitEffect: { id: "FROSTBITE", duration: 3, chance: 0.42 },
     hasSecondPhase: true,
     thresholdForPhase2: 0.5,
-    flavorTextPhase2: "Le dragon replie ses ailes et le froid cesse d'etre du vent.",
+    flavorTextPhase2:
+      "Le dragon replie ses ailes et le froid cesse d'etre du vent.",
     effectsPhase2: { id: "FROSTBITE", duration: 4, chance: 0.6 },
     onTurnAction: (enemy) => {
       enemy._pattern = (enemy._pattern || 0) + 1;
       if (enemy._pattern % 3 === 1) {
-        return { msg: "Le dragon inspire ; l'air se charge de cristaux.", skipAttack: true };
+        return {
+          msg: "Le dragon inspire ; l'air se charge de cristaux.",
+          skipAttack: true,
+        };
       }
       if (enemy._pattern % 3 === 2) {
-        return { dmgMult: 2.0, msg: "Un souffle de givre balaie la plaine consacree." };
+        return {
+          dmgMult: 2.0,
+          msg: "Un souffle de givre balaie la plaine consacree.",
+        };
       }
       return { msg: "Le dragon frappe du poitrail." };
     },
@@ -219,8 +250,8 @@ export const ENDGAME_MONSTERS = {
   /* ================= PALAIS DE MOHGWYN ================= */
   mohgwyn_blood_noble: {
     name: "Noble sanglant",
-    hp: 6100,
-    atk: 298,
+    hp: 3111,
+    atk: 151,
     armor: 215,
     runes: 47000,
     specificStats: { attacksPerTurn: 1 },
@@ -228,8 +259,8 @@ export const ENDGAME_MONSTERS = {
   },
   mohgwyn_albinauric_wretch: {
     name: "Miserable albinaurique",
-    hp: 5900,
-    atk: 312,
+    hp: 3009,
+    atk: 160,
     armor: 150,
     runes: 45400,
     specificStats: { attacksPerTurn: 2 },
@@ -237,8 +268,8 @@ export const ENDGAME_MONSTERS = {
   },
   mohgwyn_blood_hound: {
     name: "Limier de sang",
-    hp: 7500,
-    atk: 330,
+    hp: 6946,
+    atk: 306,
     armor: 230,
     runes: 57000,
     isRare: true,
@@ -253,28 +284,34 @@ export const ENDGAME_MONSTERS = {
       if (enemy._feed % 3 === 0) {
         const heal = Math.floor(enemy.maxHp * 0.06);
         enemy.hp = Math.min(enemy.maxHp, enemy.hp + heal);
-        return { msg: `Le limier laper le sang et recouvre ${heal} points de vie.` };
+        return {
+          msg: `Le limier laper le sang et recouvre ${heal} points de vie.`,
+        };
       }
       return { dmgMult: 1.3, msg: "Le limier ouvre une plaie nette." };
     },
   },
   mohgwyn_blood_lord_echo: {
     name: "Echo du seigneur du sang",
-    hp: 41000,
-    atk: 375,
+    hp: 23616,
+    atk: 214,
     armor: 245,
     runes: 217000,
     isBoss: true,
-    specificStats: { attacksPerTurn: 1, splashDamage: 120 },
+    specificStats: { attacksPerTurn: 1 },
     onHitEffect: { id: "BLEED", duration: 3, chance: 0.45 },
     hasSecondPhase: true,
     thresholdForPhase2: 0.4,
-    flavorTextPhase2: "L'echo leve son trident : le palais entier se met a saigner.",
+    flavorTextPhase2:
+      "L'echo leve son trident : le palais entier se met a saigner.",
     effectsPhase2: { id: "BLEED", duration: 4, chance: 0.62 },
     onTurnAction: (enemy) => {
       enemy._pattern = (enemy._pattern || 0) + 1;
       if (enemy._pattern % 4 === 0) {
-        return { dmgMult: 2.4, msg: "Le sang accumule retombe en une seule vague." };
+        return {
+          dmgMult: 2.4,
+          msg: "Le sang accumule retombe en une seule vague.",
+        };
       }
       return { msg: "L'echo tourne autour de vous, trident bas." };
     },
@@ -283,8 +320,8 @@ export const ENDGAME_MONSTERS = {
   /* ================= ARBRE SACRE DE MIQUELLA ================= */
   haligtree_misbegotten_crusader: {
     name: "Croise mal-ne",
-    hp: 6800,
-    atk: 318,
+    hp: 2916,
+    atk: 137,
     armor: 225,
     runes: 52400,
     specificStats: { attacksPerTurn: 1 },
@@ -292,8 +329,8 @@ export const ENDGAME_MONSTERS = {
   },
   haligtree_putrid_avatar: {
     name: "Avatar putride",
-    hp: 7000,
-    atk: 305,
+    hp: 3002,
+    atk: 133,
     armor: 245,
     runes: 53900,
     specificStats: { attacksPerTurn: 1 },
@@ -301,12 +338,12 @@ export const ENDGAME_MONSTERS = {
   },
   haligtree_oracle_envoy: {
     name: "Envoye oracle",
-    hp: 8200,
-    atk: 342,
+    hp: 9978,
+    atk: 415,
     armor: 270,
     runes: 62300,
     isRare: true,
-    specificStats: { attacksPerTurn: 1, splashDamage: 60 },
+    specificStats: { attacksPerTurn: 1 },
     drops: [
       { id: "azula_black_idol", chance: 0.26 },
       { id: "talisman_wayfarer", chance: 0.24 },
@@ -314,31 +351,41 @@ export const ENDGAME_MONSTERS = {
     onTurnAction: (enemy) => {
       enemy._horn = (enemy._horn || 0) + 1;
       if (enemy._horn % 2 === 0) {
-        return { dmgMult: 1.8, msg: "L'envoye souffle dans sa trompe : l'onde ratisse large." };
+        return {
+          dmgMult: 1.8,
+          msg: "L'envoye souffle dans sa trompe : l'onde ratisse large.",
+        };
       }
       return { msg: "L'envoye reprend son souffle." };
     },
   },
   haligtree_rot_knight: {
     name: "Chevalier de la putrefaction",
-    hp: 43000,
-    atk: 388,
+    hp: 10595,
+    atk: 94,
     armor: 265,
     runes: 228000,
     isBoss: true,
-    specificStats: { attacksPerTurn: 2, splashDamage: 100 },
+    specificStats: { attacksPerTurn: 2 },
     onHitEffect: { id: "SCARLET_ROT", duration: 3, chance: 0.4 },
     hasSecondPhase: true,
     thresholdForPhase2: 0.5,
-    flavorTextPhase2: "L'armure cede ; ce qui sort n'est plus soigne par personne.",
+    flavorTextPhase2:
+      "L'armure cede ; ce qui sort n'est plus soigne par personne.",
     effectsPhase2: { id: "SCARLET_ROT", duration: 4, chance: 0.6 },
     onTurnAction: (enemy) => {
       enemy._pattern = (enemy._pattern || 0) + 1;
       if (enemy._pattern % 3 === 1) {
-        return { msg: "Le chevalier ancre sa lame dans le tronc.", skipAttack: true };
+        return {
+          msg: "Le chevalier ancre sa lame dans le tronc.",
+          skipAttack: true,
+        };
       }
       if (enemy._pattern % 3 === 2) {
-        return { dmgMult: 2.0, msg: "Une gerbe de spores ecarlates jaillit de la lame." };
+        return {
+          dmgMult: 2.0,
+          msg: "Une gerbe de spores ecarlates jaillit de la lame.",
+        };
       }
       return { msg: "Le chevalier enchaine deux estocs." };
     },
@@ -361,7 +408,7 @@ export const TRIAL_MONSTERS = {
     armor: 280,
     runes: 0,
     isBoss: true,
-    specificStats: { attacksPerTurn: 1, splashDamage: 200 },
+    specificStats: { attacksPerTurn: 1 },
     onHitEffect: { id: "STUN", duration: 1, chance: 0.28 },
     hasSecondPhase: true,
     thresholdForPhase2: 0.5,
@@ -370,7 +417,10 @@ export const TRIAL_MONSTERS = {
     onTurnAction: (enemy) => {
       enemy._p = (enemy._p || 0) + 1;
       if (enemy._p % 4 === 0) {
-        return { dmgMult: 2.5, msg: "Le Veilleur abaisse sa garde et frappe une seule fois." };
+        return {
+          dmgMult: 2.5,
+          msg: "Le Veilleur abaisse sa garde et frappe une seule fois.",
+        };
       }
       return { msg: "Le Veilleur vous observe sans bouger." };
     },
@@ -384,7 +434,7 @@ export const TRIAL_MONSTERS = {
     isBoss: true,
     // Deux attaques par tour : la seule epreuve qui punit le manque d'armure
     // plutot que le manque de degats.
-    specificStats: { attacksPerTurn: 2, splashDamage: 260 },
+    specificStats: { attacksPerTurn: 2 },
     onHitEffect: { id: "BLEED", duration: 3, chance: 0.4 },
     hasSecondPhase: true,
     thresholdForPhase2: 0.5,
@@ -405,11 +455,12 @@ export const TRIAL_MONSTERS = {
     armor: 360,
     runes: 0,
     isBoss: true,
-    specificStats: { attacksPerTurn: 1, splashDamage: 340 },
+    specificStats: { attacksPerTurn: 1 },
     onHitEffect: { id: "SCARLET_ROT", duration: 3, chance: 0.42 },
     hasSecondPhase: true,
     thresholdForPhase2: 0.6,
-    flavorTextPhase2: "La couronne se remet en place. Il n'y a personne dessous.",
+    flavorTextPhase2:
+      "La couronne se remet en place. Il n'y a personne dessous.",
     effectsPhase2: { id: "SCARLET_ROT", duration: 4, chance: 0.6 },
     onTurnAction: (enemy) => {
       // Se soigne tant qu'on ne la tue pas assez vite : filtre les builds qui
@@ -418,9 +469,14 @@ export const TRIAL_MONSTERS = {
       if (enemy._p % 5 === 0) {
         const heal = Math.floor(enemy.maxHp * 0.04);
         enemy.hp = Math.min(enemy.maxHp, enemy.hp + heal);
-        return { msg: `La couronne se recompose et regagne ${heal} points de vie.` };
+        return {
+          msg: `La couronne se recompose et regagne ${heal} points de vie.`,
+        };
       }
-      return { dmgMult: 1.4, msg: "La couronne tourne lentement sur elle-meme." };
+      return {
+        dmgMult: 1.4,
+        msg: "La couronne tourne lentement sur elle-meme.",
+      };
     },
   },
   trial_first_boss: {
@@ -430,7 +486,7 @@ export const TRIAL_MONSTERS = {
     armor: 400,
     runes: 0,
     isBoss: true,
-    specificStats: { attacksPerTurn: 2, splashDamage: 420 },
+    specificStats: { attacksPerTurn: 2 },
     onHitEffect: { id: "BLEED", duration: 3, chance: 0.45 },
     hasSecondPhase: true,
     thresholdForPhase2: 0.5,
@@ -440,11 +496,17 @@ export const TRIAL_MONSTERS = {
       enemy._p = (enemy._p || 0) + 1;
       if (enemy._p % 4 === 1) {
         enemy.armor += 60;
-        return { msg: "Le Premier Sans-Eclat adopte votre propre garde.", skipAttack: true };
+        return {
+          msg: "Le Premier Sans-Eclat adopte votre propre garde.",
+          skipAttack: true,
+        };
       }
       if (enemy._p % 4 === 3) {
         enemy.armor = Math.max(400, enemy.armor - 60);
-        return { dmgMult: 2.6, msg: "Il enchaine la riposte que vous auriez faite." };
+        return {
+          dmgMult: 2.6,
+          msg: "Il enchaine la riposte que vous auriez faite.",
+        };
       }
       return { msg: "Il avance d'un pas, exactement comme vous." };
     },

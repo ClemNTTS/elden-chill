@@ -1,43 +1,62 @@
-// Main entry point for the game
-import { BIOMES } from "./biome.js";
 import {
   applyLocale,
   rafraichirNomsSauvegardes,
   setLocale as setGameLocale,
 } from "./i18n.js";
-import { ITEMS } from "./item.js";
-import { DEFAULT_GAME_STATE, gameState, runtimeState } from "./state.js";
-import { loadGame, saveGame } from "./save.js";
+import { allumerFeuDeCamp } from "./juice.js";
 import {
   equipAsh,
   equipItem,
-  resetGame,
-  upgradeStat,
-  upgradeStatMultiple,
   investCritPoint,
+  investRebirthNode,
+  refundRunes,
+  requestRebirth,
+  resetGame,
   respecCritPoints,
   startTrial,
-  requestRebirth,
-  investRebirthNode,
-  respecRebirthTree,
-  refundRunes,
+  upgradeStat,
+  upgradeStatMultiple,
+  verifierDeblocageContrats,
 } from "./actions.js";
+import { BIOMES } from "./biome.js";
 import { startExploration } from "./core.js";
+import { ITEMS } from "./item.js";
 import {
+  exportSaveString,
+  importSaveString,
+  loadGame,
+  saveGame,
+  signalerEcritureExterne,
+} from "./save.js";
+import { dialogue } from "./ui-dialogue.js";
+import { enqueueDevSpawn } from "./spawn.js";
+import { DEFAULT_GAME_STATE, gameState, runtimeState } from "./state.js";
+import { setRafraichissementTempo } from "./tempo.js";
+import { demarrerSuivi, derniersEvenements, suivre } from "./telemetrie.js";
+import {
+  afficherAvis,
   createFireParticles,
-  initCampParallax,
   hideTooltip,
+  initCampParallax,
+  montrerRetourHorsLigne,
   moveTooltip,
+  playCampMusic,
+  setAudioListener,
   showStatTooltip,
+  toggleNarrator,
   toggleOptions,
+  toggleRealTimeStats,
   toggleView,
   updateUI,
-  playCampMusic,
-  toggleNarrator,
-  setAudioListener,
-  toggleRealTimeStats,
 } from "./ui.js";
-import { enqueueDevSpawn } from "./spawn.js";
+// Main entry point for the game
+import {
+  CHECK_REFRESH_KEY,
+  CURRENT_VERSION,
+  FORCE_VERSION_KEY,
+  IS_LOCAL_HOST,
+  checkForUpdate,
+} from "./version-check.js";
 
 // Dev tools
 const dev = {
@@ -51,7 +70,7 @@ const dev = {
     if (ITEMS[itemId]) {
       // Re-implementing dropItem logic for dev purposes to avoid circular deps
       const itemTemplate = ITEMS[itemId];
-      let inventoryItem = gameState.inventory.find(
+      const inventoryItem = gameState.inventory.find(
         (item) => item.id === itemId,
       );
       if (!inventoryItem) {
@@ -110,7 +129,7 @@ const dev = {
     Object.keys(ITEMS).forEach((itemId) => {
       const itemTemplate = ITEMS[itemId];
 
-      let inventoryItem = gameState.inventory.find(
+      const inventoryItem = gameState.inventory.find(
         (item) => item.id === itemId,
       );
 
@@ -215,7 +234,6 @@ window.respecCritPoints = respecCritPoints;
 window.startTrial = startTrial;
 window.requestRebirth = requestRebirth;
 window.investRebirthNode = investRebirthNode;
-window.respecRebirthTree = respecRebirthTree;
 window.toggleView = toggleView;
 window.startExploration = startExploration;
 window.equipItem = equipItem;
@@ -232,33 +250,20 @@ window.joinDiscord = joinDiscord;
 window.setGameLocale = setGameLocale;
 window.toggleNarrator = toggleNarrator;
 
+// Diagnostic console : les jalons franchis depuis le chargement. Rien ne sort du navigateur.
+window.telemetrie = { derniers: derniersEvenements };
+
 // --- Game Initialization ---
 
-const CHECK_REFRESH_KEY = "last_hard_refresh_timestamp";
-export const FORCE_VERSION_KEY = "app_version_code";
-export const CURRENT_VERSION = DEFAULT_GAME_STATE.save.version;
-const IS_LOCAL_HOST =
-  window.location.hostname === "localhost" ||
-  window.location.hostname === "127.0.0.1";
-
-export async function checkForUpdate() {
-  if (IS_LOCAL_HOST) {
-    return;
-  }
-
-  try {
-    const response = await fetch(`./version.json?t=${Date.now()}`);
-    const data = await response.json();
-
-    if (data.version !== CURRENT_VERSION) {
-      console.log("🛠️ Mise à jour détectée ! Refresh en cours...");
-      saveGame();
-      window.location.reload(true);
-    }
-  } catch (err) {
-    console.error("Impossible de vérifier les mises à jour", err);
-  }
-}
+/* Version et detection de mise a jour : voir version-check.js. Reexport pour
+ * les appelants historiques. */
+export {
+  CHECK_REFRESH_KEY,
+  CURRENT_VERSION,
+  FORCE_VERSION_KEY,
+  IS_LOCAL_HOST,
+  checkForUpdate,
+};
 
 const handleAutoRefresh = () => {
   if (IS_LOCAL_HOST) {
@@ -276,7 +281,7 @@ const handleAutoRefresh = () => {
   if (
     lastVersion !== CURRENT_VERSION ||
     !lastRefresh ||
-    now - parseInt(lastRefresh) > ONE_DAY_MS
+    now - Number.parseInt(lastRefresh) > ONE_DAY_MS
   ) {
     localStorage.setItem(CHECK_REFRESH_KEY, now.toString());
     localStorage.setItem(FORCE_VERSION_KEY, CURRENT_VERSION);
@@ -308,27 +313,11 @@ const SAVE_WARNING_MESSAGES = {
     "Votre sauvegarde provient d'une version incompatible du jeu.",
 };
 
-/**
- * Banniere de demarrage. On n'utilise pas ActionLog ici : le journal de combat
- * n'existe pas encore au chargement, le message serait perdu.
+/*
+ * La banniere elle-meme vit dans ui.js : elle sert aussi aux annonces en cours
+ * de partie, et actions.js ne peut pas importer game.js.
  */
-const showBootNotice = (text, tone = "warn") => {
-  const banner = document.createElement("div");
-  banner.className = `boot-notice boot-notice--${tone}`;
-
-  const message = document.createElement("p");
-  message.innerText = text;
-
-  const dismiss = document.createElement("button");
-  dismiss.type = "button";
-  dismiss.className = "boot-notice__close";
-  dismiss.setAttribute("aria-label", "Fermer l'avertissement");
-  dismiss.innerText = "Compris";
-  dismiss.addEventListener("click", () => banner.remove());
-
-  banner.append(message, dismiss);
-  document.body.prepend(banner);
-};
+const showBootNotice = afficherAvis;
 
 const reportSaveLoad = (report) => {
   if (report.status === "loaded" || report.status === "fresh") return;
@@ -338,11 +327,26 @@ const reportSaveLoad = (report) => {
     return;
   }
 
+  if (report.status === "recovered-quarantine") {
+    showBootNotice(
+      "Votre progression avait ete mise de cote a tort par une precedente mise a jour du jeu. Elle vient d'etre rendue : verifiez votre niveau et votre inventaire.",
+    );
+    return;
+  }
+
   const detail = SAVE_WARNING_MESSAGES[report.reason] || "";
 
   if (report.status === "restored-backup") {
     showBootNotice(
       `Sauvegarde principale illisible. Votre progression a ete restauree depuis la copie de secours. ${detail}`,
+    );
+    return;
+  }
+
+  if (report.status === "blocked-version") {
+    showBootNotice(
+      "Votre sauvegarde vient d'une autre version du jeu : cette page n'est pas a jour. Votre progression est intacte et rien ne sera enregistre ici. Rechargez la page (Ctrl + F5) pour la retrouver.",
+      "danger",
     );
     return;
   }
@@ -368,16 +372,37 @@ window.onload = () => {
    */
   applyLocale();
 
+  // tempo.js ne peut pas importer ui.js : ui.js importe core.js, qui importe
+  // tempo.js. La dependance est donc posee ici.
+  setRafraichissementTempo(updateUI);
+
   const report = loadGame();
+  if (
+    report.status === "rejected" ||
+    report.status === "restored-backup" ||
+    report.status === "blocked-version"
+  ) {
+    suivre("save_migration_failed", {
+      status: report.status,
+      reason: String(report.reason || "inconnue"),
+    });
+  }
+  demarrerSuivi();
   // La sauvegarde recopie le nom des objets ramasses : on les realigne sur la
   // langue courante, sinon une partie commencee en francais garde ses noms.
   rafraichirNomsSauvegardes();
 
   createFireParticles();
+  allumerFeuDeCamp();
   initCampParallax();
   setAudioListener();
   updateUI();
   reportSaveLoad(report);
+  montrerRetourHorsLigne();
+  // Un joueur deja au-dela du seuil quand cette version arrive doit apprendre
+  // que les contrats existent : le controle n'est pas seulement fait a la
+  // montee de niveau.
+  verifierDeblocageContrats();
 
   const startAudioOnInteraction = () => {
     playCampMusic();
@@ -385,6 +410,158 @@ window.onload = () => {
   };
   window.addEventListener("click", startAudioOnInteraction);
 };
+
+/* ------------------------------------------------------------------ */
+/* Transfert manuel de sauvegarde                                     */
+/* ------------------------------------------------------------------ */
+
+/*
+ * Export et import par FICHIER.
+ *
+ * La premiere version passait par un champ de texte et le presse-papiers. La
+ * chaine scellee depasse ce que certains presse-papiers acceptent, sur
+ * telephone comme sur PC : le code arrivait tronque et l'import echouait sur
+ * le sceau. Un fichier .txt n'a pas de limite de ce genre, et reste lisible
+ * et deplacable par le joueur. Le format est inchange : le fichier contient
+ * exactement la chaine de exportSaveString().
+ */
+
+/** Un fichier de sauvegarde fait quelques dizaines de Ko : au-dela, ce n'en
+ *  est pas un, et on evite de charger en memoire n'importe quoi. */
+const TAILLE_MAX_FICHIER = 5 * 1024 * 1024;
+
+const nomDuFichier = () => {
+  const d = new Date();
+  const p = (n) => String(n).padStart(2, "0");
+  return `elden-chill-sauvegarde-${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}.txt`;
+};
+
+/** Affiche un retour lisible sous les deux boutons. */
+const direTransfert = (message, ok) => {
+  const ligne = document.getElementById("save-transfer-status");
+  if (!ligne) return;
+  ligne.innerText = message;
+  ligne.classList.toggle("is-ok", ok === true);
+  ligne.classList.toggle("is-error", ok === false);
+};
+
+/*
+ * Chaque cause d'echec de openSave() a sa phrase.
+ *
+ * Un code de raison brut n'aide personne : "TAMPERED" ne dit pas au joueur que
+ * son code a ete tronque au copier-coller, ce qui est de loin le cas le plus
+ * frequent.
+ */
+const RAISONS_IMPORT = {
+  EMPTY: "Ce fichier est vide.",
+  TOO_BIG: "Ce fichier est bien trop gros pour etre une sauvegarde du jeu.",
+  UNREADABLE: "Impossible de lire ce fichier.",
+  MALFORMED:
+    "Ce fichier ne contient pas une sauvegarde valide. Choisissez le .txt exporte par le jeu.",
+  UNSUPPORTED_VERSION:
+    "Ce code vient d'une version du jeu trop ancienne pour etre relue.",
+  TAMPERED: "Le sceau ne correspond pas : le fichier a ete modifie ou abime.",
+  CORRUPT_PAYLOAD: "Le contenu du fichier est illisible.",
+  INCOMPATIBLE_VERSION:
+    "Cette sauvegarde vient d'une version incompatible du jeu.",
+};
+
+const exportSave = () => {
+  const code = exportSaveString();
+  const url = URL.createObjectURL(
+    new Blob([code], { type: "text/plain;charset=utf-8" }),
+  );
+  const lien = document.createElement("a");
+  lien.href = url;
+  lien.download = nomDuFichier();
+  document.body.appendChild(lien);
+  lien.click();
+  lien.remove();
+  // Laisse au navigateur le temps de lancer le telechargement.
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  direTransfert(
+    `Sauvegarde exportee dans ${lien.download}. Gardez ce fichier en lieu sur.`,
+    true,
+  );
+};
+
+/** Ouvre le selecteur de fichier ; la suite se joue dans importSaveFile. */
+const importSave = () => {
+  const entree = document.getElementById("save-file-input");
+  if (!entree) return;
+  // Vide la valeur : choisir deux fois le meme fichier doit relancer l'import.
+  entree.value = "";
+  entree.click();
+};
+
+const importSaveFile = async (entree) => {
+  const fichier = entree?.files?.[0];
+  if (!fichier) return;
+  if (fichier.size > TAILLE_MAX_FICHIER) {
+    direTransfert(RAISONS_IMPORT.TOO_BIG, false);
+    return;
+  }
+
+  let code;
+  try {
+    code = (await fichier.text()).trim();
+  } catch {
+    direTransfert(RAISONS_IMPORT.UNREADABLE, false);
+    return;
+  }
+  if (!code) {
+    direTransfert(RAISONS_IMPORT.EMPTY, false);
+    return;
+  }
+
+  // Un import ecrase la partie en cours : on demande confirmation, comme la
+  // reinitialisation.
+  if (
+    !(await dialogue.demander(
+      `Importer ${fichier.name} remplacera definitivement votre partie en cours. Continuer ?`,
+      { valider: "Importer", danger: true },
+    ))
+  ) {
+    return;
+  }
+
+  const resultat = importSaveString(code);
+  if (!resultat.ok) {
+    direTransfert(
+      RAISONS_IMPORT[resultat.reason] ||
+        `Import impossible (${resultat.reason}).`,
+      false,
+    );
+    return;
+  }
+
+  /*
+   * On recharge apres un import reussi.
+   *
+   * hydrate() remplace bien l'etat, mais plusieurs vues ne sont construites
+   * qu'au chargement : sans rechargement, l'ecran continuerait d'afficher
+   * l'ancienne partie par endroits. Meme raisonnement que pour la langue.
+   *
+   * importSaveString a deja ecrit la nouvelle sauvegarde, donc le
+   * beforeunload qui suit reecrit le meme etat : rien a suspendre ici.
+   */
+  direTransfert("Sauvegarde importee. Rechargement...", true);
+  window.setTimeout(() => window.location.reload(), 600);
+};
+
+window.exportSave = exportSave;
+window.importSave = importSave;
+window.importSaveFile = importSaveFile;
+
+// Un autre onglet a enregistre : celui-ci cesse d'ecrire pour ne pas effacer
+// la progression faite la-bas. Voir signalerEcritureExterne dans save.js.
+window.addEventListener("storage", (evenement) => {
+  if (!signalerEcritureExterne(evenement.key, evenement.newValue)) return;
+  afficherAvis(
+    "Le jeu est ouvert dans un autre onglet : cette page est en pause et n'enregistre plus rien. Rechargez-la pour reprendre ici.",
+    "danger",
+  );
+});
 
 window.addEventListener("beforeunload", () => {
   saveGame("beforeunload");

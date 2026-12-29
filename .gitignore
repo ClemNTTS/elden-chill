@@ -13,3 +13,6 @@ assets/sprites/scene/camp-preview.png
 # Caches Python des outils
 tools/__pycache__/
 __pycache__/
+
+# Sorties du pipeline de generation locale (ComfyUI), jamais des assets livres
+tmp/assetgen/

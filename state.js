@@ -1,15 +1,22 @@
 import { ITEM_SETS } from "./constants.js";
-import { getRebirthRuneBonus, getRebirthVigorMult } from "./rebirth.js";
 import { ITEMS } from "./item.js";
-import { applyPreparationStats } from "./systems.js";
+import {
+  getRebirthArmorMult,
+  getRebirthCritBonus,
+  getRebirthPenetrationBonus,
+  getRebirthResistBonus,
+  getRebirthRuneBonus,
+  getRebirthVigorMult,
+} from "./rebirth.js";
 import { DEFAULT_PLAYER_PROFILE } from "./shared/player-profile.js";
+import { applyPreparationStats } from "./systems.js";
 
 // Saved state
 export const DEFAULT_GAME_STATE = JSON.parse(
   JSON.stringify(DEFAULT_PLAYER_PROFILE),
 );
 
-export let gameState = JSON.parse(JSON.stringify(DEFAULT_GAME_STATE));
+export const gameState = JSON.parse(JSON.stringify(DEFAULT_GAME_STATE));
 
 // Non-saved, runtime state
 export const runtimeState = {
@@ -19,16 +26,45 @@ export const runtimeState = {
   playerCurrentHp: 0,
   currentCombatSession: 0,
   currentLoopCount: 0,
+  /*
+   * Reserve de Ferveur : la prime accumulee en enchainant les cycles.
+   *
+   * Elle vit dans runtimeState et NON dans gameState, volontairement : elle ne
+   * doit pas survivre a un rechargement de page. Une mise qu'on peut mettre a
+   * l'abri en fermant l'onglet ne serait plus une mise. Voir escalation.js.
+   */
+  ferveurBank: 0,
+  // Registre de l'expedition en cours et bilan a afficher : voir bilan.js.
+  bilan: null,
+  bilanEnAttente: null,
+  // Gain d'une absence, en attente d'affichage (hors-ligne.js).
+  retourHorsLigne: null,
   autoRestartDeaths: 0,
   ashUsesLeft: 0,
+  // Une cendre a-t-elle ete activee depuis le debut du cycle en cours ?
+  ashUsedThisLoop: false,
   ashIsPrimed: false,
   enemyIntent: null,
   combatFrozen: false,
   playerArmorDebuff: 0,
   nextAtkMultBonus: 1,
   nextNbAtkBonus: 0,
+  /*
+   * Total inflige par le joueur pendant son dernier tour d'attaques.
+   *
+   * Sert de reference aux afflictions qui tiquent HORS d'une attaque, la
+   * putrefaction en tete : elles se plafonnent par rapport au coup du joueur,
+   * comme la gelure et le fleau mortel le font deja avec `damage`, sauf
+   * qu'elles n'ont pas cette valeur sous la main au moment de leur tour.
+   * Remis a zero au debut de chaque tour du joueur.
+   */
+  degatsJoueurDuTour: 0,
   usedRenaissance: false,
   usedAbsolution: false,
+  // Voile des Endeuilles (MOURNER) et Bourse plombee (ECONOME) : chacune sa
+  // propre garde a un usage par combat/expedition, voir items/contracts.js.
+  voileUtilise: false,
+  avareUtilise: false,
   filterChanged: false,
   offlineSpeedMultiplier: 3, // default speed multiplier when using offline bank (reduced to x3)
 };
@@ -56,8 +92,32 @@ export function setGameState(newState) {
     }
   };
 
-  ["runes", "stats", "equipped", "ui", "preparation", "journal", "codex", "save", "rebirth", "automation"]
-    .forEach(mergeObject);
+  /*
+   * TOUTE cle d'objet du profil doit figurer ici.
+   *
+   * Cette liste est un filtre, pas une documentation : une cle oubliee n'est
+   * pas restauree, silencieusement. `contracts` et `loadouts` y manquaient, et
+   * le joueur perdait a CHAQUE rechargement son contrat en cours, ses compteurs
+   * et ses panoplies — sans le moindre message, puisque la sauvegarde sur
+   * disque, elle, les contenait bien.
+   *
+   * tests/etat-restaure.test.mjs echoue desormais si une cle du profil par
+   * defaut ne survit pas a setGameState.
+   */
+  [
+    "runes",
+    "stats",
+    "equipped",
+    "ui",
+    "preparation",
+    "journal",
+    "codex",
+    "save",
+    "rebirth",
+    "automation",
+    "contracts",
+    "suivi",
+  ].forEach(mergeObject);
 
   mergeObject("ashesOfWaruses");
 
@@ -65,6 +125,8 @@ export function setGameState(newState) {
   replaceArray("ennemyEffects");
   replaceArray("ashesOfWarOwned");
   replaceArray("order");
+  replaceArray("loadouts");
+  replaceArray("jalons");
 
   if ("equippedAsh" in newState) {
     gameState.equippedAsh = newState.equippedAsh ?? null;
@@ -88,24 +150,35 @@ export function setGameState(newState) {
 /*
  * Courbe d'attaques supplementaires de la dexterite.
  *
- * Elle est convexe, et ce n'est pas cosmetique. Les degats par tour valent
- * `attaques x force` : avec un diviseur lineaire, ce produit de deux termes
- * lineaires culmine mecaniquement au milieu du budget. Mesure faite avec
- * l'ancien diviseur de 40 — l'optimum tombait a 76 de dexterite, ce qui
- * rendait un investissement *principalement* en dexterite moins bon qu'un
- * demi-investissement. L'exact inverse de l'intention.
+ * Elle reste convexe, et ce n'est pas cosmetique : les degats par tour valent
+ * `attaques x force`, et avec une courbe lineaire ce produit de deux termes
+ * culmine au milieu du budget — l'optimum tombait a 76 de dexterite, ce qui
+ * rendait un investissement principalement en dexterite moins bon qu'un
+ * demi-investissement. L'exact inverse de l'intention. L'exposant reste donc
+ * au-dessus de 1, et l'optimum de repartition demeure a l'engagement complet.
  *
- * L'exposant deplace l'optimum a 112 sans toucher au pic (263 contre 270
- * degats par tour), affaiblit nettement la dexterite precoce (1,15 attaque a
- * 20 points contre 1,50 avant) et recompense enfin l'engagement complet
- * (5,97 attaques a 150 contre 4,75).
+ * MAIS 60 / 1,75 EN FAISAIT TROP. Les attaques multiplient les degats
+ * physiques quand la force et l'intelligence n'apportent qu'un additif : la
+ * dexterite n'etait pas en avance d'un cran, elle etait sur une autre courbe.
+ * Mesure a equipement optimal contre 250 d'armure, force ramenee a 1 :
+ *
+ *   avant   niveau 165 : force 1,00  dexterite 2,09  intelligence 0,66
+ *           niveau 220 : force 1,00  dexterite 2,78  intelligence 0,60
+ *
+ * L'ecart se CREUSAIT avec le niveau, parce que les attaques continuaient de
+ * monter (4,12 puis 6,20) pendant que les deux autres axes progressaient
+ * lineairement. Un ecart qui grandit n'est pas un desequilibre a corriger d'un
+ * coefficient, c'est une courbe a changer.
+ *
+ *   apres   niveau 165 : force 1,00  dexterite 1,15  intelligence 1,17
+ *           niveau 220 : force 1,00  dexterite 1,27  intelligence 0,85
  */
-export const DEX_ATTACK_DIVISOR = 60;
-export const DEX_ATTACK_EXPONENT = 1.75;
+export const DEX_ATTACK_DIVISOR = 95;
+export const DEX_ATTACK_EXPONENT = 1.25;
 
 /** Attaques supplementaires apportees par la dexterite, partie decimale incluse. */
 export const getDexExtraAttacks = (dexterity = 0) =>
-  Math.pow(Math.max(0, dexterity) / DEX_ATTACK_DIVISOR, DEX_ATTACK_EXPONENT);
+  (Math.max(0, dexterity) / DEX_ATTACK_DIVISOR) ** DEX_ATTACK_EXPONENT;
 
 /**
  * Rendement de l'intelligence.
@@ -124,21 +197,24 @@ export const INT_RUNE_CAP = 1.5;
  * ni la dexterite n'occupent — les deux voient leurs degats divises par
  * l'armure de la cible, qui monte a 620 en fin de parcours.
  *
- * Le coefficient est calibre pour la parite a budget plein contre une cible
- * d'armure moyenne : a 150 d'intelligence, 120 de degats magiques plus 14 de
- * physique derive, contre 150 pour un build force pur.
+ * Le coefficient vise la parite a budget plein contre une cible d'armure
+ * moyenne. A 0,6 il ne l'atteignait pas : l'intelligence plafonnait a 0,60 de
+ * ce que produit un build force, parce que la magie ne se lance qu'une fois
+ * par tour quand le physique est multiplie par les attaques. Le porter a 1,1
+ * la ramene dans la bande des deux autres axes — voir la mesure au-dessus de
+ * DEX_ATTACK_DIVISOR, les deux reglages ont ete calibres ensemble.
  *
  * La penetration en pourcentage a ete ecartee volontairement : les objets en
  * cumulent deja jusqu'a 0,9, et `armor` est clampe a 1 dans combat.js. Un
  * bonus de stat par-dessus aurait fait franchir 100% et multiplie les degats
  * par cent.
  */
-export const INT_MAGIC_PER_POINT = 0.6;
+export const INT_MAGIC_PER_POINT = 1.1;
 export const getMagicDamage = (intelligence = 0) =>
   Math.floor(Math.max(0, intelligence) * INT_MAGIC_PER_POINT);
 
 export function getEffectiveStats() {
-  let effStats = {
+  const effStats = {
     ...gameState.stats,
     attacksPerTurn: 1,
     extraAttackChance: 0,
@@ -157,6 +233,15 @@ export function getEffectiveStats() {
      */
     dodgeChance: 0,
     bossMitigation: 0,
+    /*
+     * Charognard toxique et Necromancien (voir status.js, POISON.onTurnStart) :
+     * trois leviers a zero par defaut, qui n'existent que par l'equipement.
+     * Sans le garde-fou, tout personnage qui pose du Poison — la Faucille de
+     * tier 1 comprise — heriterait gratuitement de ces mecaniques.
+     */
+    toxineParTic: false,
+    toxineSeuilReduit: false,
+    poisonLifesteal: 0,
     resistances: {
       poison: 0,
       gel: 0,
@@ -170,7 +255,7 @@ export function getEffectiveStats() {
       const itemId = gameState.equipped[slotType];
       const itemData = ITEMS[itemId];
 
-      if (itemData && itemData[type]) {
+      if (itemData?.[type]) {
         const invItem = gameState.inventory.find((i) => i.id === itemId);
         const level = invItem ? invItem.level : 1;
         itemData[type](effStats, level);
@@ -199,10 +284,10 @@ export function getEffectiveStats() {
   Object.keys(setCounts).forEach((setName) => {
     const count = setCounts[setName];
     const setDef = ITEM_SETS[setName];
-    if (setDef && setDef.bonuses) {
+    if (setDef?.bonuses) {
       // On applique chaque palier atteint (ex: bonus de 2 pièces, puis de 3)
       for (let i = 1; i <= count; i++) {
-        if (setDef.bonuses[i] && setDef.bonuses[i].effect) {
+        if (setDef.bonuses[i]?.effect) {
           setDef.bonuses[i].effect(effStats);
         }
       }
@@ -240,7 +325,9 @@ export function getEffectiveStats() {
    * blindees de fin de parcours. Sur la force de BASE, comme les attaques de
    * dexterite, pour ne pas recreer une boucle avec les objets.
    */
-  effStats.flatDamagePenetration += Math.floor((gameState.stats.strength || 0) / 1.3);
+  effStats.flatDamagePenetration += Math.floor(
+    (gameState.stats.strength || 0) / 1.3,
+  );
 
   /*
    * Levier propre a la VIGUEUR : mitigation des boss.
@@ -271,6 +358,14 @@ export function getEffectiveStats() {
   // Noeud "Sang endurci" : applique apres les objets pour qu'il les amplifie,
   // et avant l'arrondi final pour ne pas perdre les decimales.
   effStats.vigor *= getRebirthVigorMult();
+  // "Ecorce de l'Arbre" et "Oeil du traqueur", meme place et meme raison.
+  effStats.armor *= getRebirthArmorMult();
+  effStats.critChance += getRebirthCritBonus();
+  // "Brise-Armure" et "Peau de tempete".
+  effStats.percentDamagePenetration += getRebirthPenetrationBonus();
+  for (const cle of Object.keys(effStats.resistances)) {
+    effStats.resistances[cle] += getRebirthResistBonus();
+  }
 
   /*
    * Sur la dexterite de BASE, pas l'effective.

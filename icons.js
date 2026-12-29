@@ -11,20 +11,40 @@
 // Les coordonnees sont [colonne, ligne], relevees a la main sur les planches.
 // Pour en changer une, ouvrir la planche concernee et compter les cellules.
 
-import { ITEMS } from "./item.js";
 import { ITEM_TYPES } from "./constants.js";
+import { ITEMS } from "./item.js";
 
 export const ICON_CELL = 16;
 
 /** Grille de chaque planche, en cellules. */
 export const ATLASES = {
-  weaponsBronze: { src: "assets/sprites/atlas/weapons-bronze.png", cols: 24, rows: 20 },
-  weaponsIron: { src: "assets/sprites/atlas/weapons-iron.png", cols: 24, rows: 20 },
-  weaponsSteel: { src: "assets/sprites/atlas/weapons-steel.png", cols: 24, rows: 20 },
-  weaponsGold: { src: "assets/sprites/atlas/weapons-gold.png", cols: 24, rows: 20 },
+  weaponsBronze: {
+    src: "assets/sprites/atlas/weapons-bronze.png",
+    cols: 24,
+    rows: 20,
+  },
+  weaponsIron: {
+    src: "assets/sprites/atlas/weapons-iron.png",
+    cols: 24,
+    rows: 20,
+  },
+  weaponsSteel: {
+    src: "assets/sprites/atlas/weapons-steel.png",
+    cols: 24,
+    rows: 20,
+  },
+  weaponsGold: {
+    src: "assets/sprites/atlas/weapons-gold.png",
+    cols: 24,
+    rows: 20,
+  },
   armours: { src: "assets/sprites/atlas/armours.png", cols: 9, rows: 19 },
   books: { src: "assets/sprites/atlas/books.png", cols: 14, rows: 12 },
-  accessories: { src: "assets/sprites/atlas/accessories.png", cols: 8, rows: 7 },
+  accessories: {
+    src: "assets/sprites/atlas/accessories.png",
+    cols: 8,
+    rows: 8,
+  },
   ui: { src: "assets/sprites/atlas/ui.png", cols: 6, rows: 3 },
   emblems: { src: "assets/sprites/atlas/emblems.png", cols: 6, rows: 2 },
   /*
@@ -34,7 +54,11 @@ export const ATLASES = {
    * pixel art que les accessoires — pas un SVG, qui serait la seule image
    * lisse au milieu de 164 icones.
    */
-  armourExtras: { src: "assets/sprites/atlas/armour-extras.png", cols: 2, rows: 1 },
+  armourExtras: {
+    src: "assets/sprites/atlas/armour-extras.png",
+    cols: 2,
+    rows: 1,
+  },
 };
 
 /**
@@ -45,7 +69,7 @@ const WEAPON_TIERS = [
   { maxLevel: 2, atlas: "weaponsBronze" },
   { maxLevel: 5, atlas: "weaponsIron" },
   { maxLevel: 8, atlas: "weaponsSteel" },
-  { maxLevel: Infinity, atlas: "weaponsGold" },
+  { maxLevel: Number.POSITIVE_INFINITY, atlas: "weaponsGold" },
 ];
 
 const weaponAtlasForLevel = (level) =>
@@ -108,6 +132,7 @@ const WEAPON_CELLS = {
   gelmir_dragon_fang: [14, 8],
   giant_breaker_maul: [5, 19],
   azula_black_censer: [4, 11],
+  carrion_scythe: [15, 14],
 };
 
 /* ------------------------------------------------------------------ */
@@ -162,6 +187,8 @@ const ARMOUR_CELLS = {
   mercury_breastplate: [5, 8],
   rootbound_plate: [3, 17],
   rotbloom_mail: [1, 18],
+  gravewarden_cloak: [5, 17],
+  plague_hide_armor: [6, 17],
 };
 
 /* ------------------------------------------------------------------ */
@@ -184,6 +211,7 @@ const ACCESSORY_CELLS = {
   ashen_capital_seal: [5, 6],
   scarlet_bloom_charm: [6, 6],
   golden_order_seal: [7, 6],
+  plague_amulet: [0, 7],
   rune_fragment: [0, 0],
   crimson_amber: [1, 0],
   scholars_ring: [2, 0],
@@ -260,6 +288,19 @@ const ASH_CELLS = {
   colossus_roar: [4, 8],
   astral_shatter: [12, 10],
   rootward_vow: [8, 11],
+
+  /* Cendres de fin de partie. Cellules libres de la planche, verifiees par
+     tools/audit-icones-doublons.mjs : aucune n'est reprise d'une autre. */
+  order_decree: [2, 11],
+  death_seal: [5, 9],
+  broken_echo: [7, 7],
+  miquella_tear: [9, 10],
+  ashen_oath: [0, 11],
+  beast_roar: [13, 9],
+  blade_dance: [12, 6],
+  comet_azur: [2, 7],
+  elphael_sting: [5, 11],
+  jar_vessel: [11, 10],
 };
 
 /* ------------------------------------------------------------------ */
@@ -287,6 +328,7 @@ const STATUS_CELLS = {
   MADNESS: [0, 2],
   DEATH_BLIGHT: [1, 2],
   SLEEP: [2, 2],
+  TOXIN: [4, 2],
 };
 
 const MISC_CELLS = {
@@ -326,7 +368,11 @@ export const getItemIcon = (itemId, level = 1) => {
   if (!itemId) return null;
 
   if (itemId === "fists") {
-    return { atlas: FISTS_ICON.atlas, col: FISTS_ICON.cell[0], row: FISTS_ICON.cell[1] };
+    return {
+      atlas: FISTS_ICON.atlas,
+      col: FISTS_ICON.cell[0],
+      row: FISTS_ICON.cell[1],
+    };
   }
 
   const item = ITEMS[itemId];
@@ -457,7 +503,11 @@ export const auditIcons = () => {
     }
     const atlas = ATLASES[icon.atlas];
     if (icon.col >= atlas.cols || icon.row >= atlas.rows) {
-      outOfBounds.push({ id: itemId, ...icon, atlasSize: [atlas.cols, atlas.rows] });
+      outOfBounds.push({
+        id: itemId,
+        ...icon,
+        atlasSize: [atlas.cols, atlas.rows],
+      });
     }
   });
 

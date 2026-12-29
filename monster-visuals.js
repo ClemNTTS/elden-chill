@@ -22,21 +22,73 @@ import { MONSTERS } from "./monster.js";
  * et ca garantit une palette coherente quelle que soit la planche d'origine.
  */
 export const TINTS = {
-  ash: { dark: [0x2a, 0x28, 0x24], mid: [0x5e, 0x59, 0x4e], light: [0x9d, 0x95, 0x82] },
-  crimson: { dark: [0x38, 0x10, 0x12], mid: [0x7e, 0x22, 0x22], light: [0xc0, 0x53, 0x45] },
-  rot: { dark: [0x2b, 0x30, 0x0e], mid: [0x63, 0x6d, 0x1d], light: [0xa8, 0xb2, 0x40] },
-  gold: { dark: [0x3d, 0x2c, 0x0d], mid: [0x8c, 0x67, 0x1d], light: [0xd8, 0xb2, 0x50] },
-  frost: { dark: [0x18, 0x33, 0x3c], mid: [0x3c, 0x76, 0x84], light: [0x8f, 0xc7, 0xd4] },
-  glint: { dark: [0x1c, 0x25, 0x48], mid: [0x3f, 0x53, 0x93], light: [0x88, 0x9d, 0xdd] },
-  silver: { dark: [0x33, 0x36, 0x3b], mid: [0x74, 0x7b, 0x84], light: [0xc6, 0xcd, 0xd6] },
-  verdant: { dark: [0x20, 0x30, 0x1c], mid: [0x4a, 0x68, 0x3a], light: [0x8c, 0xac, 0x68] },
-  ember: { dark: [0x40, 0x1a, 0x0a], mid: [0x93, 0x42, 0x14], light: [0xe0, 0x8b, 0x3a] },
+  ash: {
+    dark: [0x2a, 0x28, 0x24],
+    mid: [0x5e, 0x59, 0x4e],
+    light: [0x9d, 0x95, 0x82],
+  },
+  crimson: {
+    dark: [0x38, 0x10, 0x12],
+    mid: [0x7e, 0x22, 0x22],
+    light: [0xc0, 0x53, 0x45],
+  },
+  rot: {
+    dark: [0x2b, 0x30, 0x0e],
+    mid: [0x63, 0x6d, 0x1d],
+    light: [0xa8, 0xb2, 0x40],
+  },
+  gold: {
+    dark: [0x3d, 0x2c, 0x0d],
+    mid: [0x8c, 0x67, 0x1d],
+    light: [0xd8, 0xb2, 0x50],
+  },
+  frost: {
+    dark: [0x18, 0x33, 0x3c],
+    mid: [0x3c, 0x76, 0x84],
+    light: [0x8f, 0xc7, 0xd4],
+  },
+  glint: {
+    dark: [0x1c, 0x25, 0x48],
+    mid: [0x3f, 0x53, 0x93],
+    light: [0x88, 0x9d, 0xdd],
+  },
+  silver: {
+    dark: [0x33, 0x36, 0x3b],
+    mid: [0x74, 0x7b, 0x84],
+    light: [0xc6, 0xcd, 0xd6],
+  },
+  verdant: {
+    dark: [0x20, 0x30, 0x1c],
+    mid: [0x4a, 0x68, 0x3a],
+    light: [0x8c, 0xac, 0x68],
+  },
+  ember: {
+    dark: [0x40, 0x1a, 0x0a],
+    mid: [0x93, 0x42, 0x14],
+    light: [0xe0, 0x8b, 0x3a],
+  },
   // Ajoutees pour les 14 biomes de la version complete : neuf rampes ne
   // suffisaient plus a separer 184 creatures.
-  bloom: { dark: [0x4a, 0x12, 0x24], mid: [0x9c, 0x2b, 0x45], light: [0xe0, 0x6c, 0x84] },
-  bone: { dark: [0x4a, 0x44, 0x36], mid: [0x8f, 0x85, 0x70], light: [0xd8, 0xcf, 0xb6] },
-  void: { dark: [0x1e, 0x14, 0x33], mid: [0x45, 0x2e, 0x70], light: [0x8a, 0x6c, 0xc4] },
-  radiant: { dark: [0x5c, 0x4c, 0x1a], mid: [0xb8, 0x9c, 0x3c], light: [0xf5, 0xe4, 0x9a] },
+  bloom: {
+    dark: [0x4a, 0x12, 0x24],
+    mid: [0x9c, 0x2b, 0x45],
+    light: [0xe0, 0x6c, 0x84],
+  },
+  bone: {
+    dark: [0x4a, 0x44, 0x36],
+    mid: [0x8f, 0x85, 0x70],
+    light: [0xd8, 0xcf, 0xb6],
+  },
+  void: {
+    dark: [0x1e, 0x14, 0x33],
+    mid: [0x45, 0x2e, 0x70],
+    light: [0x8a, 0x6c, 0xc4],
+  },
+  radiant: {
+    dark: [0x5c, 0x4c, 0x1a],
+    mid: [0xb8, 0x9c, 0x3c],
+    light: [0xf5, 0xe4, 0x9a],
+  },
 };
 
 /* ------------------------------------------------------------------ */
@@ -57,7 +109,7 @@ const VISUALS = {
   wolf1: ["bete", "ash"],
   wolf2: ["bete", "ash"],
   white_wolf: ["bete", "silver"],
-  runeBear1: ["bete", "gold"],
+  runeBear1: ["sanglier", "gold"],
   beastman1: ["demon", "ash"],
   troll1_boss: ["troll1_boss", "verdant"],
   troll1_duo: ["geant", "verdant"],
@@ -68,7 +120,7 @@ const VISUALS = {
   crucible_knight1: ["chevalier", "gold"],
   margit: ["margit", "gold"],
   noble_sword: ["humanoide", "glint"],
-  giant_crab: ["insecte", "verdant"],
+  giant_crab: ["crabe", "verdant"],
   noble_mage: ["mage", "glint"],
   limgrave_dragon: ["limgrave_dragon", "ember"],
   // --- Valorage / Chimeres ----------------------------------------
@@ -102,7 +154,7 @@ const VISUALS = {
   // --- Liurnia ----------------------------------------------------
   clayman: ["construct", "ash"],
   raya_sorcerer: ["mage", "glint"],
-  giant_lobster: ["insecte", "crimson"],
+  giant_lobster: ["crabe", "crimson"],
   red_wolf_radagon: ["red_wolf_radagon", "crimson"],
   bell_bearing_hunter_liurnia: ["bell_bearing_hunter_liurnia", "glint"],
   carian_knight_bols: ["carian_knight_bols", "frost"],
@@ -162,7 +214,7 @@ const VISUALS = {
   astel_bud: ["astel_bud", "glint"],
   // --- Gelmir / Azula ---------------------------------------------
   gelmir_hexmage: ["mage", "ember"],
-  serpent_inquisitor: ["humanoide", "ember"],
+  serpent_inquisitor: ["lamie", "ember"],
   giant_fire_disciple: ["geant", "ember"],
   icy_colossus: ["geant", "frost"],
   fire_giant_shard: ["geant", "ember"],
@@ -210,11 +262,11 @@ const VISUALS = {
   // --- Version complete : 14 biomes ------------------------------
   // Les boss reutilisent une planche de boss existante avec une teinte et un
   // embleme distincts. Ceux qui meriteraient une planche dediee sont listes
-  // dans GEMINI.md.
+  // dans CLAUDE.md.
   dominula_celebrant: ["humanoide_aile_dansant", "bloom"],
   dominula_drummer: ["humanoide_aile_dansant", "ember"],
   dominula_maypole_dancer: ["humanoide_aile_dansant", "bloom"],
-  godskin_apostle: ["godskin_apostle", "bone"] ,
+  godskin_apostle: ["godskin_apostle", "bone"],
 
   shaded_sentry: ["chevalier_lourd_hallebarde", "verdant"],
   shaded_poison_hound: ["bete_quadrupede_rampante", "verdant"],
@@ -281,6 +333,12 @@ const VISUALS = {
   evergaol_astel: ["evergaol_astel", "void"],
   evergaol_ancient_dragon: ["dragon", "radiant"],
   evergaol_nameless_champion: ["evergaol_nameless_champion", "silver"],
+
+  // Marais de la Charogne
+  carrion_marsh_queen: ["carrion_marsh_queen", "rot"],
+  marsh_carrion_crow: ["volant", "rot"],
+  marsh_bloated_ghoul: ["mortvivant", "rot"],
+  marsh_plague_matriarch: ["mortvivant", "rot"],
 };
 
 /* ------------------------------------------------------------------ */
@@ -375,8 +433,18 @@ const EMBLEMS = {
 };
 
 export const EMBLEM_NAMES = [
-  "crown", "spore", "blood", "crystal", "flame", "frost",
-  "eye", "feather", "moon", "claw", "chain", "star",
+  "crown",
+  "spore",
+  "blood",
+  "crystal",
+  "flame",
+  "frost",
+  "eye",
+  "feather",
+  "moon",
+  "claw",
+  "chain",
+  "star",
 ];
 
 /** Repli quand un monstre n'a pas encore d'entree. */
@@ -451,7 +519,9 @@ export const auditMonsterVisuals = (knownArchetypes = []) => {
     if (!monster) return;
     const key = `${archetype}/${tint}/${tierOf(monster)}`;
     if (!buckets.has(key)) buckets.set(key, []);
-    buckets.get(key).push({ id, name: monster.name, emblem: EMBLEMS[id] || null });
+    buckets
+      .get(key)
+      .push({ id, name: monster.name, emblem: EMBLEMS[id] || null });
   });
 
   const unresolved = [];

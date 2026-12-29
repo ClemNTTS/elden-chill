@@ -37,7 +37,10 @@ export const LANDS_MONSTERS = {
       // premier est le bon reflexe, et c'est tout le propos du biome.
       enemy._beat = (enemy._beat || 0) + 1;
       if (enemy._beat % 2 === 1) {
-        return { msg: "Le tambour redouble : la danse s'emballe.", skipAttack: true };
+        return {
+          msg: "Le tambour redouble : la danse s'emballe.",
+          skipAttack: true,
+        };
       }
       return { dmgMult: 1.5, msg: "Le tambour frappe en mesure." };
     },
@@ -63,16 +66,20 @@ export const LANDS_MONSTERS = {
     armor: 230,
     runes: 42000,
     isBoss: true,
-    specificStats: { attacksPerTurn: 2, splashDamage: 45 },
+    specificStats: { attacksPerTurn: 2 },
     onHitEffect: { id: "BLEED", duration: 3, chance: 0.32 },
     hasSecondPhase: true,
     thresholdForPhase2: 0.5,
-    flavorTextPhase2: "L'apotre deroule son corps comme une lanière et cesse de viser.",
+    flavorTextPhase2:
+      "L'apotre deroule son corps comme une lanière et cesse de viser.",
     effectsPhase2: { id: "MADNESS", duration: 4, chance: 0.45 },
     onTurnAction: (enemy) => {
       enemy._p = (enemy._p || 0) + 1;
       if (enemy._p % 3 === 0) {
-        return { dmgMult: 2.0, msg: "L'apotre s'etire sur toute la place et fauche." };
+        return {
+          dmgMult: 2.0,
+          msg: "L'apotre s'etire sur toute la place et fauche.",
+        };
       }
       return { msg: "L'apotre avance en glissant, faux basse." };
     },
@@ -114,9 +121,15 @@ export const LANDS_MONSTERS = {
       enemy._thorn = (enemy._thorn || 0) + 1;
       if (enemy._thorn % 3 === 0) {
         enemy.armor += 30;
-        return { msg: "Les ronces se referment sur son armure.", skipAttack: true };
+        return {
+          msg: "Les ronces se referment sur son armure.",
+          skipAttack: true,
+        };
       }
-      return { dmgMult: 1.35, msg: "Le rejeton fouette de ses lianes barbelees." };
+      return {
+        dmgMult: 1.35,
+        msg: "Le rejeton fouette de ses lianes barbelees.",
+      };
     },
   },
   elemer_briar: {
@@ -126,7 +139,7 @@ export const LANDS_MONSTERS = {
     armor: 265,
     runes: 53000,
     isBoss: true,
-    specificStats: { attacksPerTurn: 1, splashDamage: 55 },
+    specificStats: { attacksPerTurn: 1 },
     onHitEffect: { id: "THORNS", duration: 3, chance: 0.4 },
     hasSecondPhase: true,
     thresholdForPhase2: 0.45,
@@ -137,10 +150,16 @@ export const LANDS_MONSTERS = {
       // pour le joueur, mais le suivant fait mal.
       enemy._p = (enemy._p || 0) + 1;
       if (enemy._p % 3 === 1) {
-        return { msg: "Elemer disparait dans un tourbillon de ronces.", skipAttack: true };
+        return {
+          msg: "Elemer disparait dans un tourbillon de ronces.",
+          skipAttack: true,
+        };
       }
       if (enemy._p % 3 === 2) {
-        return { dmgMult: 2.2, msg: "Il reapparait derriere vous, lame en avant." };
+        return {
+          dmgMult: 2.2,
+          msg: "Il reapparait derriere vous, lame en avant.",
+        };
       }
       return { msg: "Elemer croise sa lame et la vôtre." };
     },
@@ -149,8 +168,8 @@ export const LANDS_MONSTERS = {
   /* ============ MANOIR DU VOLCAN (ch. VII) ============ */
   volcano_manservant: {
     name: "Serviteur du Manoir",
-    hp: 2400,
-    atk: 125,
+    hp: 862,
+    atk: 46,
     armor: 205,
     runes: 18500,
     specificStats: { attacksPerTurn: 1 },
@@ -158,8 +177,8 @@ export const LANDS_MONSTERS = {
   },
   volcano_abductor: {
     name: "Vierge Ravisseuse",
-    hp: 2600,
-    atk: 118,
+    hp: 934,
+    atk: 43,
     armor: 245,
     runes: 20000,
     specificStats: { attacksPerTurn: 1 },
@@ -167,15 +186,18 @@ export const LANDS_MONSTERS = {
     onTurnAction: (enemy) => {
       enemy._grip = (enemy._grip || 0) + 1;
       if (enemy._grip % 4 === 0) {
-        return { dmgMult: 2.4, msg: "La Ravisseuse vous enserre et vous broie." };
+        return {
+          dmgMult: 2.4,
+          msg: "La Ravisseuse vous enserre et vous broie.",
+        };
       }
       return { msg: "La Ravisseuse tourne sur ses roues." };
     },
   },
   volcano_iron_virgin: {
     name: "Vierge de Fer",
-    hp: 2900,
-    atk: 140,
+    hp: 3741,
+    atk: 181,
     armor: 280,
     runes: 22000,
     isRare: true,
@@ -187,27 +209,50 @@ export const LANDS_MONSTERS = {
     ],
   },
   godskin_noble: {
+    comportementsPhase2: ["regeneration"],
+    phaseRegen: 0.05,
     name: "Noble Godskin",
-    hp: 16500,
-    atk: 169,
-    armor: 235,
+    hp: 9196,
+    atk: 95,
+    armor: 223,
     runes: 87000,
     isBoss: true,
-    specificStats: { attacksPerTurn: 1, splashDamage: 90 },
+    specificStats: { attacksPerTurn: 1 },
     onHitEffect: { id: "BLEED", duration: 3, chance: 0.36 },
     hasSecondPhase: true,
     thresholdForPhase2: 0.5,
     flavorTextPhase2: "Le Noble se gonfle et cesse de toucher le sol.",
     effectsPhase2: { id: "STUN", duration: 2, chance: 0.3 },
+    /*
+     * Il roule : un tour d'elan, puis un ecrasement.
+     *
+     * L'ancienne version prenait DEUX tours d'elan pour un cycle de quatre.
+     * Sa cadence effective tombait a 0,95 — moins qu'un boss sans mecanique du
+     * tout, le plus faible des douze boss scriptes du jeu. Un joueur de niveau
+     * 185 terminait le Manoir du Volcan a 95% de ses points de vie et disait,
+     * a juste titre : « le boss est faible, ou alors je n'ai pas compris son
+     * action. »
+     *
+     * Les deux a la fois. Une fenetre de deux tours sans danger n'est pas une
+     * fenetre, c'est une pause : il n'y a rien a esquiver, rien a preparer, et
+     * le coup qui suit ne rattrape pas ce qui n'a pas ete inflige. Un tour
+     * d'elan sur trois porte la cadence a 1,33, dans la bande de ses pairs
+     * (Rykard 1,27, Chateau Sol 1,07, Farum Azula 1,25), et rend l'elan lisible
+     * parce qu'il est suivi de l'ecrasement au tour d'apres, pas deux plus loin.
+     */
     onTurnAction: (enemy) => {
-      // Il roule : deux tours sans degats, puis un ecrasement. Le rythme est
-      // volontairement long pour recompenser les cendres a fenetre.
       enemy._p = (enemy._p || 0) + 1;
-      if (enemy._p % 4 === 1 || enemy._p % 4 === 2) {
-        return { msg: "Le Noble se replie en boule et prend de la vitesse.", skipAttack: true };
+      if (enemy._p % 3 === 1) {
+        return {
+          msg: "Le Noble se replie en boule et prend de la vitesse.",
+          skipAttack: true,
+        };
       }
-      if (enemy._p % 4 === 3) {
-        return { dmgMult: 2.8, msg: "La masse du Noble s'abat de tout son poids." };
+      if (enemy._p % 3 === 2) {
+        return {
+          dmgMult: 3,
+          msg: "La masse du Noble s'abat de tout son poids.",
+        };
       }
       return { msg: "Le Noble se redresse en soufflant." };
     },
@@ -216,8 +261,8 @@ export const LANDS_MONSTERS = {
   /* ============ ANTRE DE RYKARD (ch. VII) ============ */
   rykard_serpent_spawn: {
     name: "Rejeton serpentin",
-    hp: 2985,
-    atk: 155,
+    hp: 1057,
+    atk: 55,
     armor: 210,
     runes: 23000,
     specificStats: { attacksPerTurn: 2 },
@@ -225,8 +270,8 @@ export const LANDS_MONSTERS = {
   },
   rykard_devoured: {
     name: "Devore du banquet",
-    hp: 3100,
-    atk: 148,
+    hp: 1098,
+    atk: 52,
     armor: 190,
     runes: 23800,
     specificStats: { attacksPerTurn: 1 },
@@ -234,12 +279,12 @@ export const LANDS_MONSTERS = {
   },
   rykard_blasphemous_priest: {
     name: "Pretre blasphematoire",
-    hp: 3600,
-    atk: 174,
+    hp: 3456,
+    atk: 166,
     armor: 250,
     runes: 27400,
     isRare: true,
-    specificStats: { attacksPerTurn: 1, splashDamage: 60 },
+    specificStats: { attacksPerTurn: 1 },
     onHitEffect: { id: "BURN", duration: 4, chance: 0.44 },
     drops: [
       { id: "blasphemous_chalice", chance: 0.34 },
@@ -247,13 +292,15 @@ export const LANDS_MONSTERS = {
     ],
   },
   rykard_lord_blasphemy: {
+    comportementsPhase2: ["drain", "malediction"],
+    phaseMalediction: { id: "BURN", duration: 3 },
     name: "Rykard, Seigneur de la Blasphemie",
-    hp: 20500,
-    atk: 209,
-    armor: 255,
+    hp: 6626,
+    atk: 67,
+    armor: 229,
     runes: 109000,
     isBoss: true,
-    specificStats: { attacksPerTurn: 1, splashDamage: 130 },
+    specificStats: { attacksPerTurn: 1 },
     onHitEffect: { id: "BURN", duration: 4, chance: 0.46 },
     hasSecondPhase: true,
     thresholdForPhase2: 0.5,
@@ -269,7 +316,10 @@ export const LANDS_MONSTERS = {
         return { msg: `Le serpent devore un fidele et regagne ${heal} PV.` };
       }
       if (enemy._p % 4 === 2) {
-        return { dmgMult: 2.1, msg: "Une vague de magma remonte le long de la fosse." };
+        return {
+          dmgMult: 2.1,
+          msg: "Une vague de magma remonte le long de la fosse.",
+        };
       }
       return { msg: "Rykard fait tournoyer le Mangeur de Dieux." };
     },
@@ -278,8 +328,8 @@ export const LANDS_MONSTERS = {
   /* ============ TOUR DIVINE (ch. VIII) ============ */
   divine_tower_watch: {
     name: "Garde de la Tour",
-    hp: 3990,
-    atk: 207,
+    hp: 2178,
+    atk: 113,
     armor: 250,
     runes: 30700,
     specificStats: { attacksPerTurn: 1 },
@@ -287,8 +337,8 @@ export const LANDS_MONSTERS = {
   },
   divine_tower_oracle: {
     name: "Oracle scelle",
-    hp: 3800,
-    atk: 215,
+    hp: 2075,
+    atk: 116,
     armor: 195,
     runes: 29300,
     specificStats: { attacksPerTurn: 2 },
@@ -296,8 +346,8 @@ export const LANDS_MONSTERS = {
   },
   divine_tower_gargoyle: {
     name: "Gargouille de la Tour",
-    hp: 4800,
-    atk: 232,
+    hp: 4032,
+    atk: 194,
     armor: 285,
     runes: 36500,
     isRare: true,
@@ -310,12 +360,12 @@ export const LANDS_MONSTERS = {
   },
   divine_tower_keeper: {
     name: "Gardien de la Tour Divine",
-    hp: 27000,
-    atk: 279,
+    hp: 18164,
+    atk: 188,
     armor: 270,
     runes: 143000,
     isBoss: true,
-    specificStats: { attacksPerTurn: 1, splashDamage: 110 },
+    specificStats: { attacksPerTurn: 1 },
     onHitEffect: { id: "STUN", duration: 1, chance: 0.3 },
     hasSecondPhase: true,
     thresholdForPhase2: 0.5,
@@ -325,7 +375,10 @@ export const LANDS_MONSTERS = {
       enemy._p = (enemy._p || 0) + 1;
       if (enemy._p % 3 === 1) {
         enemy.armor += 45;
-        return { msg: "Le Gardien plante sa lance et se scelle.", skipAttack: true };
+        return {
+          msg: "Le Gardien plante sa lance et se scelle.",
+          skipAttack: true,
+        };
       }
       enemy.armor = Math.max(270, enemy.armor - 45);
       return { dmgMult: 1.7, msg: "Le Gardien libere une onde de sceau." };
@@ -335,8 +388,8 @@ export const LANDS_MONSTERS = {
   /* ============ CHATEAU SOL (ch. VIII) ============ */
   sol_banished_knight: {
     name: "Chevalier banni de Sol",
-    hp: 4400,
-    atk: 229,
+    hp: 1320,
+    atk: 69,
     armor: 275,
     runes: 33900,
     specificStats: { attacksPerTurn: 1 },
@@ -344,8 +397,8 @@ export const LANDS_MONSTERS = {
   },
   sol_night_stalker: {
     name: "Rodeur de la nuit",
-    hp: 4200,
-    atk: 240,
+    hp: 1260,
+    atk: 72,
     armor: 190,
     runes: 32300,
     specificStats: { attacksPerTurn: 2 },
@@ -353,8 +406,8 @@ export const LANDS_MONSTERS = {
   },
   sol_eochaid_wraith: {
     name: "Spectre d'Eochaid",
-    hp: 5300,
-    atk: 256,
+    hp: 3445,
+    atk: 166,
     armor: 260,
     runes: 40300,
     isRare: true,
@@ -367,16 +420,17 @@ export const LANDS_MONSTERS = {
   },
   commander_niall: {
     name: "Commandant Niall",
-    hp: 30000,
-    atk: 309,
+    hp: 12000,
+    atk: 124,
     armor: 280,
     runes: 159000,
     isBoss: true,
-    specificStats: { attacksPerTurn: 1, splashDamage: 120 },
+    specificStats: { attacksPerTurn: 1 },
     onHitEffect: { id: "FROSTBITE", duration: 3, chance: 0.4 },
     hasSecondPhase: true,
     thresholdForPhase2: 0.6,
-    flavorTextPhase2: "Niall congedie ses spectres et avance seul, sans sa jambe.",
+    flavorTextPhase2:
+      "Niall congedie ses spectres et avance seul, sans sa jambe.",
     effectsPhase2: { id: "SLEEP", duration: 2, chance: 0.3 },
     onTurnAction: (enemy) => {
       // Il invoque : deux tours ou il ne frappe pas mais gagne de l'armure,
@@ -385,11 +439,17 @@ export const LANDS_MONSTERS = {
       enemy._p = (enemy._p || 0) + 1;
       if (enemy._p % 4 === 1) {
         enemy.armor += 40;
-        return { msg: "Niall appelle deux spectres a ses cotes.", skipAttack: true };
+        return {
+          msg: "Niall appelle deux spectres a ses cotes.",
+          skipAttack: true,
+        };
       }
       if (enemy._p % 4 === 3) {
         enemy.armor = Math.max(280, enemy.armor - 40);
-        return { dmgMult: 2.3, msg: "Niall charge, hallebarde chargee de givre." };
+        return {
+          dmgMult: 2.3,
+          msg: "Niall charge, hallebarde chargee de givre.",
+        };
       }
       return { msg: "Niall progresse d'un pas lourd." };
     },
@@ -398,8 +458,8 @@ export const LANDS_MONSTERS = {
   /* ============ CATACOMBES DES GEANTS (ch. VIII) ============ */
   catacomb_ember_shade: {
     name: "Ombre des braises",
-    hp: 4600,
-    atk: 239,
+    hp: 2134,
+    atk: 110,
     armor: 200,
     runes: 35400,
     specificStats: { attacksPerTurn: 2 },
@@ -407,8 +467,8 @@ export const LANDS_MONSTERS = {
   },
   catacomb_grave_giant: {
     name: "Geant des tombes",
-    hp: 4900,
-    atk: 232,
+    hp: 2272,
+    atk: 107,
     armor: 265,
     runes: 37700,
     specificStats: { attacksPerTurn: 1 },
@@ -416,8 +476,8 @@ export const LANDS_MONSTERS = {
   },
   catacomb_ancient_hero: {
     name: "Heros ancien de Zamor",
-    hp: 5500,
-    atk: 268,
+    hp: 8525,
+    atk: 415,
     armor: 275,
     runes: 41800,
     isRare: true,
@@ -430,21 +490,25 @@ export const LANDS_MONSTERS = {
   },
   catacomb_burnt_spirit: {
     name: "Esprit d'Arbre calcine",
-    hp: 31500,
-    atk: 323,
+    hp: 13406,
+    atk: 138,
     armor: 250,
     runes: 167000,
     isBoss: true,
-    specificStats: { attacksPerTurn: 1, splashDamage: 140 },
+    specificStats: { attacksPerTurn: 1 },
     onHitEffect: { id: "BURN", duration: 4, chance: 0.48 },
     hasSecondPhase: true,
     thresholdForPhase2: 0.5,
-    flavorTextPhase2: "L'ecorce se fend et laisse voir le brasier qu'elle contenait.",
+    flavorTextPhase2:
+      "L'ecorce se fend et laisse voir le brasier qu'elle contenait.",
     effectsPhase2: { id: "BURN", duration: 5, chance: 0.62 },
     onTurnAction: (enemy) => {
       enemy._p = (enemy._p || 0) + 1;
       if (enemy._p % 3 === 0) {
-        return { dmgMult: 2.4, msg: "L'esprit s'effondre sur vous de toute sa hauteur." };
+        return {
+          dmgMult: 2.4,
+          msg: "L'esprit s'effondre sur vous de toute sa hauteur.",
+        };
       }
       return { msg: "L'esprit rampe le long de la voute." };
     },
@@ -453,8 +517,8 @@ export const LANDS_MONSTERS = {
   /* ============ ELPHAEL (ch. IX) ============ */
   elphael_cleanrot_knight: {
     name: "Chevalier de la Purge",
-    hp: 7250,
-    atk: 377,
+    hp: 2356,
+    atk: 124,
     armor: 285,
     runes: 55800,
     specificStats: { attacksPerTurn: 1 },
@@ -462,8 +526,8 @@ export const LANDS_MONSTERS = {
   },
   elphael_rot_swarm: {
     name: "Nuee putride",
-    hp: 6900,
-    atk: 390,
+    hp: 2242,
+    atk: 125,
     armor: 175,
     runes: 53100,
     specificStats: { attacksPerTurn: 3 },
@@ -471,8 +535,8 @@ export const LANDS_MONSTERS = {
   },
   elphael_rot_dog: {
     name: "Chien de la Purge",
-    hp: 8700,
-    atk: 422,
+    hp: 7308,
+    atk: 354,
     armor: 255,
     runes: 66100,
     isRare: true,
@@ -485,16 +549,17 @@ export const LANDS_MONSTERS = {
   },
   malenia_blade: {
     name: "Malenia, Lame de Miquella",
-    hp: 49500,
-    atk: 509,
+    hp: 12555,
+    atk: 126,
     armor: 275,
     runes: 262000,
     isBoss: true,
-    specificStats: { attacksPerTurn: 2, splashDamage: 160 },
+    specificStats: { attacksPerTurn: 2 },
     onHitEffect: { id: "SCARLET_ROT", duration: 4, chance: 0.5 },
     hasSecondPhase: true,
     thresholdForPhase2: 0.5,
-    flavorTextPhase2: "Elle se releve en fleur. « Je suis Malenia, Lame de Miquella. »",
+    flavorTextPhase2:
+      "Elle se releve en fleur. « Je suis Malenia, Lame de Miquella. »",
     effectsPhase2: { id: "SCARLET_ROT", duration: 5, chance: 0.7 },
     onTurnAction: (enemy) => {
       // Elle se soigne de ce qu'elle inflige : la seule facon de la contenir
@@ -516,8 +581,8 @@ export const LANDS_MONSTERS = {
   /* ============ FARUM AZULA, ABIME (ch. IX) ============ */
   azula_dragon_warrior: {
     name: "Guerrier draconique",
-    hp: 8700,
-    atk: 452,
+    hp: 2163,
+    atk: 112,
     armor: 275,
     runes: 67000,
     specificStats: { attacksPerTurn: 1 },
@@ -525,8 +590,8 @@ export const LANDS_MONSTERS = {
   },
   azula_storm_hawk: {
     name: "Faucon des tempetes",
-    hp: 8200,
-    atk: 470,
+    hp: 2038,
+    atk: 117,
     armor: 195,
     runes: 63100,
     specificStats: { attacksPerTurn: 2 },
@@ -534,8 +599,8 @@ export const LANDS_MONSTERS = {
   },
   azula_maliketh: {
     name: "Maliketh, Lame de Mort",
-    hp: 10450,
-    atk: 506,
+    hp: 4682,
+    atk: 227,
     armor: 270,
     runes: 79400,
     isRare: true,
@@ -548,31 +613,43 @@ export const LANDS_MONSTERS = {
     onTurnAction: (enemy) => {
       enemy._p = (enemy._p || 0) + 1;
       if (enemy._p % 2 === 0) {
-        return { dmgMult: 1.9, msg: "Maliketh bondit du mur et retombe lame en avant." };
+        return {
+          dmgMult: 1.9,
+          msg: "Maliketh bondit du mur et retombe lame en avant.",
+        };
       }
       return { msg: "Maliketh court sur les colonnes brisees." };
     },
   },
   placidusax: {
+    comportementsPhase2: ["carapace", "mue"],
+    phaseMue: { id: "DEATH_BLIGHT", duration: 3, chance: 0.4 },
     name: "Placidusax, Dragon-Seigneur",
-    hp: 59000,
-    atk: 610,
-    armor: 290,
+    hp: 11678,
+    atk: 121,
+    armor: 210,
     runes: 313000,
     isBoss: true,
-    specificStats: { attacksPerTurn: 1, splashDamage: 200 },
+    specificStats: { attacksPerTurn: 1 },
     onHitEffect: { id: "BURN", duration: 4, chance: 0.5 },
     hasSecondPhase: true,
     thresholdForPhase2: 0.5,
-    flavorTextPhase2: "Les deux tetes se redressent ensemble. Le temps s'arrete une seconde.",
+    flavorTextPhase2:
+      "Les deux tetes se redressent ensemble. Le temps s'arrete une seconde.",
     effectsPhase2: { id: "STUN", duration: 2, chance: 0.4 },
     onTurnAction: (enemy) => {
       enemy._p = (enemy._p || 0) + 1;
       if (enemy._p % 4 === 1) {
-        return { msg: "Placidusax disparait. L'air devient immobile.", skipAttack: true };
+        return {
+          msg: "Placidusax disparait. L'air devient immobile.",
+          skipAttack: true,
+        };
       }
       if (enemy._p % 4 === 2) {
-        return { dmgMult: 3.0, msg: "Il reapparait au-dessus de vous et souffle." };
+        return {
+          dmgMult: 3.0,
+          msg: "Il reapparait au-dessus de vous et souffle.",
+        };
       }
       return { msg: "Les deux gueules claquent en alternance." };
     },
@@ -581,8 +658,8 @@ export const LANDS_MONSTERS = {
   /* ============ LEYNDELL LA CENDREUSE (ch. X) ============ */
   ash_gilded_guard: {
     name: "Garde dore calcine",
-    hp: 10000,
-    atk: 520,
+    hp: 1998,
+    atk: 104,
     armor: 290,
     runes: 77000,
     specificStats: { attacksPerTurn: 1 },
@@ -590,21 +667,21 @@ export const LANDS_MONSTERS = {
   },
   ash_putrid_avatar: {
     name: "Avatar des cendres",
-    hp: 10400,
-    atk: 505,
+    hp: 2079,
+    atk: 101,
     armor: 265,
     runes: 80000,
-    specificStats: { attacksPerTurn: 1, splashDamage: 90 },
+    specificStats: { attacksPerTurn: 1 },
     onHitEffect: { id: "SCARLET_ROT", duration: 3, chance: 0.38 },
   },
   ash_gideon_ozz: {
     name: "Gideon Ofnir, le Tout-Savant",
-    hp: 12000,
-    atk: 582,
+    hp: 7114,
+    atk: 345,
     armor: 250,
     runes: 91200,
     isRare: true,
-    specificStats: { attacksPerTurn: 2, splashDamage: 110 },
+    specificStats: { attacksPerTurn: 2 },
     onHitEffect: { id: "MADNESS", duration: 3, chance: 0.42 },
     drops: [
       { id: "all_knowing_helm", chance: 0.32 },
@@ -615,31 +692,42 @@ export const LANDS_MONSTERS = {
       // seule affliction.
       enemy._p = (enemy._p || 0) + 1;
       const cycle = enemy._p % 3;
-      if (cycle === 0) return { dmgMult: 1.5, msg: "Gideon lance une comete de Ranni." };
-      if (cycle === 1) return { dmgMult: 1.5, msg: "Gideon invoque les lames de Rykard." };
+      if (cycle === 0)
+        return { dmgMult: 1.5, msg: "Gideon lance une comete de Ranni." };
+      if (cycle === 1)
+        return { dmgMult: 1.5, msg: "Gideon invoque les lames de Rykard." };
       return { dmgMult: 1.5, msg: "Gideon deploie les ailes de Placidusax." };
     },
   },
   hoarah_loux: {
+    comportementsPhase2: ["frenesie", "riposte"],
+    phaseRiposte: 0.12,
     name: "Hoarah Loux, Conquerant",
-    hp: 68000,
-    atk: 702,
-    armor: 285,
+    hp: 24690,
+    atk: 256,
+    armor: 200,
     runes: 360000,
     isBoss: true,
-    specificStats: { attacksPerTurn: 1, splashDamage: 220 },
+    specificStats: { attacksPerTurn: 1 },
     onHitEffect: { id: "STUN", duration: 1, chance: 0.35 },
     hasSecondPhase: true,
     thresholdForPhase2: 0.5,
-    flavorTextPhase2: "Godfrey jette sa hache et arrache son manteau. « Vois-tu ? »",
+    flavorTextPhase2:
+      "Godfrey jette sa hache et arrache son manteau. « Vois-tu ? »",
     effectsPhase2: { id: "STUN", duration: 2, chance: 0.5 },
     onTurnAction: (enemy) => {
       enemy._p = (enemy._p || 0) + 1;
       if (enemy._p % 5 === 0) {
-        return { dmgMult: 3.2, msg: "Hoarah Loux vous saisit et vous ecrase au sol." };
+        return {
+          dmgMult: 3.2,
+          msg: "Hoarah Loux vous saisit et vous ecrase au sol.",
+        };
       }
       if (enemy._p % 5 === 3) {
-        return { dmgMult: 1.8, msg: "Il frappe le sol : l'onde remonte dans vos jambes." };
+        return {
+          dmgMult: 1.8,
+          msg: "Il frappe le sol : l'onde remonte dans vos jambes.",
+        };
       }
       return { msg: "Le Conquerant avance, poings ouverts." };
     },
@@ -648,8 +736,8 @@ export const LANDS_MONSTERS = {
   /* ============ TRONE D'ELDEN (ch. X) ============ */
   throne_golden_shade: {
     name: "Ombre doree",
-    hp: 11500,
-    atk: 598,
+    hp: 4255,
+    atk: 222,
     armor: 295,
     runes: 88600,
     specificStats: { attacksPerTurn: 1 },
@@ -657,21 +745,21 @@ export const LANDS_MONSTERS = {
   },
   throne_order_fragment: {
     name: "Fragment de l'Ordre",
-    hp: 11000,
-    atk: 620,
+    hp: 3053,
+    atk: 171,
     armor: 240,
     runes: 84700,
-    specificStats: { attacksPerTurn: 2, splashDamage: 120 },
+    specificStats: { attacksPerTurn: 2 },
     onHitEffect: { id: "MADNESS", duration: 3, chance: 0.4 },
   },
   throne_radagon: {
     name: "Radagon de l'Ordre d'Or",
-    hp: 13800,
-    atk: 670,
+    hp: 7408,
+    atk: 361,
     armor: 280,
     runes: 104900,
     isRare: true,
-    specificStats: { attacksPerTurn: 2, splashDamage: 150 },
+    specificStats: { attacksPerTurn: 2 },
     onHitEffect: { id: "STUN", duration: 1, chance: 0.4 },
     drops: [
       { id: "radagon_hammer", chance: 0.3 },
@@ -680,23 +768,30 @@ export const LANDS_MONSTERS = {
     onTurnAction: (enemy) => {
       enemy._p = (enemy._p || 0) + 1;
       if (enemy._p % 3 === 0) {
-        return { dmgMult: 2.4, msg: "Radagon se teleporte et abat le Marteau d'Or." };
+        return {
+          dmgMult: 2.4,
+          msg: "Radagon se teleporte et abat le Marteau d'Or.",
+        };
       }
       return { msg: "Radagon trace un sceau dore dans l'air." };
     },
   },
   elden_beast: {
+    comportementsPhase2: ["regeneration", "mue"],
+    phaseRegen: 0.03,
+    phaseMue: { id: "MADNESS", duration: 3, chance: 0.45 },
     name: "Bete d'Elden",
-    hp: 78000,
-    atk: 807,
-    armor: 300,
+    hp: 23200,
+    atk: 240,
+    armor: 210,
     runes: 413000,
     isBoss: true,
-    specificStats: { attacksPerTurn: 1, splashDamage: 260 },
+    specificStats: { attacksPerTurn: 1 },
     onHitEffect: { id: "DEATH_BLIGHT", duration: 3, chance: 0.45 },
     hasSecondPhase: true,
     thresholdForPhase2: 0.4,
-    flavorTextPhase2: "La Bete se replie sur l'Anneau et repand l'Ordre comme une maree.",
+    flavorTextPhase2:
+      "La Bete se replie sur l'Anneau et repand l'Ordre comme une maree.",
     effectsPhase2: { id: "DEATH_BLIGHT", duration: 4, chance: 0.62 },
     onTurnAction: (enemy) => {
       // Elle fuit : un tour sur deux hors de portee. C'est le boss le plus
@@ -704,12 +799,21 @@ export const LANDS_MONSTERS = {
       // pic de degats.
       enemy._p = (enemy._p || 0) + 1;
       if (enemy._p % 2 === 1) {
-        return { msg: "La Bete s'eloigne en nageant dans le vide.", skipAttack: true };
+        return {
+          msg: "La Bete s'eloigne en nageant dans le vide.",
+          skipAttack: true,
+        };
       }
       if (enemy._p % 6 === 0) {
-        return { dmgMult: 3.0, msg: "L'Anneau d'Elden se referme : une pluie d'or tombe." };
+        return {
+          dmgMult: 3.0,
+          msg: "L'Anneau d'Elden se referme : une pluie d'or tombe.",
+        };
       }
-      return { dmgMult: 1.6, msg: "La Bete balaie l'espace de sa queue etoilee." };
+      return {
+        dmgMult: 1.6,
+        msg: "La Bete balaie l'espace de sa queue etoilee.",
+      };
     },
   },
 
@@ -719,8 +823,8 @@ export const LANDS_MONSTERS = {
   // des hommes-betes a Farum Azula — est conservee, au bon palier.
   azula_beastman: {
     name: "Homme-bete de Farum Azula",
-    hp: 7000,
-    atk: 315,
+    hp: 1575,
+    atk: 70,
     armor: 230,
     runes: 53900,
     specificStats: { attacksPerTurn: 2 },
@@ -730,8 +834,8 @@ export const LANDS_MONSTERS = {
   /* ============ SANCTUAIRE BESTIAL (bonus) ============ */
   bestial_cleric: {
     name: "Clerc bestial",
-    hp: 1500,
-    atk: 78,
+    hp: 1275,
+    atk: 66,
     armor: 200,
     runes: 11600,
     specificStats: { attacksPerTurn: 1 },
@@ -739,8 +843,8 @@ export const LANDS_MONSTERS = {
   },
   bestial_vulture: {
     name: "Vautour du sanctuaire",
-    hp: 1420,
-    atk: 82,
+    hp: 1207,
+    atk: 70,
     armor: 165,
     runes: 11000,
     specificStats: { attacksPerTurn: 2 },
@@ -748,8 +852,8 @@ export const LANDS_MONSTERS = {
   },
   bestial_black_blade: {
     name: "Lame noire bestiale",
-    hp: 1800,
-    atk: 87,
+    hp: 3150,
+    atk: 152,
     armor: 235,
     runes: 13700,
     isRare: true,
@@ -762,21 +866,25 @@ export const LANDS_MONSTERS = {
   },
   gurranq_beast_clergyman: {
     name: "Gurranq, Bete de la Mort",
-    hp: 10000,
-    atk: 105,
+    hp: 7000,
+    atk: 74,
     armor: 245,
     runes: 53000,
     isBoss: true,
-    specificStats: { attacksPerTurn: 2, splashDamage: 60 },
+    specificStats: { attacksPerTurn: 2 },
     onHitEffect: { id: "DEATH_BLIGHT", duration: 3, chance: 0.4 },
     hasSecondPhase: true,
     thresholdForPhase2: 0.45,
-    flavorTextPhase2: "Gurranq oublie ce qu'il etait et se met a quatre pattes.",
+    flavorTextPhase2:
+      "Gurranq oublie ce qu'il etait et se met a quatre pattes.",
     effectsPhase2: { id: "BLEED", duration: 4, chance: 0.5 },
     onTurnAction: (enemy) => {
       enemy._p = (enemy._p || 0) + 1;
       if (enemy._p % 3 === 0) {
-        return { dmgMult: 2.2, msg: "Gurranq laboure le sol de ses deux griffes." };
+        return {
+          dmgMult: 2.2,
+          msg: "Gurranq laboure le sol de ses deux griffes.",
+        };
       }
       return { msg: "Gurranq gronde, affame." };
     },
@@ -815,24 +923,30 @@ export const LANDS_MONSTERS = {
     onTurnAction: (enemy) => {
       enemy._p = (enemy._p || 0) + 1;
       if (enemy._p % 3 === 0) {
-        return { dmgMult: 2.5, msg: "L'eclat se lance en avant comme un boulet." };
+        return {
+          dmgMult: 2.5,
+          msg: "L'eclat se lance en avant comme un boulet.",
+        };
       }
       return { msg: "L'eclat roule sur lui-meme en cliquetant." };
     },
   },
   jarburg_great_jar: {
     name: "Grande Jarre",
-    hp: 2500,
+    hp: 1587,
     atk: 28,
     armor: 180,
     runes: 13000,
     isBoss: true,
-    specificStats: { attacksPerTurn: 1, splashDamage: 20 },
+    specificStats: { attacksPerTurn: 1 },
     onHitEffect: { id: "STUN", duration: 1, chance: 0.2 },
     onTurnAction: (enemy) => {
       enemy._p = (enemy._p || 0) + 1;
       if (enemy._p % 4 === 0) {
-        return { dmgMult: 2.0, msg: "La Grande Jarre bascule et ecrase tout sous elle." };
+        return {
+          dmgMult: 2.0,
+          msg: "La Grande Jarre bascule et ecrase tout sous elle.",
+        };
       }
       return { msg: "La Grande Jarre oscille lourdement." };
     },
@@ -843,12 +957,12 @@ export const LANDS_MONSTERS = {
   // la longueur du biome vaut le nombre de champions.
   evergaol_fortissax: {
     name: "Lichdragon Fortissax",
-    hp: 9000,
-    atk: 468,
+    hp: 2700,
+    atk: 140,
     armor: 285,
     runes: 69300,
     isBoss: true,
-    specificStats: { attacksPerTurn: 1, splashDamage: 150 },
+    specificStats: { attacksPerTurn: 1 },
     onHitEffect: { id: "DEATH_BLIGHT", duration: 3, chance: 0.42 },
     onTurnAction: (enemy) => {
       enemy._p = (enemy._p || 0) + 1;
@@ -860,29 +974,32 @@ export const LANDS_MONSTERS = {
   },
   evergaol_astel: {
     name: "Astel, Naturel du Vide",
-    hp: 9300,
-    atk: 480,
+    hp: 2790,
+    atk: 144,
     armor: 240,
     runes: 71600,
     isBoss: true,
-    specificStats: { attacksPerTurn: 2, splashDamage: 170 },
+    specificStats: { attacksPerTurn: 2 },
     onHitEffect: { id: "MADNESS", duration: 3, chance: 0.44 },
     onTurnAction: (enemy) => {
       enemy._p = (enemy._p || 0) + 1;
       if (enemy._p % 4 === 0) {
-        return { dmgMult: 2.6, msg: "Astel ouvre une faille : la gravite se retourne." };
+        return {
+          dmgMult: 2.6,
+          msg: "Astel ouvre une faille : la gravite se retourne.",
+        };
       }
       return { msg: "Astel derive au-dessus du sable." };
     },
   },
   evergaol_ancient_dragon: {
     name: "Dragon ancien Lansseax",
-    hp: 10800,
-    atk: 524,
+    hp: 9180,
+    atk: 445,
     armor: 295,
     runes: 82100,
     isRare: true,
-    specificStats: { attacksPerTurn: 1, splashDamage: 160 },
+    specificStats: { attacksPerTurn: 1 },
     onHitEffect: { id: "STUN", duration: 2, chance: 0.38 },
     drops: [
       { id: "lansseax_glaive_ring", chance: 0.34 },
@@ -891,12 +1008,12 @@ export const LANDS_MONSTERS = {
   },
   evergaol_nameless_champion: {
     name: "Le Champion sans Nom",
-    hp: 61000,
-    atk: 632,
+    hp: 18300,
+    atk: 142,
     armor: 300,
     runes: 323000,
     isBoss: true,
-    specificStats: { attacksPerTurn: 2, splashDamage: 200 },
+    specificStats: { attacksPerTurn: 2 },
     onHitEffect: { id: "BLEED", duration: 4, chance: 0.48 },
     hasSecondPhase: true,
     thresholdForPhase2: 0.5,
@@ -906,7 +1023,10 @@ export const LANDS_MONSTERS = {
       // Il copie le rythme du joueur : deux coups rapides, puis un lourd.
       enemy._p = (enemy._p || 0) + 1;
       if (enemy._p % 3 === 0) {
-        return { dmgMult: 2.5, msg: "Le Champion enchaine la riposte parfaite." };
+        return {
+          dmgMult: 2.5,
+          msg: "Le Champion enchaine la riposte parfaite.",
+        };
       }
       return { msg: "Le Champion vous rend coup pour coup." };
     },

@@ -1,14 +1,13 @@
-import { applyEffect } from "../combat.js";
-import { ITEM_TYPES } from "../constants.js";
-import { gameState, getHealth, runtimeState,
-  healPlayer,
-} from "../state.js";
-import { ActionLog } from "../ui.js";
+import { ITEM_RARITIES, ITEM_TYPES } from "../constants.js";
+import { gameState, getHealth, healPlayer, runtimeState } from "../state.js";
+import { applyEffect } from "../status-apply.js";
+import { ActionLog } from "../ui-action-log.js";
 
 export const DEPTHS = {
   ainsel_shard_spear: {
     name: "Lance d'Eclat d'Ainsel",
     type: ITEM_TYPES.WEAPON,
+    rarity: ITEM_RARITIES.RARE,
     set: "AINSEL_ASTRAL",
     description:
       "Dex +12%, Int +12%. Convertit 26% (+2% / niv) de votre Dexterité de base en Force et applique 2 Gelures sur critique.",
@@ -30,6 +29,7 @@ export const DEPTHS = {
   ainsel_starmap: {
     name: "Carte Stellaire d'Ainsel",
     type: ITEM_TYPES.ACCESSORY,
+    rarity: ITEM_RARITIES.RARE,
     set: "AINSEL_ASTRAL",
     description:
       "Intelligence +18%. Chaque tranche de 10 Intelligence investie ajoute " +
@@ -42,7 +42,10 @@ export const DEPTHS = {
     funcOnHit: (stats, targetEffects) => {
       if (targetEffects.some((effect) => effect.id === "FROSTBITE")) {
         applyEffect(targetEffects, "BURN", 1);
-        ActionLog("Carte Stellaire : la glace se fissure sous la chaleur astrale.", "log-status");
+        ActionLog(
+          "Carte Stellaire : la glace se fissure sous la chaleur astrale.",
+          "log-status",
+        );
       }
     },
   },
@@ -50,6 +53,7 @@ export const DEPTHS = {
   ainsel_silk_robe: {
     name: "Robe de Soie d'Ainsel",
     type: ITEM_TYPES.ARMOR,
+    rarity: ITEM_RARITIES.RARE,
     set: "AINSEL_ASTRAL",
     description:
       "Dex +10%, Armure +18 (+3 / niv). Si vous avez plus de 30 Int de base, gagne 10% d'esquive supplémentaire.",
@@ -68,17 +72,25 @@ export const DEPTHS = {
   rootbound_maul: {
     name: "Maillet Sépulcral",
     type: ITEM_TYPES.WEAPON,
+    rarity: ITEM_RARITIES.RARE,
     set: "ROOTBOUND",
     description:
       "Force +18%. Convertit 18% (+2% / niv) de la Vigueur totale en Force. Si vous avez des Épines, gagne +10% dégâts.",
     applyMult: (stats, itemLevel) => {
       stats.strength *= 1.18;
-      stats.strength += Math.floor(stats.vigor * (0.18 + 0.02 * (itemLevel - 1)));
+      stats.strength += Math.floor(
+        stats.vigor * (0.18 + 0.02 * (itemLevel - 1)),
+      );
     },
     funcOnHit: () => {
-      const hasThorns = gameState.playerEffects.some((effect) => effect.id === "THORNS");
+      const hasThorns = gameState.playerEffects.some(
+        (effect) => effect.id === "THORNS",
+      );
       if (hasThorns) {
-        runtimeState.nextAtkMultBonus = Math.max(runtimeState.nextAtkMultBonus, 1.1);
+        runtimeState.nextAtkMultBonus = Math.max(
+          runtimeState.nextAtkMultBonus,
+          1.1,
+        );
       }
     },
   },
@@ -86,6 +98,7 @@ export const DEPTHS = {
   rootbound_plate: {
     name: "Cuirasse des Racines",
     type: ITEM_TYPES.ARMOR,
+    rarity: ITEM_RARITIES.RARE,
     set: "ROOTBOUND",
     description:
       "Armure +35 (+5 / niv). Réduit de 1 les charges de Saignement et de Brûlure au début du tour.",
@@ -110,6 +123,7 @@ export const DEPTHS = {
   prince_bark_talisman: {
     name: "Talisman d'Ecorce Princière",
     type: ITEM_TYPES.ACCESSORY,
+    rarity: ITEM_RARITIES.RARE,
     set: "ROOTBOUND",
     description:
       "Vigueur +15%. Chaque tranche de 100 Armure soigne 1,1% de vos PV max " +
@@ -124,13 +138,15 @@ export const DEPTHS = {
         getHealth(stats.vigor) * (armorBands * (0.01 + itemLevel * 0.001)),
       );
       const healed = healPlayer(heal, getHealth(stats.vigor));
-      if (healed > 0) ActionLog(`Écorce princière : +${healed} PV.`, "log-heal");
+      if (healed > 0)
+        ActionLog(`Écorce princière : +${healed} PV.`, "log-heal");
     },
   },
 
   rotbloom_blade: {
     name: "Lame Rotfleur",
     type: ITEM_TYPES.WEAPON,
+    rarity: ITEM_RARITIES.RARE,
     set: "ROTBLOOM",
     description:
       "Force +12%, Dextérité +12% <em style='color: grey;'>(+0,5% chacune / Niv)</em>. 35% de chance d'infliger " +
@@ -143,8 +159,15 @@ export const DEPTHS = {
     },
     onHitEffect: { id: "SCARLET_ROT", duration: 2, chance: 0.35 },
     funcOnHit: (stats, targetEffects) => {
-      if (targetEffects.some((effect) => ["SCARLET_ROT", "POISON", "BLEED"].includes(effect.id))) {
-        runtimeState.nextAtkMultBonus = Math.max(runtimeState.nextAtkMultBonus, 1.1);
+      if (
+        targetEffects.some((effect) =>
+          ["SCARLET_ROT", "POISON", "BLEED"].includes(effect.id),
+        )
+      ) {
+        runtimeState.nextAtkMultBonus = Math.max(
+          runtimeState.nextAtkMultBonus,
+          1.1,
+        );
       }
     },
   },
@@ -152,6 +175,7 @@ export const DEPTHS = {
   rotbloom_mail: {
     name: "Cotte Rotfleur",
     type: ITEM_TYPES.ARMOR,
+    rarity: ITEM_RARITIES.RARE,
     set: "ROTBLOOM",
     description:
       "Vigueur +12%, +24 Armure <em style='color: grey;'>(+3 Armure / Niv)</em>. Chaque tour, 20% de chance de retirer " +
@@ -164,7 +188,10 @@ export const DEPTHS = {
     },
     passiveStatusReduction: (playerEffects) => {
       playerEffects.forEach((effect) => {
-        if (["SCARLET_ROT", "POISON", "BLEED", "BURN"].includes(effect.id) && Math.random() < 0.2) {
+        if (
+          ["SCARLET_ROT", "POISON", "BLEED", "BURN"].includes(effect.id) &&
+          Math.random() < 0.2
+        ) {
           if (typeof effect.duration === "number") {
             effect.duration = Math.max(0, effect.duration - 1);
           }
@@ -180,6 +207,7 @@ export const DEPTHS = {
   rotbloom_idol: {
     name: "Idole Rotfleur",
     type: ITEM_TYPES.ACCESSORY,
+    rarity: ITEM_RARITIES.RARE,
     set: "ROTBLOOM",
     description:
       "+8% Chance de Critique <em style='color: grey;'>(+0,4% / Niv)</em>. Chaque affliction présente sur la cible " +
