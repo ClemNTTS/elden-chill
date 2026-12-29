@@ -1,177 +1,163 @@
 """Genere assets/sprites/atlas/accessories.png.
 
-Les packs itch.io fournis ne contiennent aucune icone de bijou, alors que le jeu
-compte 42 accessoires. Ce script dessine les formes manquantes en 16x16, dans la
-meme grille et le meme esprit que les atlas du pack, pour qu'elles ne jurent pas
-a cote.
+Les packs itch.io fournis ne contiennent aucune icone de bijou. Les 17 formes
+(anneau, amulette, gantelet...) sont des dessins fournis, en niveaux de gris,
+dans tools/sources/accessoires-1.png et -2.png : deux planches de 3x3 cellules
+de 16px. Ce script les decoupe et les reteinte par palette.
 
-Le pipeline de rendu (ombrage, contours, palettes) vit dans tools/pixelart.py,
-partage avec les autres generateurs d'icones.
+Elles etaient auparavant tracees par code en aplats geometriques : a cote des
+armes et des armures du pack, ombrees a la main, elles juraient.
 
 Une entree ITEMS associe un identifiant d'objet a une forme et une palette.
+L'ordre de ITEMS fixe les cellules : ACCESSORY_CELLS (icons.js) en depend.
 
 Relancer avec :  python tools/build_accessory_atlas.py
 """
 
 import os
 
-from pixelart import CLEAR, A, W, build_atlas
+from PIL import Image
+
+from pixelart import CELL, CLEAR, OUTLINE, PALETTES, hexrgb
 
 COLS = 8
-OUT = os.path.join(
-    os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-    "assets", "sprites", "atlas", "accessories.png",
-)
+RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUT = os.path.join(RACINE, "assets", "sprites", "atlas", "accessories.png")
+SOURCES = os.path.join(RACINE, "tools", "sources")
 
-
-# --------------------------------------------------------------------------
-# Formes : chaque fonction peint la silhouette en blanc opaque (W), les
-# parties en gris (A) recevant la couleur d'accent de la palette.
-# --------------------------------------------------------------------------
-
-def shape_ring(d):
-    d.ellipse([3, 5, 12, 14], fill=W)
-    d.ellipse([6, 8, 9, 11], fill=CLEAR)
-    d.rectangle([7, 2, 8, 5], fill=W)
-    d.ellipse([6, 1, 9, 4], fill=A)
-
-
-def shape_medallion(d):
-    d.ellipse([2, 2, 13, 13], fill=W)
-    d.ellipse([5, 5, 10, 10], fill=A)
-
-
-def shape_amulet(d):
-    # La chaine est un arc, pas deux traits : deux traits droits partant du
-    # pendentif lisaient comme des antennes d'insecte.
-    d.arc([2, 0, 13, 9], start=195, end=345, fill=W, width=1)
-    d.polygon([(7, 6), (8, 6), (11, 10), (8, 14), (7, 14), (4, 10)], fill=A)
-
-
-def shape_heart(d):
-    d.ellipse([2, 3, 8, 9], fill=W)
-    d.ellipse([7, 3, 13, 9], fill=W)
-    d.polygon([(2, 7), (13, 7), (8, 14), (7, 14)], fill=W)
-
-
-def shape_feather(d):
-    # Palme large + hampe fine, et surtout des encoches sur le bord : sans
-    # elles la silhouette lisait comme une lame.
-    # Palme large, encoches sur le bord exterieur, hampe qui depasse en bas.
-    # Pas de nervure en teinte accent : croisee avec les encoches, le contour
-    # interne la transformait en damier.
-    d.polygon([(12, 1), (14, 3), (9, 10), (6, 12), (4, 12), (7, 6)], fill=W)
-    for cut in ((11, 4), (9, 7), (7, 10)):
-        d.polygon(
-            [(cut[0], cut[1]), (cut[0] + 2, cut[1] + 1), (cut[0] - 1, cut[1] + 2)],
-            fill=CLEAR,
-        )
-    d.line([5, 12, 2, 15], fill=A)
-
-
-def shape_seed(d):
-    # Amande pointue vers le haut. La version precedente avait une tige et un
-    # corps rond : elle lisait comme une fiole.
-    d.polygon([(8, 0), (12, 6), (11, 12), (8, 15), (5, 12), (4, 6)], fill=W)
-    d.line([8, 3, 8, 12], fill=A)
-
-
-def shape_gauntlet(d):
-    # Gant ouvert, doigts separes par du vide. Les versions pleines (poing,
-    # rectangles empiles) se faisaient aplatir par l'ombrage et lisaient comme
-    # un bloc : seuls des trous transparents survivent a coup sur, parce qu'ils
-    # recoivent un contour.
-    for x in (4, 7, 10):
-        d.rectangle([x, 1, x + 1, 6], fill=W)
-    d.rectangle([4, 6, 11, 10], fill=W)
-    d.rectangle([1, 5, 3, 8], fill=W)          # pouce, detache du corps
-    d.rectangle([3, 10, 12, 13], fill=A)       # manchette
-
-
-def shape_mask(d):
-    d.ellipse([2, 1, 13, 14], fill=W)
-    d.ellipse([4, 5, 6, 8], fill=CLEAR)
-    d.ellipse([9, 5, 11, 8], fill=CLEAR)
-    d.rectangle([6, 10, 9, 11], fill=A)
-
-
-def shape_boot(d):
-    d.polygon([(4, 1), (8, 1), (8, 8), (14, 8), (14, 12), (4, 12)], fill=W)
-    d.rectangle([3, 12, 14, 14], fill=A)
-
-
-def shape_shackle(d):
-    # Deux bracelets nettement ouverts (des C, pas des anneaux) relies par une
-    # chaine fine. Des disques epais lisaient comme des engrenages.
-    d.ellipse([0, 0, 7, 7], fill=W)
-    d.ellipse([2, 2, 5, 5], fill=CLEAR)
-    d.rectangle([5, 3, 7, 4], fill=CLEAR)      # ouverture du bracelet
-    d.ellipse([8, 8, 15, 15], fill=W)
-    d.ellipse([10, 10, 13, 13], fill=CLEAR)
-    d.rectangle([8, 11, 10, 12], fill=CLEAR)   # ouverture du bracelet
-    d.line([6, 6, 9, 9], fill=A)
-
-
-def shape_wings(d):
-    d.polygon([(7, 4), (7, 10), (2, 8), (0, 4)], fill=W)
-    d.polygon([(8, 4), (8, 10), (13, 8), (15, 4)], fill=W)
-    d.polygon([(7, 3), (8, 3), (9, 6), (8, 14), (7, 14), (6, 6)], fill=A)
-
-
-def shape_shard(d):
-    d.polygon([(9, 1), (12, 6), (7, 14), (4, 11), (5, 5)], fill=W)
-    d.line([9, 2, 6, 12], fill=A)
-
-
-def shape_moon(d):
-    d.ellipse([1, 1, 13, 13], fill=W)
-    d.ellipse([5, 0, 16, 12], fill=CLEAR)
-
-
-def shape_needle(d):
-    d.line([14, 1, 3, 12], fill=W, width=2)
-    d.ellipse([1, 11, 5, 15], fill=A)
-    d.ellipse([2, 12, 4, 14], fill=CLEAR)
-
-
-def shape_shield(d):
-    d.polygon([(2, 1), (13, 1), (13, 8), (8, 14), (7, 14), (2, 8)], fill=W)
-    d.rectangle([5, 4, 10, 8], fill=A)
-
-
-def shape_horn(d):
-    # Corne d'appel : spirale ouverte, embouchure marquee en accent.
-    d.polygon([(2, 3), (6, 2), (12, 6), (14, 12), (10, 13), (6, 9), (3, 6)], fill=W)
-    d.ellipse([1, 1, 6, 6], fill=W)
-    d.ellipse([3, 3, 4, 4], fill=CLEAR)
-    d.ellipse([10, 9, 15, 14], fill=A)
-
-
-def shape_eye(d):
-    # Oeil de dragon : amande horizontale, pupille verticale en accent.
-    d.polygon([(0, 8), (5, 3), (11, 3), (16, 8), (11, 13), (5, 13)], fill=W)
-    d.ellipse([6, 4, 10, 12], fill=A)
-
-
-SHAPES = {
-    "horn": shape_horn,
-    "eye": shape_eye,
-    "ring": shape_ring,
-    "medallion": shape_medallion,
-    "amulet": shape_amulet,
-    "heart": shape_heart,
-    "feather": shape_feather,
-    "seed": shape_seed,
-    "gauntlet": shape_gauntlet,
-    "mask": shape_mask,
-    "boot": shape_boot,
-    "shackle": shape_shackle,
-    "wings": shape_wings,
-    "shard": shape_shard,
-    "moon": shape_moon,
-    "needle": shape_needle,
-    "shield": shape_shield,
+# Les formes de chaque planche, ligne par ligne. None = cellule vide.
+PLANCHES = {
+    "accessoires-1.png": [
+        "ring", "medallion", "amulet",
+        "heart", "feather", "seed",
+        "gauntlet", "mask", "boot",
+    ],
+    "accessoires-2.png": [
+        "shackle", "wings", "shard",
+        "moon", "needle", "shield",
+        "horn", "eye", None,
+    ],
 }
+COTE_PLANCHE = 3
+
+# Les dessins comptent cinq niveaux : trait, trois gris, blanc. Les seuils
+# tombent entre deux niveaux (26, 88, 155, 216, 255).
+SEUIL_TRAIT = 57
+SEUIL_SOMBRE = 121
+SEUIL_MOYEN = 185
+SEUIL_CLAIR = 235
+
+# Un blanc enferme par le trait est un reflet (gemme, masque) s'il est petit,
+# un trou (anneau, entrave) s'il est grand. Les reflets mesurent 1 a 4 pixels,
+# les trous plus de 30.
+AIRE_MIN_TROU = 8
+
+VOISINS = ((1, 0), (-1, 0), (0, 1), (0, -1))
+
+
+def _regions(cases):
+    """Decoupe un ensemble de cases en composantes 4-connexes."""
+    restantes = set(cases)
+    while restantes:
+        depart = restantes.pop()
+        region, pile = {depart}, [depart]
+        while pile:
+            x, y = pile.pop()
+            for dx, dy in VOISINS:
+                voisin = (x + dx, y + dy)
+                if voisin in restantes:
+                    restantes.remove(voisin)
+                    region.add(voisin)
+                    pile.append(voisin)
+        yield region
+
+
+def _transparent(gris):
+    """Les cases a vider : le fond, son lisere, et les trous.
+
+    Le fond est le blanc qu'on atteint depuis le bord de la cellule. On ne
+    traverse QUE du blanc : le trait des dessins a des ouvertures (la boucle
+    du medaillon, la pointe de la plume), et traverser les gris vidait
+    l'interieur de cinq formes.
+
+    Le lisere est le gris que le dessin laisse a l'exterieur des angles du
+    trait : il touche le fond, et aucun gris qui soit lui-meme a l'abri du
+    fond. Sur fond sombre il ferait un halo.
+    """
+    blancs = {
+        (x, y)
+        for y in range(CELL)
+        for x in range(CELL)
+        if gris[x, y] > SEUIL_CLAIR
+    }
+    vide = set()
+    for region in _regions(blancs):
+        au_bord = any(x in (0, CELL - 1) or y in (0, CELL - 1) for x, y in region)
+        if au_bord or len(region) >= AIRE_MIN_TROU:
+            vide |= region
+
+    def voisins(case):
+        return [(case[0] + dx, case[1] + dy) for dx, dy in VOISINS]
+
+    def hors_cellule(case):
+        return not (0 <= case[0] < CELL and 0 <= case[1] < CELL)
+
+    matiere = {
+        (x, y)
+        for y in range(CELL)
+        for x in range(CELL)
+        if SEUIL_TRAIT < gris[x, y] <= SEUIL_CLAIR
+    }
+    exposee = {
+        c for c in matiere if any(v in vide or hors_cellule(v) for v in voisins(c))
+    }
+    abritee = matiere - exposee
+    lisere = {c for c in exposee if not any(v in abritee for v in voisins(c))}
+    return vide | lisere
+
+
+def charger_formes():
+    """Retourne {nom: image 16x16 en niveaux de gris}."""
+    formes = {}
+    for fichier, noms in PLANCHES.items():
+        planche = Image.open(os.path.join(SOURCES, fichier)).convert("L")
+        attendu = COTE_PLANCHE * CELL
+        if planche.size != (attendu, attendu):
+            raise SystemExit(f"{fichier} : {planche.size}, attendu {attendu}x{attendu}")
+        for index, nom in enumerate(noms):
+            if nom is None:
+                continue
+            x, y = (index % COTE_PLANCHE) * CELL, (index // COTE_PLANCHE) * CELL
+            formes[nom] = planche.crop((x, y, x + CELL, y + CELL))
+    return formes
+
+
+def rendre(forme, palette_name):
+    """Reteinte une forme : chaque niveau de gris prend un cran de la palette."""
+    sombre, moyen, clair, _accent_sombre, reflet = (
+        hexrgb(c) for c in PALETTES[palette_name]
+    )
+    gris = forme.load()
+    vide = _transparent(gris)
+    cellule = Image.new("RGBA", (CELL, CELL), CLEAR)
+    sortie = cellule.load()
+    for y in range(CELL):
+        for x in range(CELL):
+            if (x, y) in vide:
+                continue
+            niveau = gris[x, y]
+            if niveau <= SEUIL_TRAIT:
+                sortie[x, y] = OUTLINE
+            elif niveau <= SEUIL_SOMBRE:
+                sortie[x, y] = sombre
+            elif niveau <= SEUIL_MOYEN:
+                sortie[x, y] = moyen
+            elif niveau <= SEUIL_CLAIR:
+                sortie[x, y] = clair
+            else:
+                sortie[x, y] = reflet
+    return cellule
+
 
 # --------------------------------------------------------------------------
 # Les 25 accessoires, dans l'ordre de l'atlas (8 par ligne).
@@ -254,20 +240,33 @@ ITEMS = [
 ]
 
 # --------------------------------------------------------------------------
-# Rendu
+# Assemblage
 # --------------------------------------------------------------------------
 
 def main():
-    atlas, mapping = build_atlas(ITEMS, SHAPES, COLS, OUT)
+    formes = charger_formes()
     rows = (len(ITEMS) + COLS - 1) // COLS
-    print(
-        f"{OUT}  {atlas.size[0]}x{atlas.size[1]}  "
-        f"{len(ITEMS)} accessoires, {COLS}x{rows} cellules"
-    )
-    print()
+    atlas = Image.new("RGBA", (COLS * CELL, rows * CELL), CLEAR)
+    vus = {}
     print("Correspondance a reporter dans icons.js :")
-    for (entry_id, col, row), (_, shape, palette) in zip(mapping, ITEMS):
+    for index, (entry_id, shape, palette) in enumerate(ITEMS):
+        if shape not in formes:
+            raise SystemExit(f"forme inconnue pour {entry_id} : {shape}")
+        if palette not in PALETTES:
+            raise SystemExit(f"palette inconnue pour {entry_id} : {palette}")
+        if (shape, palette) in vus:
+            raise SystemExit(
+                f"{entry_id} et {vus[(shape, palette)]} partagent {shape}/{palette} : "
+                "ils auraient la meme image"
+            )
+        vus[(shape, palette)] = entry_id
+        col, row = index % COLS, index // COLS
+        atlas.alpha_composite(rendre(formes[shape], palette), (col * CELL, row * CELL))
         print(f"  {entry_id:32s} col={col} row={row}   ({shape}/{palette})")
+    os.makedirs(os.path.dirname(OUT), exist_ok=True)
+    atlas.save(OUT)
+    print()
+    print(f"{OUT}  {atlas.size[0]}x{atlas.size[1]}  {len(ITEMS)} accessoires, {COLS}x{rows} cellules")
 
 
 if __name__ == "__main__":

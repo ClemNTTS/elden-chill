@@ -1128,6 +1128,15 @@ regenerated at 8x7 by `tools/build_accessory_atlas.py`. Its rendering depends
 only on the shape/palette pair, so two accessories sharing that pair produce
 the **same image** — five collisions on the first attempt.
 
+The 17 accessory shapes are no longer drawn by code: they are supplied
+greyscale drawings in `tools/sources/accessoires-1.png` and `-2.png` (3x3
+cells of 16px), sliced and recoloured per palette by
+`build_accessory_atlas.py` — five grey levels map to outline, dark, mid, light
+and highlight. Two traps in the cut-out: flood the background through WHITE
+only (the outlines have gaps, and flooding through greys emptied five shapes),
+and an enclosed white area is a hole only above 8 pixels — smaller ones are
+highlights. The script refuses two items sharing a shape/palette pair.
+
 `tools/audit-icones.mjs` finds missing cells; `tools/audit-icones-doublons.mjs`
 finds shared or empty ones, which the first cannot see. Choosing cells by eye
 put two items on cells already taken. One share is deliberate and predates
