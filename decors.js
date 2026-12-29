@@ -19,6 +19,7 @@
  */
 export const FAMILLES = Object.freeze({
   plaine: {
+    ambiance: "lucioles",
     ciel: ["#1d2a3a", "#3a4a4e", "#8a7a52", "#d2a85a"],
     astre: { couleur: "#f2dc9a", halo: "#d2a85a", x: 0.74, y: 0.34, rayon: 11 },
     lointain: { couleur: "#4d5a52", formes: ["collines"] },
@@ -26,6 +27,7 @@ export const FAMILLES = Object.freeze({
     sol: { couleur: "#1f2a22", clair: "#3d5238", detail: "herbe" },
   },
   chateau: {
+    ambiance: "poussiere",
     ciel: ["#151a26", "#27303f", "#4a5565", "#7d8794"],
     astre: { couleur: "#dfe6ee", halo: "#7d8794", x: 0.24, y: 0.26, rayon: 8 },
     lointain: { couleur: "#3a4352", formes: ["collines", "tours"] },
@@ -33,6 +35,7 @@ export const FAMILLES = Object.freeze({
     sol: { couleur: "#1a1f29", clair: "#3b4453", detail: "paves" },
   },
   lac: {
+    ambiance: "lucioles",
     ciel: ["#101c2e", "#1f3a55", "#3f6a86", "#8fb6c4"],
     astre: { couleur: "#e8f4ff", halo: "#8fb6c4", x: 0.68, y: 0.24, rayon: 12 },
     lointain: { couleur: "#345a70", formes: ["collines", "fleches"] },
@@ -40,6 +43,7 @@ export const FAMILLES = Object.freeze({
     sol: { couleur: "#142a38", clair: "#3f7088", detail: "eau" },
   },
   caelid: {
+    ambiance: "braises",
     ciel: ["#2a0d10", "#5a1a16", "#9a3a22", "#d0703a"],
     astre: { couleur: "#f0b070", halo: "#d0703a", x: 0.3, y: 0.3, rayon: 13 },
     lointain: { couleur: "#5c2420", formes: ["pics"] },
@@ -47,6 +51,7 @@ export const FAMILLES = Object.freeze({
     sol: { couleur: "#260f10", clair: "#6a2c22", detail: "herbe" },
   },
   souterrain: {
+    ambiance: "poussiere",
     ciel: ["#07060f", "#12102a", "#231d48", "#3a2f66"],
     etoiles: 70,
     lointain: { couleur: "#1d1a3a", formes: ["stalactites", "colonnes"] },
@@ -54,12 +59,14 @@ export const FAMILLES = Object.freeze({
     sol: { couleur: "#0c0a1c", clair: "#3f3a7a", detail: "cristaux" },
   },
   volcan: {
+    ambiance: "braises",
     ciel: ["#120808", "#2e0f0a", "#6a2410", "#c2531a"],
     lointain: { couleur: "#3a1710", formes: ["pics"] },
     moyen: { couleur: "#200e0b", formes: ["pics", "stalagmites"] },
     sol: { couleur: "#140908", clair: "#e0621c", detail: "braises" },
   },
   neige: {
+    ambiance: "neige",
     ciel: ["#1c2738", "#3d5068", "#8195ab", "#d5dee8"],
     astre: { couleur: "#ffffff", halo: "#d5dee8", x: 0.76, y: 0.22, rayon: 7 },
     lointain: { couleur: "#93a5b8", formes: ["pics"] },
@@ -67,6 +74,7 @@ export const FAMILLES = Object.freeze({
     sol: { couleur: "#aab8c6", clair: "#eef3f8", detail: "neige" },
   },
   capitale: {
+    ambiance: "lucioles",
     ciel: ["#2a2010", "#5c4518", "#a8842e", "#ecd07a"],
     astre: { couleur: "#fff4c8", halo: "#ecd07a", x: 0.5, y: 0.3, rayon: 15 },
     lointain: { couleur: "#7a6126", formes: ["tours", "fleches"] },
@@ -74,6 +82,7 @@ export const FAMILLES = Object.freeze({
     sol: { couleur: "#2e2410", clair: "#8a7030", detail: "paves" },
   },
   tempete: {
+    ambiance: "poussiere",
     ciel: ["#0e0d18", "#252238", "#4a4460", "#8a80a0"],
     etoiles: 24,
     lointain: { couleur: "#35314c", formes: ["tours", "pics"] },

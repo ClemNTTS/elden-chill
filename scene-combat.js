@@ -36,6 +36,16 @@ const toile = () => {
   return [c, ctx];
 };
 
+const rvb = (hex) =>
+  [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16));
+const hex = ([r, g, b]) =>
+  `#${[r, g, b].map((v) => Math.round(v).toString(16).padStart(2, "0")).join("")}`;
+/** Melange de deux teintes : `part` de la seconde. */
+const meler = (a, b, part) => {
+  const [x, y] = [rvb(a), rvb(b)];
+  return hex(x.map((v, i) => v + (y[i] - v) * part));
+};
+
 const entier = (rng, min, max) => Math.floor(min + rng() * (max - min + 1));
 
 /*
@@ -203,48 +213,132 @@ const FORMES = {
 /** Noms des formes dessinables, pour le test qui les compare aux recettes. */
 export const FORMES_DESSINEES = Object.freeze(Object.keys(FORMES));
 
-const calque = (recette, rng, ligne) => {
+/*
+ * Donne du volume a une silhouette : arete eclairee par le ciel, base qui
+ * s'enfonce dans la brume. Sans cela un calque est un aplat, et trois aplats
+ * empiles ne font pas un paysage.
+ */
+const modeler = (ctx, couleur, lumiere, brume) => {
+  const image = ctx.getImageData(0, 0, L, H);
+  const px = image.data;
+  const plein = (x, y) => y >= 0 && px[(y * L + ((x + L) % L)) * 4 + 3] > 0;
+  const base = rvb(couleur);
+  const clair = rvb(meler(couleur, lumiere, 0.45));
+  const mi = rvb(meler(couleur, lumiere, 0.18));
+  const voile = rvb(brume);
+  for (let y = 0; y < H; y += 1) {
+    // La brume monte du sol : nulle en haut des reliefs, dense a leur pied.
+    const fond = Math.max(0, (y - 70) / 36) * 0.22;
+    for (let x = 0; x < L; x += 1) {
+      const o = (y * L + x) * 4;
+      if (!px[o + 3]) continue;
+      let teinte = base;
+      if (!plein(x, y - 1)) teinte = clair;
+      else if (!plein(x, y - 2) || !plein(x - 1, y)) teinte = mi;
+      for (let c = 0; c < 3; c += 1) {
+        px[o + c] = teinte[c] + (voile[c] - teinte[c]) * fond;
+      }
+    }
+  }
+  ctx.putImageData(image, 0, 0);
+};
+
+const calque = (recette, rng, ligne, { lumiere, brume }) => {
   const [c, ctx] = toile();
   ctx.fillStyle = recette.couleur;
   for (const forme of recette.formes) FORMES[forme]?.(ctx, rng, ligne);
   ctx.fillRect(0, ligne + 6, L, H);
+  modeler(ctx, recette.couleur, lumiere, brume);
   return c;
 };
 
-/* Ciel : des bandes franches, tramees a la jointure, plutot qu'un degrade. */
+/* Matrice de Bayer : la trame ordonnee qui fond deux teintes sans flou. */
+const BAYER = [
+  [0, 8, 2, 10],
+  [12, 4, 14, 6],
+  [3, 11, 1, 9],
+  [15, 7, 13, 5],
+];
+
+/* Ciel : un degrade trame pixel par pixel, des nuages, un astre et son halo. */
 const ciel = (decor, rng) => {
   const [c, ctx] = toile();
-  const bandes = decor.ciel;
-  const pas = SOL / bandes.length;
-  bandes.forEach((couleur, i) => {
-    ctx.fillStyle = couleur;
-    const y = Math.round(i * pas);
-    ctx.fillRect(0, y, L, H - y);
-    // Trame : une ligne pointillee de la couleur suivante, juste au-dessus.
-    if (i > 0) for (let x = i % 2; x < L; x += 2) ctx.fillRect(x, y - 1, 1, 1);
+  // Douze teintes tirees des quatre de la recette : des bandes fines, et la
+  // trame seulement sur la jointure entre deux bandes. Tramer tout le ciel
+  // donnait un grain permanent, illisible derriere les combattants.
+  const BANDES = 12;
+  const base = decor.ciel;
+  const teintes = Array.from({ length: BANDES }, (_, i) => {
+    const f = (i / (BANDES - 1)) * (base.length - 1);
+    const j = Math.min(base.length - 2, Math.floor(f));
+    return meler(base[j], base[j + 1], f - j);
   });
+  for (let y = 0; y < H; y += 1) {
+    const f = Math.min(0.999, y / SOL) * (BANDES - 1);
+    const i = Math.floor(f);
+    const part = f - i;
+    for (let x = 0; x < L; x += 1) {
+      const seuil = (BAYER[y % 4][x % 4] + 0.5) / 16;
+      // Jointure : le dernier quart de la bande se mele a la suivante.
+      const suivante = part > 0.75 && (part - 0.75) * 4 > seuil;
+      ctx.fillStyle = teintes[suivante ? i + 1 : i];
+      ctx.fillRect(x, y, 1, 1);
+    }
+  }
   if (decor.etoiles) {
     for (let i = 0; i < decor.etoiles; i += 1) {
       ctx.fillStyle = rng() < 0.2 ? "#ffffff" : "#a9a4d6";
       ctx.fillRect(entier(rng, 0, L - 1), entier(rng, 0, SOL - 20), 1, 1);
     }
   }
+  const lumiere = base[base.length - 1];
   if (decor.astre) {
     const { couleur, halo, x, y, rayon } = decor.astre;
     const cx = Math.round(x * L);
     const cy = Math.round(y * H);
-    const disque = (r, teinte, trame) => {
+    const disque = (r, teinte, densite) => {
       ctx.fillStyle = teinte;
       for (let dy = -r; dy <= r; dy += 1) {
         const demi = Math.round(Math.sqrt(r * r - dy * dy));
         for (let dx = -demi; dx <= demi; dx += 1) {
-          if (!trame || (dx + dy) % 2 === 0)
-            ctx.fillRect(cx + dx, cy + dy, 1, 1);
+          const px = cx + dx;
+          const py = cy + dy;
+          const seuil =
+            (BAYER[((py % 4) + 4) % 4][((px % 4) + 4) % 4] + 0.5) / 16;
+          if (densite > seuil) ctx.fillRect(px, py, 1, 1);
         }
       }
     };
-    disque(rayon + 5, halo, true);
-    disque(rayon, couleur, false);
+    // Trois couronnes de plus en plus denses : la lueur se fond dans le ciel.
+    disque(rayon + 9, halo, 0.2);
+    disque(rayon + 4, halo, 0.55);
+    disque(rayon, couleur, 1);
+  }
+  if (!decor.etoiles) {
+    // Nuages : des bancs plats, eclaires par en dessous.
+    for (let i = 0, n = entier(rng, 4, 6); i < n; i += 1) {
+      const x = entier(rng, 0, L);
+      const y = entier(rng, 8, SOL - 44);
+      const l = entier(rng, 34, 80);
+      const corps = meler(
+        base[Math.min(base.length - 1, 1 + (y > 34))],
+        lumiere,
+        0.22,
+      );
+      for (let r = 0, h = entier(rng, 3, 5); r < h; r += 1) {
+        const retrait = Math.abs(r - (h >> 1)) * entier(rng, 5, 9);
+        ctx.fillStyle = r === h - 1 ? meler(corps, lumiere, 0.4) : corps;
+        // Repris de l'autre cote de la tuile : le banc ne se coupe pas au bord.
+        for (const dx of [0, -L]) {
+          ctx.fillRect(
+            x + retrait + dx,
+            y + r,
+            Math.max(4, l - retrait * 2),
+            1,
+          );
+        }
+      }
+    }
   }
   return c;
 };
@@ -252,11 +346,30 @@ const ciel = (decor, rng) => {
 const sol = (decor, rng) => {
   const [c, ctx] = toile();
   const { couleur, clair, detail } = decor.sol;
-  ctx.fillStyle = couleur;
-  ctx.fillRect(0, SOL, L, H - SOL);
+  const lumiere = decor.ciel[decor.ciel.length - 1];
+  // Le sol fonce vers le spectateur : trois teintes tramees, pas un aplat.
+  const sombre = meler(couleur, "#000000", 0.55);
+  const haut = meler(couleur, clair, 0.3);
+  for (let y = SOL; y < H; y += 1) {
+    const f = (y - SOL) / (H - SOL);
+    for (let x = 0; x < L; x += 1) {
+      const seuil = (BAYER[y % 4][x % 4] + 0.5) / 16;
+      ctx.fillStyle =
+        f < 0.35
+          ? f / 0.35 > seuil
+            ? couleur
+            : haut
+          : (f - 0.35) / 0.65 > seuil
+            ? sombre
+            : couleur;
+      ctx.fillRect(x, y, 1, 1);
+    }
+  }
   ctx.fillStyle = clair;
   // Arete eclairee : c'est elle qui dessine la ligne ou l'on marche.
-  for (let x = 0; x < L; x += 1) if (rng() < 0.7) ctx.fillRect(x, SOL, 1, 1);
+  ctx.fillRect(0, SOL, L, 1);
+  for (let x = 0; x < L; x += 1)
+    if (rng() < 0.45) ctx.fillRect(x, SOL + 1, 1, 1);
 
   const semer = (n, dessiner) => {
     for (let i = 0; i < n; i += 1) {
@@ -292,15 +405,58 @@ const sol = (decor, rng) => {
   return c;
 };
 
-/** Dessine les quatre calques d'une zone. Une seule fois par zone. */
+/*
+ * Premier plan : quelques touffes et pierres DEVANT les combattants. Elles
+ * defilent plus vite que le sol, et c'est cet ecart qui donne la profondeur.
+ * Volontairement clairseme et bas : il ne doit jamais cacher un sprite.
+ */
+const avant = (decor, rng) => {
+  const [c, ctx] = toile();
+  // Un ton au-dessus du bas du sol, qui est presque noir : sinon on ne les
+  // distingue pas.
+  const teinte = meler(decor.sol.couleur, decor.sol.clair, 0.14);
+  const reflet = meler(decor.sol.couleur, decor.sol.clair, 0.35);
+  const dome = (x, r, aplati) => {
+    for (let dy = 0; dy <= r; dy += 1) {
+      const demi = Math.round(Math.sqrt(r * r - (r - dy) * (r - dy)) * aplati);
+      ctx.fillStyle = dy <= 1 ? reflet : teinte;
+      ctx.fillRect(x - demi, H - r + dy, demi * 2, 1);
+    }
+  };
+  for (let i = 0, n = entier(rng, 3, 5); i < n; i += 1) {
+    const x = entier(rng, 20, L - 40);
+    if (rng() < 0.5) {
+      // Buisson : deux ou trois domes qui se chevauchent.
+      for (let d = 0, m = entier(rng, 2, 3); d < m; d += 1) {
+        dome(x + d * entier(rng, 6, 9), entier(rng, 6, 11), 1.1);
+      }
+    } else {
+      // Pierre : un dome bas et large.
+      dome(x, entier(rng, 4, 8), 1.8);
+    }
+  }
+  return c;
+};
+
+/** Dessine les calques d'une zone. Une seule fois par zone. */
 const dessiner = (zoneId) => {
   const decor = decorDeZone(zoneId);
   const rng = tirage(decor.graine);
+  const teintes = decor.ciel;
+  const lumiere = teintes[teintes.length - 1];
+  const brume = teintes[teintes.length - 2];
+  // Plan le plus lointain : le relief seul, presque fondu dans le ciel.
+  const fond = {
+    couleur: meler(decor.lointain.couleur, brume, 0.55),
+    formes: [decor.lointain.formes.includes("pics") ? "pics" : "collines"],
+  };
   return {
     ciel: ciel(decor, rng),
-    lointain: calque(decor.lointain, rng, 78),
-    moyen: calque(decor.moyen, rng, 92),
+    fond: calque(fond, rng, 66, { lumiere, brume }),
+    lointain: calque(decor.lointain, rng, 80, { lumiere, brume }),
+    moyen: calque(decor.moyen, rng, 93, { lumiere, brume }),
     sol: sol(decor, rng),
+    avant: avant(decor, rng),
   };
 };
 
@@ -309,7 +465,19 @@ const dessiner = (zoneId) => {
 /* ------------------------------------------------------------------ */
 
 /** Vitesse de chaque calque quand le heros avance : le lointain suit a peine. */
-const PARALLAXE = { lointain: 0.12, moyen: 0.38, sol: 1 };
+const PARALLAXE = {
+  fond: 0.05,
+  lointain: 0.14,
+  moyen: 0.4,
+  sol: 1,
+  avant: 1.6,
+};
+
+/** Le premier plan vit hors de la scene, par-dessus les combattants. */
+const calqueDe = (scene, nom) =>
+  scene.querySelector(`.scene-decor__${nom}`) ||
+  scene.parentElement?.querySelector?.(`.scene-decor__${nom}`) ||
+  null;
 
 const racine = () =>
   typeof document === "undefined"
@@ -321,7 +489,7 @@ const mouvementReduit = () =>
   matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 let zoneAffichee = null;
-const decalages = { lointain: 0, moyen: 0, sol: 0 };
+const decalages = { fond: 0, lointain: 0, moyen: 0, sol: 0, avant: 0 };
 
 /** Pose le decor de la zone. Sans effet si c'est deja le bon. */
 export const poserDecor = (zoneId) => {
@@ -337,10 +505,12 @@ export const poserDecor = (zoneId) => {
   }
   zoneAffichee = zoneId;
   for (const [nom, image] of Object.entries(calques)) {
-    const el = scene.querySelector(`.scene-decor__${nom}`);
+    const el = calqueDe(scene, nom);
     if (el) el.style.backgroundImage = `url(${image.toDataURL()})`;
   }
-  scene.dataset.famille = decorDeZone(zoneId).famille;
+  const decor = decorDeZone(zoneId);
+  scene.dataset.famille = decor.famille;
+  animerAmbiance(scene, decor.ambiance);
 };
 
 /*
@@ -367,6 +537,10 @@ const ajusterZoom = (scene) => {
 let observee = false;
 export const preparerScene = () => {
   const scene = racine();
+  // La boucle d'ambiance s'arrete quand la scene est masquee : on la relance.
+  if (scene && ambianceEnCours && !boucle && scene.offsetParent) {
+    boucle = requestAnimationFrame(peindreParticules);
+  }
   if (!scene || observee) return;
   observee = true;
   ajusterZoom(scene);
@@ -378,7 +552,7 @@ export const preparerScene = () => {
 /** Fait defiler le decor comme si le heros avancait de `distance` pixels. */
 const avancer = (scene, distance, duree) => {
   for (const [nom, facteur] of Object.entries(PARALLAXE)) {
-    const el = scene.querySelector(`.scene-decor__${nom}`);
+    const el = calqueDe(scene, nom);
     if (!el) continue;
     const depart = decalages[nom];
     const arrivee = depart - distance * facteur;
@@ -446,6 +620,93 @@ const MORT = Object.freeze({
 const particules = [];
 let boucle = null;
 
+/*
+ * Ambiance : quelques grains qui derivent en permanence (lucioles, braises,
+ * neige, poussiere). Un decor immobile a l'air peint ; il suffit de peu de
+ * mouvement pour qu'il ait l'air habite.
+ */
+const AMBIANCES = Object.freeze({
+  lucioles: {
+    n: 16,
+    teinte: [250, 226, 140],
+    vx: [-6, 6],
+    vy: [-5, 3],
+    taille: 2,
+    pulse: true,
+  },
+  braises: {
+    n: 26,
+    teinte: [255, 140, 60],
+    vx: [4, 22],
+    vy: [-34, -12],
+    taille: 2,
+    pulse: true,
+  },
+  neige: {
+    n: 46,
+    teinte: [240, 246, 255],
+    vx: [-16, -4],
+    vy: [18, 40],
+    taille: 2,
+    pulse: false,
+  },
+  poussiere: {
+    n: 22,
+    teinte: [170, 160, 220],
+    vx: [-5, 5],
+    vy: [-6, 2],
+    taille: 1,
+    pulse: true,
+  },
+});
+let grains = [];
+let ambianceEnCours = null;
+let sceneAmbiance = null;
+
+const entre = ([a, b]) => a + Math.random() * (b - a);
+
+const animerAmbiance = (scene, nom) => {
+  sceneAmbiance = scene;
+  ambianceEnCours = mouvementReduit() ? null : AMBIANCES[nom] || null;
+  grains = [];
+  if (!ambianceEnCours) return;
+  for (let i = 0; i < ambianceEnCours.n; i += 1) {
+    grains.push({
+      x: Math.random(),
+      y: Math.random(),
+      vx: entre(ambianceEnCours.vx),
+      vy: entre(ambianceEnCours.vy),
+      phase: Math.random() * 6.28,
+    });
+  }
+  if (!boucle) boucle = requestAnimationFrame(peindreParticules);
+};
+
+let dernierTemps = 0;
+const peindreAmbiance = (ctx, toileFx, temps) => {
+  const dt = Math.min(0.05, (temps - dernierTemps) / 1000 || 0);
+  dernierTemps = temps;
+  const a = ambianceEnCours;
+  const [r, g, b] = a.teinte;
+  for (const p of grains) {
+    p.x += ((p.vx + Math.sin(temps / 900 + p.phase) * 6) * dt) / toileFx.width;
+    p.y += (p.vy * dt) / toileFx.height;
+    // Sorti d'un bord, le grain revient par l'autre.
+    p.x = (p.x + 1) % 1;
+    p.y = (p.y + 1) % 1;
+    const eclat = a.pulse
+      ? 0.35 + 0.65 * Math.abs(Math.sin(temps / 700 + p.phase))
+      : 0.8;
+    ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${eclat.toFixed(2)})`;
+    ctx.fillRect(
+      Math.round(p.x * toileFx.width),
+      Math.round(p.y * toileFx.height * 0.86),
+      a.taille,
+      a.taille,
+    );
+  }
+};
+
 const peindreParticules = (temps) => {
   const toileFx = document.getElementById("scene-fx");
   const ctx = toileFx?.getContext("2d");
@@ -454,7 +715,16 @@ const peindreParticules = (temps) => {
     boucle = null;
     return;
   }
+  // La toile suit la taille de la scene (rotation du telephone, fenetre).
+  const scene = sceneAmbiance || racine();
+  if (scene?.clientWidth && toileFx.width !== scene.clientWidth) {
+    toileFx.width = scene.clientWidth;
+    toileFx.height = scene.clientHeight;
+  }
   ctx.clearRect(0, 0, toileFx.width, toileFx.height);
+  // Scene masquee (retour au camp) : on ne dessine rien et la boucle s'arrete.
+  const visible = !!scene?.offsetParent && !document.hidden;
+  if (visible && ambianceEnCours) peindreAmbiance(ctx, toileFx, temps);
   for (let i = particules.length - 1; i >= 0; i -= 1) {
     const p = particules[i];
     const age = (temps - p.naissance) / p.vie;
@@ -480,7 +750,10 @@ const peindreParticules = (temps) => {
     const t = Math.max(1, Math.round(p.taille * (1 - age * 0.5)));
     ctx.fillRect(Math.round(p.x), Math.round(p.y), t, t);
   }
-  boucle = particules.length ? requestAnimationFrame(peindreParticules) : null;
+  boucle =
+    particules.length || (visible && ambianceEnCours)
+      ? requestAnimationFrame(peindreParticules)
+      : null;
 };
 
 /** Transforme ce que montre `source` en particules, a l'endroit ou il est. */

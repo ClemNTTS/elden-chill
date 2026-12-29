@@ -746,6 +746,7 @@
                  et la toile des particules par-dessus. -->
             <div id="scene-decor" class="scene-decor" aria-hidden="true">
               <div class="scene-decor__calque scene-decor__ciel"></div>
+              <div class="scene-decor__calque scene-decor__fond"></div>
               <div class="scene-decor__calque scene-decor__lointain"></div>
               <div class="scene-decor__calque scene-decor__moyen"></div>
               <div class="scene-decor__calque scene-decor__sol"></div>
@@ -765,6 +766,8 @@
                 <p class="event-banner__text" id="event-banner-text"></p>
               </div>
             </div>
+            <!-- Premier plan : devant les combattants, il defile plus vite. -->
+            <div class="scene-decor__calque scene-decor__avant" aria-hidden="true"></div>
             <div class="combat-lane combat-lane--joueur">
               <div class="fighter-stage">
                 <canvas id="player-sprite" class="fighter-sprite" aria-hidden="true"></canvas>

@@ -5533,6 +5533,18 @@ body.bilan-ouvert {
   image-rendering: crisp-edges;
 }
 
+/* Premier plan, hors de la scene pour passer DEVANT les combattants : meme
+   case de grille, meme hauteur, mais au-dessus des socles. */
+#combat-zone > .scene-decor__avant {
+  position: relative;
+  inset: auto;
+  z-index: 3;
+  grid-row: 1;
+  grid-column: 1 / -1;
+  height: var(--hauteur-scene);
+  pointer-events: none;
+}
+
 /* Le ciel ne defile pas : il couvre la scene, quitte a rogner les cotes. */
 .scene-decor__ciel {
   background-size: cover;
