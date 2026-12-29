@@ -27,6 +27,7 @@
     <link rel="modulepreload" href="decors.js" />
     <link rel="modulepreload" href="escalation.js" />
     <link rel="modulepreload" href="hors-ligne.js" />
+    <link rel="modulepreload" href="i18n.js" />
     <link rel="modulepreload" href="icons.js" />
     <link rel="modulepreload" href="inventory-search.js" />
     <link rel="modulepreload" href="item.js" />
@@ -39,6 +40,7 @@
     <link rel="modulepreload" href="items/v21.js" />
     <link rel="modulepreload" href="juice.js" />
     <link rel="modulepreload" href="loadouts.js" />
+    <link rel="modulepreload" href="locales/en.js" />
     <link rel="modulepreload" href="monster-visuals.js" />
     <link rel="modulepreload" href="monster.js" />
     <link rel="modulepreload" href="monsters/endgame.js" />
@@ -602,6 +604,20 @@
                     <button id="btn-wiki" class="menu-button">Consulter le Wiki</button>
                     <button class="menu-button" onclick="joinDiscord()">Rejoindre le Discord</button>
                   </div>
+                </div>
+
+                <div class="camp-panel">
+                  <h3>Langue / Language</h3>
+                  <div class="option-row">
+                    <label for="select-locale">Langue du jeu</label>
+                    <!-- Le titre du panneau est bilingue a dessein : un joueur
+                         anglophone doit pouvoir trouver ce reglage sans
+                         comprendre le reste de la page. -->
+                    <select id="select-locale" onchange="setGameLocale(this.value)"></select>
+                  </div>
+                  <p class="option-hint" id="locale-hint">
+                    Changer de langue recharge la page. La progression est sauvegardée avant.
+                  </p>
                 </div>
 
                 <div class="camp-panel">

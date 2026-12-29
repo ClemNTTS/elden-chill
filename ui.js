@@ -275,6 +275,7 @@ function playDungeonMusic() {
 }
 
 import { ASHES_OF_WAR } from "./ashes.js";
+import { LANGUES, getLocale } from "./i18n.js";
 import { retirerApresAnimation } from "./juice.js";
 import { conseilsPourBilan, prendreBilanEnAttente } from "./bilan.js";
 import { objetsMeilleurs } from "./comparaison.js";
@@ -4361,6 +4362,21 @@ export const setAudioListener = () => {
   // temps que le navigateur telecharge le fichier. Au premier geste du joueur
   // et non au chargement : la page s'affiche d'abord.
   window.addEventListener("pointerdown", primeSfx, { once: true });
+
+  /*
+   * Le selecteur de langue est rempli depuis LANGUES, pas ecrit dans le HTML :
+   * ajouter une langue ne doit demander qu'une entree dans i18n.js.
+   */
+  const selecteurLangue = document.getElementById("select-locale");
+  if (selecteurLangue && !selecteurLangue.options.length) {
+    for (const [code, libelle] of Object.entries(LANGUES)) {
+      const option = document.createElement("option");
+      option.value = code;
+      option.innerText = libelle;
+      selecteurLangue.appendChild(option);
+    }
+    selecteurLangue.value = getLocale();
+  }
 
   refreshNarratorButton();
 

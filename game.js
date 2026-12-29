@@ -1,3 +1,8 @@
+import {
+  applyLocale,
+  rafraichirNomsSauvegardes,
+  setLocale as setGameLocale,
+} from "./i18n.js";
 import { allumerFeuDeCamp } from "./juice.js";
 import {
   equipAsh,
@@ -242,6 +247,7 @@ window.hideTooltip = hideTooltip;
 window.equipAsh = equipAsh;
 window.toggleRealTimeStats = toggleRealTimeStats;
 window.joinDiscord = joinDiscord;
+window.setGameLocale = setGameLocale;
 window.toggleNarrator = toggleNarrator;
 
 // Diagnostic console : les jalons franchis depuis le chargement. Rien ne sort du navigateur.
@@ -356,6 +362,16 @@ const reportSaveLoad = (report) => {
 window.onload = () => {
   if (handleAutoRefresh()) return;
 
+  /*
+   * La langue s'applique AVANT tout le reste.
+   *
+   * applyLocale() ecrase les champs textuels des tables de donnees ; tout
+   * rendu anterieur afficherait le francais puis changerait sous les yeux du
+   * joueur. Le choix est lu dans localStorage, pas dans la sauvegarde, donc
+   * disponible avant loadGame().
+   */
+  applyLocale();
+
   // tempo.js ne peut pas importer ui.js : ui.js importe core.js, qui importe
   // tempo.js. La dependance est donc posee ici.
   setRafraichissementTempo(updateUI);
@@ -372,6 +388,9 @@ window.onload = () => {
     });
   }
   demarrerSuivi();
+  // La sauvegarde recopie le nom des objets ramasses : on les realigne sur la
+  // langue courante, sinon une partie commencee en francais garde ses noms.
+  rafraichirNomsSauvegardes();
 
   createFireParticles();
   allumerFeuDeCamp();
