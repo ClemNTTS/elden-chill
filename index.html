@@ -740,6 +740,20 @@
             </span>
           </div>
 
+          <!-- Banniere d'evenement et d'entree de boss. Elle est ancree AU-DESSUS
+               de la zone de combat, hors d'elle : posee dedans, elle recouvrait
+               la tete des boss, qui occupent toute la hauteur de la scene.
+               Purement informative, elle ne bloque rien. -->
+          <div class="event-banner-ancre">
+          <div id="event-banner" class="event-banner" role="status" aria-live="polite" hidden>
+            <div class="event-banner__kind" id="event-banner-kind"></div>
+            <div class="event-banner__body">
+              <p class="event-banner__title" id="event-banner-title"></p>
+              <p class="event-banner__text" id="event-banner-text"></p>
+            </div>
+          </div>
+          </div>
+
           <div id="combat-zone" class="battle-panel">
             <!-- Decor de la zone, dessine par scene-combat.js : quatre calques
                  qui defilent a des vitesses differentes quand le heros avance,
@@ -757,15 +771,7 @@
             <canvas id="ash-effect-canvas" aria-hidden="true"></canvas>
             <!-- Flash de l'entree d'un boss, rejoue par showBossBanner(). -->
             <div id="boss-flash" class="boss-flash" aria-hidden="true"></div>
-            <!-- Banniere d'evenement. Purement informative : elle ne bloque
-                 rien, pour rester compatible avec l'expedition automatique. -->
-            <div id="event-banner" class="event-banner" role="status" aria-live="polite" hidden>
-              <div class="event-banner__kind" id="event-banner-kind"></div>
-              <div class="event-banner__body">
-                <p class="event-banner__title" id="event-banner-title"></p>
-                <p class="event-banner__text" id="event-banner-text"></p>
-              </div>
-            </div>
+
             <!-- Premier plan : devant les combattants, il defile plus vite. -->
             <div class="scene-decor__calque scene-decor__avant" aria-hidden="true"></div>
             <div class="combat-lane combat-lane--joueur">

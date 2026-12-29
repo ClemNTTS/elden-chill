@@ -3691,13 +3691,19 @@ button:disabled {
 /*
  * Les evenements ne s'annonçaient que par une ligne dans le journal de
  * combat, noyee dans le flot des coups : le joueur ne les voyait pas passer.
- * La banniere se pose au-dessus de la zone de combat, reste cinq secondes et
- * disparait. Elle ne capte jamais le clic — l'expedition automatique doit
+ * La banniere se pose juste au-dessus de la zone de combat (sur l'en-tete de
+ * la zone, jamais sur les combattants), reste cinq secondes et disparait. Elle ne capte jamais le clic — l'expedition automatique doit
  * continuer sans intervention.
  */
+.event-banner-ancre {
+  position: relative;
+  height: 0;
+  z-index: 6;
+}
+
 .event-banner {
   position: absolute;
-  top: 10px;
+  bottom: 8px;
   left: 50%;
   transform: translateX(-50%) translateY(-8px);
   z-index: 6;
@@ -3762,7 +3768,7 @@ button:disabled {
 
 @media (max-width: 640px) {
   .event-banner {
-    top: 6px;
+    bottom: 6px;
     padding: 8px 10px;
   }
   .event-banner__title {
@@ -4487,7 +4493,6 @@ button:disabled {
    nom en lettres dorees, arrivee en force, reflet qui la traverse. Elle ne
    capte toujours aucun clic. */
 .event-banner[data-tone="boss"] {
-  top: 14px;
   justify-content: center;
   width: min(560px, calc(100% - 24px));
   padding: 14px 22px 12px;
