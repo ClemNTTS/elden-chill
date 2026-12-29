@@ -1137,6 +1137,13 @@ only (the outlines have gaps, and flooding through greys emptied five shapes),
 and an enclosed white area is a hole only above 8 pixels — smaller ones are
 highlights. The script refuses two items sharing a shape/palette pair.
 
+`tests/icones.test.mjs` now fails when an item has no cell. The audit alone
+was not enough: 19 items (the zone-contract loot and the Necromancer seal)
+shipped without one and stayed hatched for months, because nobody ran it. A
+`WEAPON_CELLS` entry may carry a third element naming another sheet, as
+armours already could: the Vigil Greatshield is a weapon, and the weapon pack
+has no shield.
+
 `tools/audit-icones.mjs` finds missing cells; `tools/audit-icones-doublons.mjs`
 finds shared or empty ones, which the first cannot see. Choosing cells by eye
 put two items on cells already taken. One share is deliberate and predates

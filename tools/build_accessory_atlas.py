@@ -237,6 +237,18 @@ ITEMS = [
     # en fin de liste : deplacer une entree decalerait tous les index suivants
     # et desynchroniserait ACCESSORY_CELLS dans icons.js.
     ("plague_amulet",                    "amulet",      "rot"),
+
+    # Butin des contrats de zone et sceau du Necromancien : livres sans
+    # cellule, ils s'affichaient en carre hachure.
+    ("necromancer_seal",                 "medallion",   "putrid"),
+    ("seal_of_the_pact",                 "medallion",   "iron"),
+    ("ledger_of_debts",                  "shield",      "leather"),
+    ("unsigned_clause",                  "feather",     "bone"),
+    ("widows_token",                     "ring",        "obsidian"),
+    ("bailiffs_brand",                   "shackle",     "ember"),
+    ("leaded_purse",                     "medallion",   "leather"),
+    # Une ARME : la planche d'armes du pack n'a aucun bouclier.
+    ("vigil_greatshield",                "shield",      "iron"),
 ]
 
 # --------------------------------------------------------------------------
