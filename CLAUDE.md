@@ -1128,6 +1128,23 @@ regenerated at 8x7 by `tools/build_accessory_atlas.py`. Its rendering depends
 only on the shape/palette pair, so two accessories sharing that pair produce
 the **same image** — five collisions on the first attempt.
 
+The 25 accessory shapes are no longer drawn by code: they are supplied
+greyscale drawings in `tools/sources/accessoires-1.png` to `-3.png` (3x3
+cells of 16px), sliced and recoloured per palette by
+`build_accessory_atlas.py` — five grey levels map to outline, dark, mid, light
+and highlight. Two traps in the cut-out: flood the background through WHITE
+only (the outlines have gaps, and flooding through greys emptied five shapes),
+and an enclosed white area is a hole only on the shapes listed in
+`FORMES_TROUEES` (ring, shackle) — elsewhere it is a highlight. An area
+threshold was tried first and punched the medallion's white cross out. The script refuses two items sharing a shape/palette pair.
+
+`tests/icones.test.mjs` now fails when an item has no cell. The audit alone
+was not enough: 19 items (the zone-contract loot and the Necromancer seal)
+shipped without one and stayed hatched for months, because nobody ran it. A
+`WEAPON_CELLS` entry may carry a third element naming another sheet, as
+armours already could: the Vigil Greatshield is a weapon, and the weapon pack
+has no shield.
+
 `tools/audit-icones.mjs` finds missing cells; `tools/audit-icones-doublons.mjs`
 finds shared or empty ones, which the first cannot see. Choosing cells by eye
 put two items on cells already taken. One share is deliberate and predates

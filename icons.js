@@ -43,7 +43,7 @@ export const ATLASES = {
   accessories: {
     src: "assets/sprites/atlas/accessories.png",
     cols: 8,
-    rows: 8,
+    rows: 9,
   },
   ui: { src: "assets/sprites/atlas/ui.png", cols: 6, rows: 3 },
   /*
@@ -88,6 +88,14 @@ const weaponAtlasForLevel = (level) =>
 /* ------------------------------------------------------------------ */
 
 const WEAPON_CELLS = {
+  /* Butin des contrats de zone. Le pavois n'a pas d'equivalent sur la planche
+     d'armes, qui ne contient aucun bouclier : il vient des accessoires. */
+  oath_blade: [5, 2],
+  hunters_edge: [13, 1],
+  writ_of_ruin: [19, 6],
+  vigil_greatshield: [0, 8, "accessories"],
+  verdict_fang: [6, 16],
+  miser_blade: [3, 6],
   /* Contenu tardif. Cellule choisie dans la colonne de la famille : faux en 15-16,
      grandes epees en 7-8, hallebardes en 16, fouets en 20, marteaux en 22. */
   celebrant_sickle: [15, 13],
@@ -148,6 +156,13 @@ const WEAPON_CELLS = {
 /* ------------------------------------------------------------------ */
 
 const ARMOUR_CELLS = {
+  /* Butin des contrats de zone. */
+  oathbound_plate: [4, 8],
+  quarry_stalkers_garb: [5, 0],
+  archivists_mantle: [4, 5],
+  mourners_veil: [0, 2],
+  plague_writ_shroud: [0, 18],
+  miser_plate: [4, 16],
   /* Contenu tardif. Les lignes de la planche vont par paires de teinte : cuir 0-1,
      sombre 2-3, nuit 4-5, acier 8-10, terre cuite 11-12, givre 13-14, or 15-16,
      jade 17-18. */
@@ -220,6 +235,14 @@ const ACCESSORY_CELLS = {
   scarlet_bloom_charm: [6, 6],
   golden_order_seal: [7, 6],
   plague_amulet: [0, 7],
+  /* Butin des contrats de zone et sceau du Necromancien. */
+  necromancer_seal: [1, 7],
+  seal_of_the_pact: [2, 7],
+  ledger_of_debts: [3, 7],
+  unsigned_clause: [4, 7],
+  widows_token: [5, 7],
+  bailiffs_brand: [6, 7],
+  leaded_purse: [7, 7],
   rune_fragment: [0, 0],
   crimson_amber: [1, 0],
   scholars_ring: [2, 0],
@@ -390,7 +413,13 @@ export const getItemIcon = (itemId, level = 1) => {
   if (item.type === ITEM_TYPES.WEAPON) {
     const cell = WEAPON_CELLS[itemId];
     if (!cell) return null;
-    return { atlas: weaponAtlasForLevel(level), col: cell[0], row: cell[1] };
+    // Un troisieme element nomme une autre planche : elle n'a alors pas de
+    // paliers de metal, le niveau ne change rien a l'image.
+    return {
+      atlas: cell[2] || weaponAtlasForLevel(level),
+      col: cell[0],
+      row: cell[1],
+    };
   }
 
   if (item.type === ITEM_TYPES.ARMOR) {
