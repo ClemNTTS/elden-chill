@@ -1436,9 +1436,15 @@ const updateInventoryEquippedDisplay = () => {
           ${iconMarkup(null, { scale: 3, frame: "item-icon" })}
           <span class="inventory-equipped-label">${label}</span>
           <strong class="inventory-equipped-name">${emptyLabel}</strong>
-          <span class="inventory-equipped-meta">À choisir ci-dessous</span>
+          <span class="inventory-equipped-meta">À choisir dans les cendres</span>
         `;
       }
+      // Sur telephone les cendres passent sous la liste d'objets.
+      card.classList.add("est-cliquable");
+      card.onclick = () =>
+        document
+          .getElementById("inventory-ashes-panel")
+          ?.scrollIntoView({ block: "center", behavior: "smooth" });
     } else {
       const itemId = gameState.equipped[key];
       const itemInInv = itemId
@@ -1459,9 +1465,17 @@ const updateInventoryEquippedDisplay = () => {
           ${iconMarkup(null, { scale: 3, frame: "item-icon" })}
           <span class="inventory-equipped-label">${label}</span>
           <strong class="inventory-equipped-name">${emptyLabel}</strong>
-          <span class="inventory-equipped-meta">À équiper depuis l'inventaire</span>
+          <span class="inventory-equipped-meta">Voir les objets de ce type</span>
         `;
       }
+      // Un clic sur l'emplacement montre ce qui peut y aller.
+      card.classList.add("est-cliquable");
+      card.onclick = () => {
+        window.setInventoryFilter(TYPE_PAR_EMPLACEMENT[key]);
+        document
+          .getElementById("inventory-section")
+          ?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      };
     }
 
     container.appendChild(card);
@@ -3949,11 +3963,56 @@ const updateEnemyIntentDisplay = () => {
 
 let currentInventoryFilter = "Tous";
 let currentInventorySearch = "";
+const TYPE_PAR_EMPLACEMENT = Object.freeze({
+  weapon: "Arme",
+  armor: "Armure",
+  accessory: "Accessoire",
+});
+
+const RARETE_EN_CLAIR = Object.freeze({
+  commun: "Commun",
+  rare: "Rare",
+  legendaire: "Légendaire",
+  relique: "Relique",
+});
+
+const NIVEAU_MAX_OBJET = 10;
+
+/**
+ * Objets qui feraient mieux que ceux portes, par identifiant.
+ *
+ * Calcule seulement quand l'inventaire est a l'ecran : chaque candidat coute
+ * un getEffectiveStats, et updateUI passe ici plusieurs fois par seconde.
+ */
+const gainsDesMeilleursObjets = () => {
+  if (ensureUiState().currentScreen !== "inventory") return new Map();
+  return new Map(objetsMeilleurs().map((o) => [o.id, o.ecarts.gain]));
+};
+
+const marquerFiltreActif = () => {
+  for (const bouton of document.querySelectorAll(
+    "#filter-buttons [data-filtre]",
+  )) {
+    bouton.setAttribute(
+      "aria-pressed",
+      bouton.dataset.filtre === currentInventoryFilter ? "true" : "false",
+    );
+  }
+};
+
 let lastInventorySnapshot = "";
 const updateInventoryDisplay = () => {
-  const currentSnapshot = JSON.stringify(
-    gameState.inventory.map((i) => ({ id: i.id, lv: i.level })),
-  );
+  const gains = gameState.world.isExploring
+    ? new Map()
+    : gainsDesMeilleursObjets();
+  // Tout ce qui change une carte entre dans l'empreinte : niveau et doublons,
+  // mais aussi l'objet porte et le gain annonce, qui bougent sans que
+  // l'inventaire change (clic d'equipement, montee de niveau).
+  const currentSnapshot = JSON.stringify([
+    gameState.inventory.map((i) => [i.id, i.level, i.count]),
+    gameState.equipped,
+    [...gains].map(([id, gain]) => [id, Math.round(gain * 100)]),
+  ]);
   // Un filtre ou une recherche saisis pendant l'expedition doivent repondre
   // tout de suite : seul le rafraichissement automatique est suspendu.
   if (gameState.world.isExploring && !runtimeState.filterChanged) return;
@@ -3984,7 +4043,11 @@ const updateInventoryDisplay = () => {
   });
 
   // 2. Trier une copie de l'inventaire
-  const sortedInventory = filteredInventory.sort((a, b) => b.level - a.level);
+  // Ce qui merite un geste d'abord, puis du plus haut niveau au plus bas.
+  const sortedInventory = filteredInventory.sort(
+    (a, b) =>
+      (gains.get(b.id) || 0) - (gains.get(a.id) || 0) || b.level - a.level,
+  );
 
   if (sortedInventory.length === 0) {
     invGrid.innerHTML = `<div style="color: grey; padding: 10px;">${
@@ -4032,16 +4095,38 @@ const updateInventoryDisplay = () => {
       itemDiv.classList.add("equipped-highlight"); // Ajoute un style pour l'objet Ã©quipÃ©
     }
 
-    const progressText =
-      item.level >= 10 ? "MAX" : `(${item.count}/${item.level})`;
+    const auMax = item.level >= NIVEAU_MAX_OBJET;
+    const rarete = getItemRarity(item.id);
+    const gain = gains.get(item.id);
+    const estPorte = currentlyEquippedId === item.id;
+    const pastille = gain
+      ? `<span class="inventory-item-pastille est-mieux">Mieux · +${Math.round(gain * 100)} %</span>`
+      : estPorte
+        ? '<span class="inventory-item-pastille">Équipé</span>'
+        : "";
+    const builds = affinitesObjet(item.id)
+      .map((stat) =>
+        iconMarkup(getStatIcon(stat), {
+          scale: 1,
+          label: STAT_META[stat].label,
+        }),
+      )
+      .join("");
+    // « commun » couvre neuf objets sur dix : l'ecrire partout ne dit rien.
+    const puceRarete =
+      rarete === "commun"
+        ? ""
+        : `<span class="inventory-item-rarity">${RARETE_EN_CLAIR[rarete] || rarete}</span>`;
     itemDiv.innerHTML = `
+      ${pastille}
       ${iconMarkup(getItemIcon(item.id, item.level), { scale: 4, frame: "item-icon", label: item.name })}
-      <span class="inventory-item-rarity">${getItemRarity(item.id)}</span>
       <strong class="inventory-item-name">${echapperHtml(item.name)}</strong>
+      <div class="inventory-item-reperes">${builds}${puceRarete}</div>
       <div class="inventory-item-footer">
         <span class="inventory-item-meta">Niv. ${item.level}</span>
-        <span class="inventory-item-progress">${progressText}</span>
+        <span class="inventory-item-progress">${auMax ? "MAX" : `${item.count}/${item.level}`}</span>
       </div>
+      <span class="inventory-item-jauge" title="Doublons avant le niveau suivant"><span style="width:${auMax ? 100 : Math.min(100, (item.count / item.level) * 100)}%"></span></span>
     `;
     attachTooltipEvents(itemDiv, item);
 
@@ -4053,6 +4138,7 @@ const updateInventoryDisplay = () => {
 
 window.setInventoryFilter = (type) => {
   currentInventoryFilter = type;
+  marquerFiltreActif();
   runtimeState.filterChanged = true;
   updateInventoryDisplay();
 };
@@ -4097,24 +4183,6 @@ try {
 } catch {
   // Stockage indisponible : panneau deplie par defaut.
 }
-
-window.toggleInventoryCollapse = () => {
-  const grid = document.getElementById("inventory-section");
-  const btn = document.getElementById("btn-collapse");
-  const filters = document.getElementById("filter-buttons");
-
-  if (!grid || !btn || !filters) return;
-
-  if (grid.style.display === "none") {
-    grid.style.display = "block";
-    filters.style.display = "flex";
-    btn.innerText = "Réduire l'inventaire";
-  } else {
-    grid.style.display = "none";
-    filters.style.display = "none";
-    btn.innerText = "Afficher l'inventaire";
-  }
-};
 
 export const updateStatusIcons = () => {
   const pContainer = document.getElementById("player-status-container");

@@ -6566,6 +6566,120 @@ select option {
 }
 
 /*
+ * Inventaire.
+ *
+ * La barre de filtres est l'en-tete du panneau qu'elle filtre. Chaque carte
+ * dit trois choses que seule l'infobulle donnait : quel build l'objet sert,
+ * ou en sont ses doublons, et s'il ferait mieux que celui qui est porte.
+ */
+.inventory-toolbar {
+  flex-wrap: wrap;
+}
+
+.inventory-toolbar h3 {
+  margin: 0;
+}
+
+#filter-buttons button[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.inventory-equipped-card.est-cliquable {
+  cursor: pointer;
+}
+
+.inventory-equipped-card.est-cliquable:hover {
+  border-color: var(--accent);
+}
+
+.inventory-item {
+  position: relative;
+  grid-template-rows: auto 1fr auto auto auto;
+}
+
+.inventory-item-reperes {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 20px;
+}
+
+.inventory-item-pastille {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--surface-well);
+  border: 1px solid var(--success);
+  color: var(--success);
+  font-size: var(--t-xs);
+}
+
+.inventory-item-pastille.est-mieux {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--bg);
+  font-weight: 700;
+}
+
+.inventory-item-jauge {
+  width: 100%;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--surface-well);
+  overflow: hidden;
+}
+
+.inventory-item-jauge > span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+
+/* Quatre emplacements empiles prenaient 520px avant le premier objet : sur
+   telephone ils tiennent en deux colonnes, icone au-dessus du texte. */
+@media (max-width: 640px) {
+  .inventory-equipped-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .inventory-equipped-card {
+    min-height: 0;
+    padding: 10px;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+  }
+
+  .inventory-equipped-card .item-icon {
+    grid-row: auto;
+  }
+
+  .inventory-equipped-name {
+    font-size: var(--t-sm);
+  }
+
+  /* Le nom suffit a cette largeur ; le detail reste dans l'infobulle. */
+  .inventory-equipped-meta {
+    display: none;
+  }
+
+  /* Les objets d'abord : les cendres se changent rarement, et la carte
+     « Cendre » de l'equipement y mene d'un clic. */
+  #screen-inventory .screen-shell {
+    display: flex;
+    flex-direction: column;
+  }
+
+  #inventory-ashes-panel {
+    order: 3;
+  }
+}
+
+/*
  * Telephone : la navigation passe en bas, sous le pouce.
  *
  * En haut, ses six boutons prenaient deux rangees et 110px avant le premier

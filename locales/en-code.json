@@ -672,9 +672,7 @@
   "Aucune arme équipée": "No weapon equipped",
   "Aucune armure équipée": "No armor equipped",
   "Aucun accessoire équipé": "No accessory equipped",
-  "À choisir ci-dessous": "Choose below",
   "Niv. {1} · Équipé": "Lv. {1} · Equipped",
-  "À équiper depuis l'inventaire": "Equip from the inventory",
   "Événement": "Event",
   "Renaissance disponible": "Rebirth available",
   "Accompli": "Completed",
@@ -754,7 +752,6 @@
   "Aucun objet de ce type": "No item of this type",
   "Niv. {1}": "Lv. {1}",
   "Déplier": "Expand",
-  "Afficher l'inventaire": "Show the inventory",
   "Cumuls": "Stacks",
   "Tours restants": "Turns left",
   "Posture de combat !": "Combat stance!",
@@ -1037,7 +1034,6 @@
   "désactivée": "off",
   "{1} utilisations": "{1} uses",
   "{1} utilisation": "{1} use",
-  "commun": "common",
   "légendaire": "legendary",
   "relique": "relic",
   "marchand": "merchant",
@@ -1096,5 +1092,11 @@
   "retour": "return",
   "{1} ennemi(s)": "{1} enemies defeated",
   "Bénédiction": "Blessing",
-  "Rang {1}": "Rank {1}"
+  "Rang {1}": "Rank {1}",
+  "À choisir dans les cendres": "Pick one in the ashes",
+  "Voir les objets de ce type": "Show items of this type",
+  "Commun": "Common",
+  "Relique": "Relic",
+  "Mieux · +{1} %": "Better · +{1}%",
+  "Doublons avant le niveau suivant": "Duplicates before the next level"
 }

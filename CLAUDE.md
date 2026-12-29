@@ -1771,3 +1771,20 @@ trois zones découvertes remplissent l'écran de nœuds énormes.
 
 Comme le calcul vit dans `frameMap`, un redimensionnement réétale sans
 reconstruire le graphe, et `empreinteCarte` n'a pas à connaître la taille.
+
+## Inventaire
+
+Filtres et recherche sont l'en-tête du panneau « Objets possédés » : en tête
+d'écran, ils étaient séparés de la grille par deux panneaux. Sur téléphone la
+grille commence à 812px au lieu de 1369 (équipement en deux colonnes, cendres
+passées sous les objets par `order`).
+
+Chaque carte porte ce que seule l'infobulle donnait : icônes du build servi
+(`affinitesObjet`), jauge de doublons, pastille « Équipé » ou « Mieux · +N % »
+(`objetsMeilleurs`, un seul objet par emplacement). Les meilleurs passent en
+tête de liste. La puce « commun » n'est plus écrite : elle couvrait neuf
+objets sur dix.
+
+L'empreinte de `updateInventoryDisplay` contient l'équipement et les gains,
+pas seulement l'inventaire : ils changent sans qu'un objet bouge. Les gains ne
+sont calculés que si l'inventaire est à l'écran.

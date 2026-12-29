@@ -466,36 +466,8 @@
           <div class="screen-shell">
             <h2 class="visually-hidden">Inventaire</h2>
 
-            <div class="inventory-toolbar camp-panel">
-              <button onclick="toggleInventoryCollapse()" id="btn-collapse">Réduire l'inventaire</button>
-              <div id="filter-buttons">
-                <button onclick="setInventoryFilter('Tous')">Tous</button>
-                <button onclick="setInventoryFilter('Arme')">Armes</button>
-                <button onclick="setInventoryFilter('Armure')">Armures</button>
-                <button onclick="setInventoryFilter('Accessoire')">Accessoires</button>
-              </div>
-              <!--
-                Filtre sur le nom et la description : "int" retrouve tout ce qui
-                parle d'Intelligence. Voir inventory-search.js.
-              -->
-              <input
-                id="inventory-search"
-                class="inventory-search"
-                type="search"
-                placeholder="Rechercher : int, feu, critique..."
-                aria-label="Rechercher dans l'inventaire"
-                autocomplete="off"
-                oninput="setInventorySearch(this.value)"
-              />
-            </div>
-
             <div id="inventory-equipped-panel" class="camp-panel">
-              <div class="section-heading-row">
-                <div>
-                  <p class="screen-kicker">Équipé</p>
-                  <h3>Objets équipés</h3>
-                </div>
-              </div>
+              <h3>Équipement</h3>
               <div id="inventory-equipped-grid" class="inventory-equipped-grid"></div>
             </div>
 
@@ -528,7 +500,29 @@
             </div>
 
             <div id="inventory-section" class="camp-panel">
-              <h3>Objets possédés</h3>
+              <!--
+                Filtres et recherche vivent dans le panneau qu'ils filtrent.
+                Ils etaient en tete d'ecran, separes de la grille par deux
+                panneaux : sur telephone, 1300px plus haut que leur effet.
+              -->
+              <div class="inventory-toolbar">
+                <h3>Objets possédés</h3>
+                <div id="filter-buttons">
+                  <button type="button" data-filtre="Tous" aria-pressed="true" onclick="setInventoryFilter('Tous')">Tous</button>
+                  <button type="button" data-filtre="Arme" aria-pressed="false" onclick="setInventoryFilter('Arme')">Armes</button>
+                  <button type="button" data-filtre="Armure" aria-pressed="false" onclick="setInventoryFilter('Armure')">Armures</button>
+                  <button type="button" data-filtre="Accessoire" aria-pressed="false" onclick="setInventoryFilter('Accessoire')">Accessoires</button>
+                </div>
+                <input
+                  id="inventory-search"
+                  class="inventory-search"
+                  type="search"
+                  placeholder="Rechercher : int, feu, critique..."
+                  aria-label="Rechercher dans l'inventaire"
+                  autocomplete="off"
+                  oninput="setInventorySearch(this.value)"
+                />
+              </div>
               <div id="inventory-grid"></div>
             </div>
           </div>
