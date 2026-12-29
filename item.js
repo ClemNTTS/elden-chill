@@ -18,7 +18,7 @@ export const ITEMS = {
             TIER 0
   ============================*/
   fists: {
-    name: "poings",
+    name: "Poings",
     description: "+5 Force",
     type: ITEM_TYPES.WEAPON,
     rarity: ITEM_RARITIES.COMMON,

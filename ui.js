@@ -1193,7 +1193,7 @@ const updateStatDisplay = () => {
     levelCapBanner.innerText =
       remainingLevels === 0
         ? `Niveau maximum atteint (${currentLevel}/${maxLevel}).${commentLever}`
-        : `Niveau ${currentLevel}/${maxLevel} · ${remainingLevels} amélioration(s) restante(s) avant le cap.`;
+        : `Niveau ${currentLevel}/${maxLevel} · ${remainingLevels} amélioration(s) restante(s) avant le plafond.`;
   }
 
   const statsList = ["vigor", "strength", "dexterity", "intelligence"];
@@ -1276,7 +1276,7 @@ const updateStatDisplay = () => {
     const ranks = getCritRanks();
     const rankEl = document.getElementById(`rank-${id}`);
     if (rankEl) {
-      rankEl.innerText = `${ranks[track]} rg`;
+      rankEl.innerText = `Rang ${ranks[track]}`;
       rankEl.title = isPercent
         ? `Chaque rang ajoute ${(CRIT_PER_RANK.chance * 100).toFixed(0)} points de pourcentage`
         : `Chaque rang ajoute ${CRIT_PER_RANK.damage.toFixed(2)}x`;
@@ -1450,7 +1450,7 @@ const updateInventoryEquippedDisplay = () => {
           ${iconMarkup(getItemIcon(itemId, itemInInv.level), { scale: 3, frame: "item-icon", label: itemInInv.name })}
           <span class="inventory-equipped-label">${label}</span>
           <strong class="inventory-equipped-name">${echapperHtml(itemInInv.name)}</strong>
-          <span class="inventory-equipped-meta">Niv.${itemInInv.level} · Équipé</span>
+          <span class="inventory-equipped-meta">Niv. ${itemInInv.level} · Équipé</span>
         `;
         attachTooltipEvents(card, itemInInv);
       } else {
@@ -3710,7 +3710,7 @@ const updateCodexDisplay = () => {
         BIOMES[gameState.codex.monstersSeen[monsterId].biomeId]?.name ||
         "Zone inconnue",
       copy: MONSTERS[monsterId]?.isRare
-        ? "Élite rencontre"
+        ? "Élite rencontrée"
         : "Menace répertoriée",
     })),
     "Aucun monstre consigne pour le moment.",
@@ -3727,7 +3727,7 @@ const updateCodexDisplay = () => {
         .slice(0, 3)
         .join(" · "),
     })),
-    "Aucun set identifie pour le moment.",
+    "Aucune panoplie identifiée pour le moment.",
   );
 
   renderList(
@@ -3985,7 +3985,7 @@ const updateInventoryDisplay = () => {
       <span class="inventory-item-rarity">${getItemRarity(item.id)}</span>
       <strong class="inventory-item-name">${echapperHtml(item.name)}</strong>
       <div class="inventory-item-footer">
-        <span class="inventory-item-meta">Niv.${item.level}</span>
+        <span class="inventory-item-meta">Niv. ${item.level}</span>
         <span class="inventory-item-progress">${progressText}</span>
       </div>
     `;

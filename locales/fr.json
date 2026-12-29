@@ -1,5 +1,5 @@
 {
-  "item.fists.name": "poings",
+  "item.fists.name": "Poings",
   "item.fists.description": "+5 Force",
   "item.rune_fragment.name": "Fragment de Runes",
   "item.rune_fragment.description": "C'est très joli, mais pas très utile : +1 Intelligence.",
@@ -839,8 +839,8 @@
   "ui.html.47": "Points critiques",
   "ui.html.48": "1 point tous les 10 niveaux",
   "ui.html.49": "Réinitialiser",
-  "ui.html.50": "Crit %",
-  "ui.html.51": "Crit Dmg",
+  "ui.html.50": "Chance de critique",
+  "ui.html.51": "Dégâts critiques",
   "ui.html.52": "Préparation d'expédition",
   "ui.html.53": "Choisissez une bénédiction persistante et un atout d'expédition pour la prochaine expédition.",
   "ui.html.54": "Bénédiction",
