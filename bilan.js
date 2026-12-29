@@ -172,6 +172,19 @@ export const cloreBilan = ({
 
   runtimeState.bilan = null;
   runtimeState.bilanEnAttente = instantane;
+  // Ce que le camp rappellera : quelques chiffres, pas le bilan entier (la
+  // sauvegarde n'a pas a porter la liste des objets de chaque sortie).
+  if (gameState.journal) {
+    gameState.journal.derniere = {
+      biome: instantane.biome,
+      issue: instantane.issue,
+      ennemis: instantane.ennemis,
+      boss: Boolean(instantane.boss),
+      runesAbri: instantane.runesAbri,
+      runesPerdues: instantane.runesPerdues,
+      dureeMs: instantane.dureeMs,
+    };
+  }
   // Le rythme de cette expedition servira de base au gain hors-ligne.
   noterDebit(instantane);
   return instantane;

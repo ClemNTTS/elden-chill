@@ -139,6 +139,9 @@ export const DEFAULT_PLAYER_PROFILE = {
     filter: "all",
     biomeFilter: "all",
     entries: [],
+    // Resume de la derniere expedition close (voir cloreBilan) : le camp le
+    // rappelle au retour, y compris apres avoir ferme le jeu.
+    derniere: null,
   },
   // Automatisation d'expedition. Purement du confort : rien ici ne change les
   // regles, seulement qui appuie sur le bouton.
@@ -402,6 +405,12 @@ export const normalizePlayerProfile = (source = {}, options = {}) => {
   );
   base.journal = { ...base.journal, ...toObject(data.journal) };
   base.journal.entries = toArray(base.journal.entries, []);
+  base.journal.derniere =
+    base.journal.derniere &&
+    typeof base.journal.derniere === "object" &&
+    typeof base.journal.derniere.biome === "string"
+      ? base.journal.derniere
+      : null;
   base.codex = { ...base.codex, ...toObject(data.codex) };
   base.save = { ...base.save, ...toObject(data.save) };
   base.order = toArray(data.order, []);
