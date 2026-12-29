@@ -1,5 +1,7 @@
 import { ASHES_OF_WAR } from "./ashes.js";
 import { delayedSetTimeout } from "./tempo.js";
+import { jalon } from "./telemetrie.js";
+import { noterCendreUtilisee } from "./bilan.js";
 import { tickBiomeTraits } from "./biome-traits.js";
 import {
   actionDePhase,
@@ -785,6 +787,8 @@ export const combatLoop = (sessionId) => {
           // Le contrat « Discipline » exige un cycle sans cendre : le drapeau
           // est lu et remis a zero a la fermeture du cycle, dans core.js.
           runtimeState.ashUsedThisLoop = true;
+          jalon("first_ash_used", { ash: gameState.equippedAsh });
+          noterCendreUtilisee();
           playAshEffect(gameState.equippedAsh);
           playSfx("ash");
           ActionLog(`CENDRE : ${ash.name} activée !`, "log-ash-activation");

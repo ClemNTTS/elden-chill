@@ -26,6 +26,13 @@ import { enqueueDevSpawn } from "./spawn.js";
 import { DEFAULT_GAME_STATE, gameState, runtimeState } from "./state.js";
 import { setRafraichissementTempo } from "./tempo.js";
 import {
+  demarrerSuivi,
+  derniersEvenements,
+  reglerTelemetrie,
+  suivre,
+  telemetrieActive,
+} from "./telemetrie.js";
+import {
   afficherAvis,
   createFireParticles,
   hideTooltip,
@@ -240,6 +247,16 @@ window.toggleRealTimeStats = toggleRealTimeStats;
 window.joinDiscord = joinDiscord;
 window.toggleNarrator = toggleNarrator;
 
+/*
+ * Statistiques anonymes : interrupteur des Options et diagnostic console.
+ * `telemetrie.derniers()` liste les evenements emis depuis le chargement.
+ */
+window.basculerTelemetrie = () => {
+  reglerTelemetrie(!telemetrieActive());
+  updateUI();
+};
+window.telemetrie = { derniers: derniersEvenements, active: telemetrieActive };
+
 // --- Game Initialization ---
 
 /* Version et detection de mise a jour : voir version-check.js. Reexport pour
@@ -346,6 +363,13 @@ window.onload = () => {
   setRafraichissementTempo(updateUI);
 
   const report = loadGame();
+  if (report.status === "rejected" || report.status === "restored-backup") {
+    suivre("save_migration_failed", {
+      status: report.status,
+      reason: String(report.reason || "inconnue"),
+    });
+  }
+  demarrerSuivi();
 
   createFireParticles();
   allumerFeuDeCamp();

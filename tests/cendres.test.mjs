@@ -52,22 +52,44 @@ test("Entaille Sanglante conserve son multiplicateur et son saignement", () => {
   assert.equal(r.status.duration, 3);
 });
 
-test("le soin du Sans-Eclat rend 5 PV par niveau, plafonne a 250", () => {
+/*
+ * La formule etait `niveau x 5` : zero au niveau 0, cinq au niveau 1. Le seul
+ * bouton actif d'un nouveau joueur ne rendait rien. La base de 60 vit dans
+ * debut.js ; le plafond de 250 est inchange.
+ */
+test("le soin du Sans-Eclat rend 60 PV + 5 par niveau, plafonne a 250", () => {
   for (const [level, attendu] of [
-    [1, 5],
-    [10, 50],
+    [0, 60],
+    [1, 65],
+    [10, 110],
+    [38, 250],
     [50, 250],
     [200, 250],
   ]) {
     etatNeuf({ stats: { level, vigor: 40 } });
     state.runtimeState.playerCurrentHp = 10;
-    ASHES_OF_WAR.beginer_tarnished_heal.effect(state.getEffectiveStats(), null);
+    const r = ASHES_OF_WAR.beginer_tarnished_heal.effect(
+      state.getEffectiveStats(),
+      null,
+    );
     assert.equal(
       state.runtimeState.playerCurrentHp - 10,
       attendu,
       `niveau ${level}`,
     );
+    assert.match(r.msg, new RegExp(`${attendu} PV`), `message niveau ${level}`);
   }
+});
+
+test("le message du soin annonce le soin recu, pas le soin nominal", () => {
+  etatNeuf({ stats: { level: 50, vigor: 0 } });
+  state.runtimeState.playerCurrentHp = pvMax() - 12;
+  const r = ASHES_OF_WAR.beginer_tarnished_heal.effect(
+    state.getEffectiveStats(),
+    null,
+  );
+  assert.match(r.msg, /12 PV/);
+  assert.equal(state.runtimeState.playerCurrentHp, pvMax());
 });
 
 test("aucun soin de cendre ne depasse les PV maximum", () => {

@@ -38,6 +38,8 @@ import {
   syncCritStats,
 } from "./crit.js";
 import { ITEMS } from "./item.js";
+import { jalon } from "./telemetrie.js";
+import { facteurCoutDebut } from "./debut.js";
 import {
   LEVEL_PER_MAIN_BOSS,
   REBIRTH_LEVEL_BONUS,
@@ -209,20 +211,28 @@ export const selectPreparationConsumable = (consumableId) => {
   updateUI();
 };
 
-export const getUpgradeCost = (statName) => {
+/**
+ * Cout du passage du niveau `niveau` au suivant.
+ *
+ * La formule etait ecrite deux fois, a l'identique, dans getUpgradeCost et
+ * dans getMultiUpgradeCost. La rampe de debut de partie (debut.js) aurait du
+ * etre ajoutee aux deux, et il suffisait d'en oublier une pour que l'achat par
+ * cinq coute plus cher que cinq achats.
+ */
+export const coutDuNiveau = (statName, niveau) => {
   const baseCost = upgradeCosts[statName] || 10;
-  const count = gameState.stats.level;
-  const x = Math.max((count - 11) * 0.02, 0);
-  return Math.floor(baseCost * ((x + 0.1) * (count + 81) ** 2 + 1));
+  const x = Math.max((niveau - 11) * 0.02, 0);
+  const courbe = baseCost * ((x + 0.1) * (niveau + 81) ** 2 + 1);
+  return Math.floor(courbe * facteurCoutDebut(niveau));
 };
+
+export const getUpgradeCost = (statName) =>
+  coutDuNiveau(statName, gameState.stats.level);
 
 export const getMultiUpgradeCost = (statName, count) => {
   let totalCost = 0;
   for (let i = 0; i < count; i += 1) {
-    const baseCost = upgradeCosts[statName] || 10;
-    const level = gameState.stats.level + i;
-    const x = Math.max((level - 11) * 0.02, 0);
-    totalCost += Math.floor(baseCost * ((x + 0.1) * (level + 81) ** 2 + 1));
+    totalCost += coutDuNiveau(statName, gameState.stats.level + i);
   }
   return totalCost;
 };
@@ -251,6 +261,7 @@ export const upgradeStat = (statName) => {
     gameState.stats[statName] += 1;
     gameState.stats.level++;
     gameState.stats.runesSpent = Math.floor(gameState.stats.runesSpent + cost);
+    jalon("first_level_up", { stat: statName });
     saveGame("upgrade_stat");
     verifierDeblocageContrats();
     updateUI();
@@ -285,6 +296,7 @@ export const upgradeStatMultiple = (statName, count) => {
     gameState.stats.runesSpent = Math.floor(
       gameState.stats.runesSpent + totalCost,
     );
+    jalon("first_level_up", { stat: statName });
     saveGame("upgrade_stat_multiple");
     verifierDeblocageContrats();
     updateUI();
@@ -351,6 +363,10 @@ export const equipItem = (itemId) => {
   }
 
   runtimeState.filterChanged = true;
+  // Les poings sont l'arme de depart : les remettre n'est pas un premier choix.
+  if (gameState.equipped[slotKey] === itemId && itemId !== "fists") {
+    jalon("first_item_equipped", { item: itemId, slot: slotKey });
+  }
   saveGame("equip_item");
   updateUI();
   // On ne fete que l'equipement, pas le retrait.

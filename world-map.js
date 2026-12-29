@@ -1,3 +1,4 @@
+import { DEBUT } from "./debut.js";
 import { BIOMES } from "./biome.js";
 import {
   LEVEL_CAP_BASE,
@@ -397,9 +398,18 @@ export function getBiomeGraphDepth(biomeId, seen = new Map()) {
   return parents;
 }
 
+/**
+ * Bande montree au joueur. Identique a la bande calculee, sauf pour la zone de
+ * depart (voir DEBUT.BANDE_DEPART).
+ */
+export function getBandeAffichee(biomeId) {
+  if (biomeId === DEBUT.ZONE_DE_DEPART) return [...DEBUT.BANDE_DEPART];
+  return getBandeRecommandee(biomeId);
+}
+
 export function getBiomePowerBand(biomeId) {
   if (!BIOME_GUIDE[biomeId]) return "Inconnu";
-  const [bas, haut] = getBandeRecommandee(biomeId);
+  const [bas, haut] = getBandeAffichee(biomeId);
   return `Niv. ${bas}-${haut}`;
 }
 
@@ -474,7 +484,7 @@ export function getDangerRelatif(biomeId, niveauJoueur = 0) {
     return { libelle: "Inconnu", cle: "inconnu", t: 0 };
   }
 
-  const [bas] = getBandeRecommandee(biomeId);
+  const [bas] = getBandeAffichee(biomeId);
   const pas = Math.max(8, bas * 0.15);
   const t = (Math.max(0, niveauJoueur) - bas) / pas;
 

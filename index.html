@@ -5,6 +5,21 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Elden Chill</title>
     <!-- Google tag (gtag.js) -->
+    <script>
+      /* Refus de suivi : interrupteur des Options (telemetrie.js), Do Not
+         Track ou Global Privacy Control. Lu AVANT gtag, qui respecte ce
+         drapeau et n'envoie alors rien, page vue comprise. */
+      (function () {
+        var refus = false;
+        try {
+          refus = localStorage.getItem("eldenChillTelemetrie") === "off";
+        } catch (e) {}
+        if (navigator.globalPrivacyControl === true || navigator.doNotTrack === "1") {
+          refus = true;
+        }
+        if (refus) window["ga-disable-G-RE7EB5NDPJ"] = true;
+      })();
+    </script>
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-RE7EB5NDPJ"></script>
     <script>
       window.dataLayer = window.dataLayer || [];
@@ -568,6 +583,20 @@
                   </div>
                   <div class="option-row">
                     <button id="btn-trailer-music" class="menu-button" onclick="toggleTrailerMusic()">Musique du trailer</button>
+                  </div>
+                </div>
+
+                <div class="camp-panel">
+                  <h3>Statistiques anonymes</h3>
+                  <p class="option-hint">
+                    Le jeu envoie des jalons de progression (premier niveau, premier boss...) pour
+                    reperer ou les joueurs decrochent. Aucune donnee personnelle, aucun contenu de
+                    sauvegarde.
+                  </p>
+                  <div class="button-stack">
+                    <button id="btn-telemetrie" class="menu-button" type="button" onclick="basculerTelemetrie()">
+                      Statistiques : ON
+                    </button>
                   </div>
                 </div>
 

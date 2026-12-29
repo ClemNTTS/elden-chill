@@ -42,11 +42,13 @@ export const ITEMS = {
   ============================*/
   iron_sword: {
     name: "Épée en Fer",
-    description: "+5 Force <em style='color: grey;'>(+ 0.5 / Niv)</em>",
+    description: "+8 Force <em style='color: grey;'>(+ 0.5 / Niv)</em>",
     type: ITEM_TYPES.WEAPON,
     rarity: ITEM_RARITIES.COMMON,
     applyFlat: (stats, itemLevel) => {
-      stats.strength += 5 + 0.5 * (itemLevel - 1);
+      // 8 et non 5 : a 5 elle valait exactement les poings, et le premier
+      // butin du jeu affichait « aucun changement » a l'equipement.
+      stats.strength += 8 + 0.5 * (itemLevel - 1);
     },
   },
   crimson_amber: {
@@ -75,12 +77,12 @@ export const ITEMS = {
     type: ITEM_TYPES.WEAPON,
     rarity: ITEM_RARITIES.COMMON,
     description:
-      "+5 de Force. Dextérité +15%. Convertit 28% (+1% / Niv) de la Dex de base en Force. +10% Chance de Critique (+2% / Niv).",
+      "+7 de Force. Dextérité +15%. Convertit 28% (+1% / Niv) de la Dex de base en Force. +10% Chance de Critique (+2% / Niv).",
     applyFlat: (stats, itemLevel) => {
-      // 5, comme les poings de depart : une arme d'ouverture ne doit pas etre
-      // en retrait sur l'equipement initial. La conversion de dexterite vient
-      // par-dessus.
-      stats.strength += 5;
+      // 7 : au-dessus des poings (5) pour qu'une arme trouvee soit toujours un
+      // progres, un cran sous l'Epee en Fer (8) qui n'a rien d'autre a offrir.
+      // La conversion de dexterite vient par-dessus.
+      stats.strength += 7;
       stats.dexterity *= 1.15;
     },
     applyMult: (stats, itemLevel) => {
@@ -99,14 +101,14 @@ export const ITEMS = {
   heavy_club: {
     name: "Gourdin Lourd",
     description:
-      "+5 de Force. Transforme 42% de votre vigueur de base en Force (+1% / Niv). Réduit la Dextérité de 10%.",
+      "+7 de Force. Transforme 42% de votre vigueur de base en Force (+1% / Niv). Réduit la Dextérité de 10%.",
     type: ITEM_TYPES.WEAPON,
     rarity: ITEM_RARITIES.COMMON,
     applyFlat: (stats, itemLevel) => {
-      // Base fixe de 5, alignee sur les poings : sans elle, un personnage sans
-      // vigueur investie ne tirait aucun degat de cette arme. La conversion de
-      // vigueur reste ce qui la distingue, elle s'ajoute par-dessus.
-      stats.strength += 5;
+      // Base fixe de 7 : sans elle, un personnage sans vigueur investie ne
+      // tirait aucun degat de cette arme, et a 5 elle valait les poings. La
+      // conversion de vigueur reste ce qui la distingue, elle s'ajoute.
+      stats.strength += 7;
       const baseVigor = gameState.stats.vigor || 0;
       // 42% et non 25% : la vigueur etait le build le plus faible en degats
       // du jeu (45 par tour au niveau 24 contre 80 pour la force). Ses points

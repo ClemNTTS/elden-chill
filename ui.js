@@ -275,7 +275,11 @@ function playDungeonMusic() {
 }
 
 import { ASHES_OF_WAR } from "./ashes.js";
-import { recapRetour, retirerApresAnimation } from "./juice.js";
+import { retirerApresAnimation } from "./juice.js";
+import { conseilsPourBilan, prendreBilanEnAttente } from "./bilan.js";
+import { objetsMeilleurs } from "./comparaison.js";
+import { soinDuSansEclat } from "./debut.js";
+import { afficherBilan } from "./ui-bilan.js";
 import { getBiomeTrait, repliInterdit } from "./biome-traits.js";
 import {
   LEVEL_PER_MAIN_BOSS,
@@ -286,6 +290,7 @@ import {
   TRIALS,
   canRebirth,
   getMaxLevel,
+  getRebirthAshBonus,
   getNextMainBoss,
   getNodeRank,
   MAIN_BOSS_BIOMES,
@@ -319,6 +324,7 @@ import {
 import { BIOMES, LOOT_TABLES } from "./biome.js";
 import { libellesDePhase } from "./boss-phases.js";
 import { startExploration, terminerRetourAuCamp } from "./core.js";
+import { telemetrieActive } from "./telemetrie.js";
 import {
   CRIT_PER_RANK,
   LEVELS_PER_CRIT_POINT,
@@ -941,7 +947,33 @@ const formatSeconds = (s) => {
   return parts.join(" ");
 };
 
+/*
+ * Charges d'une cendre, telles qu'on les lit au camp.
+ *
+ * Le camp affichait « 0/1 charges disponibles » : le compteur est celui de
+ * l'expedition PRECEDENTE, a zero des qu'on a utilise la cendre. Une partie
+ * neuve lisait donc que son soin etait vide. Au camp, ce qui compte est ce
+ * dont on disposera au depart.
+ */
+const libelleChargesCendre = (ashData) => {
+  const max = (ashData?.maxUses || 0) + getRebirthAshBonus();
+  if (!gameState.world.isExploring) {
+    return `${max} charge${max > 1 ? "s" : ""} par expedition`;
+  }
+  return `${runtimeState.ashUsesLeft}/${max} charges`;
+};
+
+/** Libelle de l'interrupteur de statistiques, dans les Options. */
+const updateTelemetrieDisplay = () => {
+  const bouton = document.getElementById("btn-telemetrie");
+  if (!bouton) return;
+  const active = telemetrieActive();
+  bouton.innerText = `Statistiques : ${active ? "ON" : "OFF"}`;
+  bouton.setAttribute("aria-pressed", active ? "true" : "false");
+};
+
 export const updateOfflineDisplay = () => {
+  updateTelemetrieDisplay();
   const ids = ["offline-bank", "offline-bank-b"];
   const btnIds = ["btn-use-offline", "btn-use-offline-b"];
 
@@ -1265,7 +1297,7 @@ const updateEquipmentDisplay = () => {
     renderSlotContent(
       ashSlot,
       ashData.name,
-      `${runtimeState.ashUsesLeft}/${ashData.maxUses} charges disponibles`,
+      libelleChargesCendre(ashData),
       false,
       getAshIcon(equippedAshId),
     );
@@ -1310,7 +1342,7 @@ const updateInventoryEquippedDisplay = () => {
           ${iconMarkup(getAshIcon(equippedAshId), { scale: 3, frame: "item-icon", label: ashData.name })}
           <span class="inventory-equipped-label">${label}</span>
           <strong class="inventory-equipped-name">${ashData.name}</strong>
-          <span class="inventory-equipped-meta">${runtimeState.ashUsesLeft}/${ashData.maxUses} charges</span>
+          <span class="inventory-equipped-meta">${libelleChargesCendre(ashData)}</span>
         `;
         attachTooltipEvents(card, equippedAshId, true);
       } else {
@@ -3763,6 +3795,73 @@ export const updateUI = () => {
   updateOfflineDisplay();
 };
 
+/*
+ * Bilan de fin d'expedition, affiche a l'arrivee au camp.
+ *
+ * Le bilan est ferme par core.js au moment ou l'expedition se termine — mort,
+ * repli ou objectif de cycles — et attend ici que le camp soit a l'ecran. Une
+ * mort suivie d'une relance automatique ne passe pas par la : elle est
+ * annoncee par un bandeau, pour ne pas bloquer un joueur qui ne regarde pas.
+ */
+const montrerBilanEnAttente = () => {
+  const bilan = prendreBilanEnAttente();
+  if (!bilan) return;
+
+  const niveauPlafonne = gameState.stats.level >= getMaxLevel();
+  const coutNiveau = getUpgradeCost("vigor");
+  const cendre = ASHES_OF_WAR[gameState.equippedAsh];
+  const meilleurs = objetsMeilleurs();
+  const conseils = conseilsPourBilan(bilan, {
+    coutNiveau,
+    niveauPlafonne,
+    cendreEquipee: Boolean(cendre),
+    soinCendre:
+      gameState.equippedAsh === "beginer_tarnished_heal"
+        ? soinDuSansEclat(gameState.stats.level)
+        : 0,
+    objetsAEquiper: meilleurs.map((objet) => objet.id),
+    tailleZone: BIOMES[bilan.biome]?.length || 10,
+  });
+
+  const peutMonter = !niveauPlafonne && gameState.runes.banked >= coutNiveau;
+  const zone = bilan.biome;
+  const actions = [];
+  if (meilleurs.length) {
+    actions.push({
+      cle: "inventaire",
+      libelle: "Équiper le butin",
+      principal: true,
+      faire: () => navigateTo("inventory"),
+    });
+  }
+  if (peutMonter) {
+    actions.push({
+      cle: "build",
+      libelle: "Monter de niveau",
+      principal: !meilleurs.length,
+      faire: () => navigateTo("build"),
+    });
+  }
+  if (zone && BIOMES[zone]) {
+    actions.push({
+      cle: "relancer",
+      libelle: "Repartir en expédition",
+      principal: !meilleurs.length && !peutMonter,
+      faire: () => startExploration(zone),
+    });
+  }
+  actions.push({ cle: "hub", libelle: "Rester au camp", faire: () => {} });
+
+  afficherBilan(bilan, {
+    nomZone: BIOMES[zone]?.name || "",
+    format: formatNumber,
+    nomObjet: (id) => ITEMS[id]?.name || id,
+    nomCendre: (id) => ASHES_OF_WAR[id]?.name || id,
+    conseils,
+    actions,
+  });
+};
+
 export const toggleView = (view) => {
   /*
    * "Nulle part ou fuir" bloque enfin le repli.
@@ -3801,11 +3900,7 @@ export const toggleView = (view) => {
      * mise a l'abri. Le versement precede l'encaissement des runes portees
      * pour que le journal se lise dans l'ordre du geste. Voir escalation.js.
      */
-    const {
-      revenaitDExpedition,
-      montant: runesRapportees,
-      ferveur: ferveurEncaissee,
-    } = terminerRetourAuCamp();
+    terminerRetourAuCamp();
     const layout = ensureBattleLogLayout();
     if (layout) {
       layout.enemyColumn.innerHTML = "";
@@ -3826,13 +3921,7 @@ export const toggleView = (view) => {
     playCampMusic();
     checkForUpdate();
     saveGame();
-    if (revenaitDExpedition) {
-      recapRetour({
-        montant: runesRapportees,
-        ferveur: ferveurEncaissee,
-        format: formatNumber,
-      });
-    }
+    montrerBilanEnAttente();
   }
   updateUI();
 };
