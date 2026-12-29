@@ -472,14 +472,9 @@ button:disabled {
   inset: 0;
   background: radial-gradient(
       circle at 73% 26%,
-      rgba(255, 214, 128, 0.3),
+      var(--grace-coeur),
       transparent 14%
-    ),
-    radial-gradient(
-      circle at 73% 26%,
-      rgba(232, 192, 106, 0.2),
-      transparent 34%
-    );
+    ), radial-gradient(circle at 73% 26%, var(--grace-halo), transparent 34%);
   animation: grace-breathe 7s ease-in-out infinite;
 }
 
@@ -870,6 +865,192 @@ button:disabled {
 
 .hub-depart__conseil {
   font-size: var(--t-sm);
+}
+
+/*
+ * La carte de depart est une SCENE, pas un panneau de plus.
+ *
+ * Le decor du camp etait recouvert a 100% par des panneaux : on ne le voyait
+ * que dans les gouttieres. Le haut de cette carte est laisse au ciel et a
+ * l'Arbre ; le texte se pose en bas, sur un fondu qui rejoint les panneaux.
+ */
+.hub-focus-card {
+  min-height: clamp(250px, 36vh, 360px);
+  align-items: end;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    color-mix(in srgb, var(--bg) 45%, transparent) 38%,
+    color-mix(in srgb, var(--surface-strong) 92%, transparent) 100%
+  );
+  backdrop-filter: none;
+}
+
+/* Sur le ciel, le texte a besoin de son ombre : il n'a plus de fond a lui. */
+.hub-focus-card .hub-depart__info {
+  text-shadow: 0 1px 3px rgb(0 0 0 / 85%);
+}
+
+.hub-acte {
+  margin: 0;
+  font-family: var(--header-font);
+  font-size: var(--t-sm);
+  color: var(--accent);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.hub-derniere {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  margin: 10px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  font-size: var(--t-sm);
+  color: var(--text-soft);
+}
+
+.hub-derniere strong {
+  color: var(--text);
+}
+
+.hub-derniere__sep {
+  color: var(--text-faint);
+}
+
+.hub-derniere__gain {
+  color: var(--success);
+}
+
+.hub-derniere__perte,
+.hub-derniere__issue--mort {
+  color: var(--danger);
+}
+
+/* Ce avec quoi on part, sous le bouton qui fait partir. */
+.hub-reglages {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 8px;
+}
+
+.hub-reglage {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 0.5rem 0.7rem;
+  background: color-mix(in srgb, var(--surface-strong) 82%, transparent);
+  border-color: var(--border);
+  box-shadow: none;
+  text-align: left;
+  font-size: var(--t-sm);
+}
+
+.hub-reglage strong {
+  color: var(--text-soft);
+}
+
+.hub-reglage.is-actif {
+  border-color: var(--accent);
+}
+
+.hub-reglage.is-actif strong {
+  color: var(--accent);
+}
+
+@media (max-width: 760px) {
+  .hub-focus-card {
+    min-height: 0;
+    padding-top: 56px;
+  }
+}
+
+/*
+ * Les actes du camp (camp-decor.js). Les trois calques dessines ne changent
+ * pas : un voile les reteinte, la lueur de l'Arbre change de couleur, et les
+ * braises suivent. Tout passe par quatre variables, pour qu'un acte de plus
+ * soit un bloc de plus.
+ */
+#camp-scene {
+  --acte-teinte: transparent;
+  --acte-force: 0;
+  --grace-coeur: rgba(255, 214, 128, 0.3);
+  --grace-halo: rgba(232, 192, 106, 0.2);
+}
+
+#camp-scene[data-acte="lune"] {
+  --acte-teinte: #33579c;
+  --acte-force: 0.62;
+  --grace-coeur: rgba(214, 228, 255, 0.34);
+  --grace-halo: rgba(132, 169, 207, 0.22);
+}
+
+#camp-scene[data-acte="braise"] {
+  --acte-teinte: #a8401f;
+  --acte-force: 0.5;
+  --grace-coeur: rgba(255, 170, 96, 0.4);
+  --grace-halo: rgba(229, 132, 102, 0.26);
+}
+
+#camp-scene[data-acte="cendre"] {
+  --acte-teinte: #6f6a66;
+  --acte-force: 0.78;
+  --grace-coeur: rgba(255, 120, 70, 0.55);
+  --grace-halo: rgba(200, 70, 40, 0.34);
+}
+
+.camp-scene__teinte {
+  position: absolute;
+  inset: 0;
+  background: var(--acte-teinte);
+  mix-blend-mode: color;
+  opacity: var(--acte-force);
+  transition: opacity 1.6s ease, background-color 1.6s ease;
+}
+
+/* Les renaissances laissent un voile dans le haut du ciel, plus dense a
+   chacune, jusqu'a trois. C'est la seule trace qui survit a la remise a zero. */
+.camp-scene__renaissance {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(176, 142, 255, 0.5) 0%,
+    rgba(120, 190, 220, 0.18) 22%,
+    transparent 44%
+  );
+  mix-blend-mode: screen;
+  opacity: 0;
+  transition: opacity 1.6s ease;
+}
+
+#camp-scene[data-renaissances="1"] .camp-scene__renaissance {
+  opacity: 0.35;
+}
+
+#camp-scene[data-renaissances="2"] .camp-scene__renaissance {
+  opacity: 0.65;
+}
+
+#camp-scene[data-renaissances="3"] .camp-scene__renaissance {
+  opacity: 1;
+}
+
+/* Les braises portent chacune leur couleur en ligne : un filtre sur le
+   conteneur les fait suivre l'acte sans toucher aux 46 elements. */
+#fire-particles[data-acte="lune"] {
+  filter: hue-rotate(185deg) saturate(0.7) brightness(1.25);
+}
+
+#fire-particles[data-acte="braise"] {
+  filter: hue-rotate(-14deg) saturate(1.5);
+}
+
+#fire-particles[data-acte="cendre"] {
+  filter: grayscale(0.85) brightness(1.3);
 }
 
 .hub-todo__list {

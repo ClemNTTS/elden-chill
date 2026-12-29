@@ -1704,3 +1704,39 @@ Trois pièges payés :
 
 Les commentaires et les identifiants restent sans accents : seul ce qui
 s'affiche est concerné.
+
+## Le camp change avec l'aventure (`camp-decor.js`)
+
+Le camp était le même du premier loup à la Bête d'Elden. Quatre **actes**
+règlent maintenant la teinte du ciel, la lueur de l'Arbre et la couleur des
+braises : aube (0 boss principal vaincu), nuit des lacs (4, Godrick tombé),
+crépuscule des braises (7, Rennala tombée), temps des cendres (14, les cimes
+franchies).
+
+L'acte suit `getMainBossesDefeated()`, pas le niveau : même mesure que le
+plafond de niveau, impossible à faire monter en laissant tourner la première
+zone. Une renaissance vide `defeatedBosses`, donc le décor repart de l'aube ;
+seul un voile dans le haut du ciel (`data-renaissances`, jusqu'à 3) garde la
+trace des cycles.
+
+Les trois calques dessinés ne changent pas. Un calque `.camp-scene__teinte` en
+`mix-blend-mode: color` les reteinte, et un `filter` sur `#fire-particles`
+fait suivre les 46 braises sans toucher à leur couleur en ligne. Un acte de
+plus = un bloc CSS de quatre variables et une ligne dans `ACTES`. Des fonds
+illustrés par acte pourront remplacer la teinte plus tard, acte par acte.
+
+La carte de départ du camp est une **scène** : son haut est transparent et
+laisse voir l'Arbre, le texte se pose en bas avec une ombre portée. Ne pas lui
+rendre un fond opaque : c'est le seul endroit où le décor se voit.
+
+Trois règles du départ :
+
+*   **La zone du niveau est le choix par défaut, et le redevient quand elle
+    change** (`suivreLaZoneDuNiveau`). La sélection était mémorisée pour
+    toujours : au niveau 40 le camp proposait encore la zone choisie au
+    niveau 3. Un choix à la main tient tant que la recommandation ne bouge pas.
+*   **La dernière expédition** est résumée dans `gameState.journal.derniere`
+    par `cloreBilan` — quelques chiffres, pas le bilan entier.
+*   **Bénédiction, atout et relance automatique se lisent sous le bouton
+    Partir.** La relance se bascule sur place ; les deux autres mènent à leur
+    liste dans Build.

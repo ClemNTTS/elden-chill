@@ -309,6 +309,7 @@ import {
   getRebirthRuneBonus,
   isTrialCleared,
 } from "./rebirth.js";
+import { acteCourant, appliquerDecorCamp } from "./camp-decor.js";
 import {
   DUREE_MARCHE_MS,
   ECHELLE_SCENE,
@@ -2242,10 +2243,105 @@ const renderHeroPanel = () => {
   `;
 };
 
+/*
+ * La zone du niveau est le choix par defaut — et le redevient quand elle
+ * change.
+ *
+ * La selection etait memorisee pour toujours : un joueur qui avait choisi
+ * Necrolimbe Ouest au niveau 3 se la voyait encore proposer au niveau 40, et
+ * la bonne zone n'etait qu'un bouton discret a cote. Un choix a la main tient
+ * tant que la recommandation ne bouge pas ; des qu'un niveau ou un boss la
+ * deplace, le camp repropose la zone du niveau.
+ */
+const suivreLaZoneDuNiveau = () => {
+  const ui = ensureUiState();
+  const conseillee = getSuggestedBiomeId();
+  if (ui.zoneConseilleeVue === conseillee) return;
+  const premiereFois = ui.zoneConseilleeVue === undefined;
+  ui.zoneConseilleeVue = conseillee;
+  // Une sauvegarde d'avant ce champ : on ne lui reprend son choix que si la
+  // zone choisie n'est plus de son niveau.
+  if (premiereFois && selectedBiomeId === conseillee) return;
+  selectedBiomeId = conseillee;
+  ui.selectedBiomeId = conseillee;
+};
+
+const ISSUE_EN_CLAIR = {
+  mort: "mort",
+  repli: "repli",
+  objectif: "objectif atteint",
+};
+
+/** « Derniere expedition : Necrolimbe Ouest · repli · 12 ennemis · +340 runes ». */
+const derniereExpeditionMarkup = () => {
+  const d = gameState.journal?.derniere;
+  const zone = d && BIOMES[d.biome];
+  if (!zone) return "";
+  const morceaux = [
+    `<strong>${echapperHtml(zone.name)}</strong>`,
+    `<span class="hub-derniere__issue hub-derniere__issue--${d.issue}">${ISSUE_EN_CLAIR[d.issue] || "retour"}</span>`,
+    `<span>${d.ennemis || 0} ennemi(s)</span>`,
+  ];
+  if (d.boss) morceaux.push("<span>boss vaincu</span>");
+  if (d.runesAbri > 0)
+    morceaux.push(
+      `<span class="hub-derniere__gain">+${formatNumber(d.runesAbri)} runes</span>`,
+    );
+  if (d.runesPerdues > 0)
+    morceaux.push(
+      `<span class="hub-derniere__perte">${formatNumber(d.runesPerdues)} runes perdues</span>`,
+    );
+  return `
+    <p class="hub-derniere">
+      <span class="detail-label">Dernière expédition</span>
+      ${morceaux.join('<span class="hub-derniere__sep" aria-hidden="true">·</span>')}
+    </p>`;
+};
+
+/*
+ * Ce avec quoi on part, a cote du bouton qui fait partir.
+ *
+ * Benediction, atout et relance automatique se reglaient sur deux autres
+ * ecrans (Build, et le combat une fois parti). On les decouvrait apres coup.
+ * Ici ils se LISENT avant le depart ; la relance se bascule sur place, les
+ * deux autres menent a leur liste.
+ */
+const reglagesDepartMarkup = () => {
+  const prep = gameState.preparation || {};
+  const lignes = [];
+  if ((prep.unlockedBlessings || []).length > 0) {
+    const nom = BLESSINGS[prep.selectedBlessingId]?.name;
+    lignes.push(
+      `<button type="button" class="hub-reglage ${nom ? "is-actif" : ""}" data-reglage="prep">
+         <span class="detail-label">Bénédiction</span>
+         <strong>${nom ? echapperHtml(nom) : "Aucune"}</strong>
+       </button>`,
+    );
+  }
+  if ((prep.unlockedConsumables || []).length > 0) {
+    const nom = PREP_CONSUMABLES[prep.selectedConsumableId]?.name;
+    lignes.push(
+      `<button type="button" class="hub-reglage ${nom ? "is-actif" : ""}" data-reglage="prep">
+         <span class="detail-label">Atout</span>
+         <strong>${nom ? echapperHtml(nom) : "Aucun"}</strong>
+       </button>`,
+    );
+  }
+  const auto = Boolean(gameState.automation?.autoRestart);
+  lignes.push(
+    `<button type="button" class="hub-reglage ${auto ? "is-actif" : ""}" data-reglage="auto" aria-pressed="${auto}">
+       <span class="detail-label">Relance après une mort</span>
+       <strong>${auto ? "Activée" : "Désactivée"}</strong>
+     </button>`,
+  );
+  return `<div class="hub-reglages">${lignes.join("")}</div>`;
+};
+
 const renderHubFocus = () => {
   const card = document.getElementById("hub-focus-card");
   if (!card) return;
 
+  suivreLaZoneDuNiveau();
   const suggestedId = getSuggestedBiomeId();
   const biomeId = selectedBiomeId || suggestedId;
   const biome = BIOMES[biomeId];
@@ -2273,6 +2369,7 @@ const renderHubFocus = () => {
         <span class="panel-kicker">Prochaine expédition</span>
         <span class="panel-note">${guide?.chapter || "Campagne"} · ${guide?.region || "Inconnu"}</span>
       </div>
+      <p class="hub-acte">${acteCourant().nom}</p>
       <h3 class="hub-focus-card__title">${biome?.name || "Zone inconnue"}</h3>
       <p class="screen-copy">${guide?.focus || "Aucune recommandation disponible."}</p>
       <div class="hub-depart__faits">
@@ -2297,6 +2394,7 @@ const renderHubFocus = () => {
             : ""
         }
       </div>
+      ${derniereExpeditionMarkup()}
     </div>
     <div class="hub-depart__actions">
       <button id="start-suggested-biome" class="hub-depart__go" ${gameState.world.isExploring ? "disabled" : ""}>
@@ -2310,8 +2408,23 @@ const renderHubFocus = () => {
              </button>`
           : ""
       }
+      ${reglagesDepartMarkup()}
     </div>
   `;
+
+  for (const bouton of card.querySelectorAll(".hub-reglage")) {
+    bouton.onclick = () => {
+      if (bouton.dataset.reglage === "auto") {
+        window.toggleAutoRestart();
+        renderHubFocus();
+        return;
+      }
+      navigateTo("build");
+      document
+        .getElementById("preparation-section")
+        ?.scrollIntoView({ block: "start" });
+    };
+  }
 
   const startBtn = document.getElementById("start-suggested-biome");
   if (startBtn) {
@@ -4195,6 +4308,7 @@ export const updateRealTimeStatsDisplay = () => {
 };
 
 export const updateUI = () => {
+  appliquerDecorCamp();
   decorateStatLines();
   updateScreenState();
   updateNavState();
