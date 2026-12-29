@@ -1740,3 +1740,18 @@ Trois règles du départ :
 *   **Bénédiction, atout et relance automatique se lisent sous le bouton
     Partir.** La relance se bascule sur place ; les deux autres mènent à leur
     liste dans Build.
+
+## Écran par écran (lot 3)
+
+*   **Fiche de zone** : six lignes libellé/valeur, plus six boîtes bordées. La
+    fiche était si haute que les chapitres passaient sous l'écran.
+*   **Codex** : `.codex-list` prend `min(62vh, 640px)`. À 320px fixes, la liste
+    des monstres n'en montrait que trois dans un panneau de 480px.
+*   **`select`** est stylé globalement : le blanc natif du navigateur était le
+    seul aplat clair du jeu.
+*   **Téléphone : la navigation est une barre fixe en bas** (`max-width:
+    640px`). À cette largeur `#game-container` perd son `backdrop-filter` : il
+    en fait le bloc de référence des descendants fixes, et la barre se serait
+    ancrée en bas de la PAGE. La barre est masquée en expédition
+    (`body.en-expedition`), où le bas de l'écran appartient au combat.
+*   Jargon retiré du Build : « Crit % », « Crit Dmg », « rg », « cap ».

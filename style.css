@@ -6487,6 +6487,137 @@ body.bilan-ouvert {
   box-shadow: 0 0 0 3px rgb(198 172 116 / 25%);
 }
 
+/* ------------------------------------------------------------------ */
+/* Ecran par ecran                                                    */
+/* ------------------------------------------------------------------ */
+
+/*
+ * Fiche de zone : six lignes, pas six boites.
+ *
+ * Puissance, boss, menaces, elites, afflictions et suite etaient chacun dans
+ * une carte bordee, sur deux colonnes : douze bordures pour six faits, et une
+ * fiche si haute que les chapitres passaient sous l'ecran. Une liste a deux
+ * colonnes (libelle, valeur) dit la meme chose en moitie moins de hauteur.
+ */
+.biome-detail-grid {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+}
+
+.biome-detail-grid .detail-block {
+  display: grid;
+  grid-template-columns: minmax(96px, 0.42fr) minmax(0, 1fr);
+  align-items: baseline;
+  gap: 12px;
+  padding: 8px 0;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  background: none;
+}
+
+.biome-detail-grid .detail-block:last-child {
+  border-bottom: 0;
+}
+
+.biome-detail-grid .detail-block strong {
+  font-size: var(--t-sm);
+}
+
+/* Build : un filet invisible separait les statistiques des points de
+   critique, et ses marges laissaient 50px de vide que rien n'expliquait. */
+#screen-build .stat-line + hr {
+  display: none;
+}
+
+/*
+ * Codex : les listes prennent la hauteur de l'ecran, pas 320px. Dans un
+ * panneau de 480px la liste des monstres n'en montrait que trois, avec un
+ * ascenseur a l'interieur d'une page qui defile deja.
+ */
+.codex-list {
+  max-height: min(62vh, 640px);
+}
+
+/* Les listes deroulantes suivent la charte : le blanc natif du navigateur
+   etait le seul aplat clair de tout le jeu. */
+select {
+  appearance: none;
+  width: 100%;
+  padding: 0.65rem 2.2rem 0.65rem 0.8rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--active-btn)
+    linear-gradient(45deg, transparent 50%, var(--accent) 50%) no-repeat
+    calc(100% - 18px) 55% / 6px 6px;
+  color: var(--text);
+  font-size: var(--t-sm);
+  cursor: pointer;
+}
+
+select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+select option {
+  background: var(--surface-strong);
+  color: var(--text);
+}
+
+/*
+ * Telephone : la navigation passe en bas, sous le pouce.
+ *
+ * En haut, ses six boutons prenaient deux rangees et 110px avant le premier
+ * contenu, hors de portee d'une main. Le conteneur perd son flou d'arriere-
+ * plan a cette largeur : un `backdrop-filter` fait de lui le bloc de
+ * reference des descendants fixes, et la barre se serait ancree en bas de la
+ * PAGE au lieu du bas de l'ecran.
+ */
+@media (max-width: 640px) {
+  #game-container {
+    backdrop-filter: none;
+    padding-bottom: 84px;
+  }
+
+  /* En expedition la barre est masquee : sa place rendue au combat. */
+  body.en-expedition #game-container {
+    padding-bottom: 20px;
+  }
+
+  .primary-nav {
+    position: fixed;
+    z-index: 60;
+    inset: auto 0 0 0;
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0;
+    padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+    background: var(--surface-strong);
+    border-top: 1px solid var(--border-strong);
+    box-shadow: 0 -10px 24px rgb(0 0 0 / 45%);
+  }
+
+  .primary-nav .nav-btn {
+    min-width: 0;
+    min-height: 48px;
+    padding: 0.4rem 0;
+    border-color: transparent;
+    background: none;
+    box-shadow: none;
+    font-size: var(--t-xs);
+    /* « Inventaire » tient dans un sixieme de 375px a ce prix-la. */
+    letter-spacing: -0.03em;
+    white-space: nowrap;
+  }
+
+  .primary-nav .nav-btn.is-active {
+    background: var(--active-btn);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+}
+
 /*
  * TROIS BOUTONS, pas dix-sept.
  *
