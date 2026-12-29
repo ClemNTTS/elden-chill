@@ -1,45 +1,17 @@
-# Télémétrie
+# Jalons de parcours
 
-Un seul module, `telemetrie.js`. Tout passe par `suivre()` ou `jalon()` ; aucun autre fichier n'appelle `gtag`.
+**Google Analytics a été retiré** : il ne servait pas. Le jeu n'appelle plus aucun service de mesure, et `tests/chargement.test.mjs` échoue si un appel revient dans la page.
 
-## Événements
+`telemetrie.js` reste, parce que le jeu s'appuie sur les jalons, portés par la sauvegarde (`gameState.jalons`) :
 
-Les jalons ne partent qu'une fois par partie : ils sont inscrits dans la sauvegarde (`gameState.jalons`).
+| Jalon | Ce que le jeu en fait |
+|---|---|
+| `herite` | Sauvegarde antérieure : tout reste ouvert, aucune aide de début de partie |
+| `premiere_mort_epargnee` | La première mort n'épargne les runes qu'une fois |
+| premier butin remis | L'arme du premier ennemi n'est offerte qu'une fois |
+| `acces_<ecran>` | Un écran du camp s'est ouvert |
+| `first_*`, `game_started` | Repères de parcours, lisibles en local |
 
-| Événement | Type | Déclencheur | Paramètres propres |
-|---|---|---|---|
-| `game_started` | jalon | Premier lancement d'une partie neuve | — |
-| `first_expedition_started` | jalon | Premier départ | `biome` |
-| `first_enemy_defeated` | jalon | Premier ennemi vaincu | `enemy` |
-| `first_item_equipped` | jalon | Premier objet équipé, hors poings | `item`, `slot`, `auto` |
-| `first_ash_used` | jalon | Première cendre déclenchée | `ash` |
-| `first_retreat` | jalon | Premier repli volontaire | `runes_secured` |
-| `first_death` | jalon | Première mort | ennemi, runes perdues ou épargnées |
-| `first_level_up` | jalon | Premier niveau acheté | `stat` |
-| `first_boss_attempt` | jalon | Premier boss rencontré | boss, niveau |
-| `first_boss_defeated` | jalon | Premier boss vaincu | boss, tentatives |
-| `feature_unlocked` | répétable | Un écran s'ouvre | `feature` |
-| `offline_progress_claimed` | répétable | Gain d'absence versé | `away_seconds`, `runes`, `capped` |
-| `save_migration_failed` | répétable | Sauvegarde refusée, restaurée ou bloquée | `status`, `reason` |
+En local : `window.telemetrie.derniers()` dans la console liste les jalons franchis depuis le chargement. Rien ne quitte le navigateur.
 
-Chaque événement porte aussi : `level`, `zone`, `runes_banked`, `play_seconds`, `rebirths`.
-
-## Vie privée
-
-- **Aucune donnée personnelle** : pas d'identifiant de joueur, pas de nom, pas de contenu de sauvegarde.
-- **Liste fermée** : un nom d'événement inconnu est ignoré.
-- **Paramètres filtrés** : nombres finis, booléens, ou identifiants courts (`[A-Za-z0-9_.-]`, 48 caractères). Un texte libre ne peut pas partir.
-- **Refus respecté** : Do Not Track, Global Privacy Control, ou l'interrupteur « Statistiques anonymes » des Options. Dans ces cas Google Analytics est désactivé avant même son chargement (`index.html`).
-- **Sauvegardes antérieures** : marquées « héritées », elles n'émettent aucun jalon — elles fausseraient l'entonnoir.
-
-## Lire l'entonnoir
-
-`game_started` → `first_expedition_started` → `first_enemy_defeated` → `first_level_up` → `first_boss_attempt` → `first_boss_defeated`. La chute entre deux étapes dit où les joueurs partent ; `play_seconds` dit après combien de temps.
-
-En local : `window.telemetrie.derniers()` dans la console.
-
-## Limites
-
-- **GA4 inaccessible** depuis cet environnement : l'arrivée des événements chez Google n'a pas été constatée. À vérifier dans DebugView après déploiement.
-- **Consentement** : acceptation par défaut avec possibilité de refus. Ce n'est pas le consentement préalable que la CNIL attend pour Google Analytics. Décision à prendre avant déploiement — bandeau de consentement, ou outil de mesure exempté.
-- Les paramètres personnalisés doivent être **déclarés comme dimensions** dans GA4 pour apparaître dans les rapports.
+Conséquence assumée : il n'existe aucune mesure de ce que font les vrais joueurs. Le rythme du début de partie reste validé par simulation seulement.

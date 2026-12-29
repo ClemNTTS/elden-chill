@@ -1,11 +1,11 @@
-# GEMINI.md - Elden Chill
+# CLAUDE.md - Elden Chill
 
 ## Project Overview
 
 **Elden Chill** is a browser-based, single-player incremental RPG inspired by the
 dark atmosphere of *Elden Ring*. It is built with vanilla **HTML5, CSS3, and ES
 modules** — no build tools, no package manager, no dependencies beyond two CDN
-scripts (Google Fonts, Cytoscape for the world map).
+resources (Google Fonts, Cytoscape for the world map). No analytics: nothing leaves the browser.
 
 The core gameplay loop:
 
@@ -37,7 +37,10 @@ npm run lint           # Biome
 ```
 
 Early-game tuning lives in `debut.js`, offline gains in `hors-ligne.js`,
-screen unlocking in `deblocage.js`, analytics in `telemetrie.js`. The reasoning
+screen unlocking in `deblocage.js`, save-borne milestones in `telemetrie.js`.
+Never use `alert`/`confirm`/`prompt`: `direAuJoueur` (ui.js) and `dialogue`
+(ui-dialogue.js) replace them. A new module must be added to the
+`modulepreload` list in `index.html` (a test says which). The reasoning
 behind each value, the before/after measurements and the open issues are in
 `docs/improvements/`.
 

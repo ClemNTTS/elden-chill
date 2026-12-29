@@ -4,31 +4,68 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Elden Chill</title>
-    <!-- Google tag (gtag.js) -->
-    <script>
-      /* Refus de suivi : interrupteur des Options (telemetrie.js), Do Not
-         Track ou Global Privacy Control. Lu AVANT gtag, qui respecte ce
-         drapeau et n'envoie alors rien, page vue comprise. */
-      (function () {
-        var refus = false;
-        try {
-          refus = localStorage.getItem("eldenChillTelemetrie") === "off";
-        } catch (e) {}
-        if (navigator.globalPrivacyControl === true || navigator.doNotTrack === "1") {
-          refus = true;
-        }
-        if (refus) window["ga-disable-G-RE7EB5NDPJ"] = true;
-      })();
-    </script>
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-RE7EB5NDPJ"></script>
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag() {
-        dataLayer.push(arguments);
-      }
-      gtag("js", new Date());
-      gtag("config", "G-RE7EB5NDPJ");
-    </script>
+    <!--
+      Modules du jeu, annonces d'emblee : sans cette liste le navigateur les
+      decouvre etage par etage (game.js, puis ses imports, puis les leurs).
+      tests/chargement.test.mjs echoue si elle n'est plus a jour.
+    -->
+    <link rel="modulepreload" href="actions.js" />
+    <link rel="modulepreload" href="ashes.js" />
+    <link rel="modulepreload" href="bilan.js" />
+    <link rel="modulepreload" href="biome-traits.js" />
+    <link rel="modulepreload" href="biome.js" />
+    <link rel="modulepreload" href="boss-phases.js" />
+    <link rel="modulepreload" href="combat.js" />
+    <link rel="modulepreload" href="comparaison.js" />
+    <link rel="modulepreload" href="constants.js" />
+    <link rel="modulepreload" href="contracts.js" />
+    <link rel="modulepreload" href="contrats-zone.js" />
+    <link rel="modulepreload" href="core.js" />
+    <link rel="modulepreload" href="crit.js" />
+    <link rel="modulepreload" href="deblocage.js" />
+    <link rel="modulepreload" href="debut.js" />
+    <link rel="modulepreload" href="escalation.js" />
+    <link rel="modulepreload" href="hors-ligne.js" />
+    <link rel="modulepreload" href="icons.js" />
+    <link rel="modulepreload" href="inventory-search.js" />
+    <link rel="modulepreload" href="item.js" />
+    <link rel="modulepreload" href="items/contracts.js" />
+    <link rel="modulepreload" href="items/depths.js" />
+    <link rel="modulepreload" href="items/lands.js" />
+    <link rel="modulepreload" href="items/marais.js" />
+    <link rel="modulepreload" href="items/nokron.js" />
+    <link rel="modulepreload" href="items/river.js" />
+    <link rel="modulepreload" href="items/v21.js" />
+    <link rel="modulepreload" href="juice.js" />
+    <link rel="modulepreload" href="loadouts.js" />
+    <link rel="modulepreload" href="monster-visuals.js" />
+    <link rel="modulepreload" href="monster.js" />
+    <link rel="modulepreload" href="monsters/endgame.js" />
+    <link rel="modulepreload" href="monsters/lands.js" />
+    <link rel="modulepreload" href="monsters/v21.js" />
+    <link rel="modulepreload" href="pronostic.js" />
+    <link rel="modulepreload" href="pwa.js" />
+    <link rel="modulepreload" href="rebirth.js" />
+    <link rel="modulepreload" href="save-crypto.js" />
+    <link rel="modulepreload" href="save.js" />
+    <link rel="modulepreload" href="sfx.js" />
+    <link rel="modulepreload" href="shared/player-profile.js" />
+    <link rel="modulepreload" href="shared/runes.js" />
+    <link rel="modulepreload" href="spawn.js" />
+    <link rel="modulepreload" href="sprites.js" />
+    <link rel="modulepreload" href="state.js" />
+    <link rel="modulepreload" href="status-apply.js" />
+    <link rel="modulepreload" href="status.js" />
+    <link rel="modulepreload" href="systems.js" />
+    <link rel="modulepreload" href="telemetrie.js" />
+    <link rel="modulepreload" href="tempo.js" />
+    <link rel="modulepreload" href="ui-action-log.js" />
+    <link rel="modulepreload" href="ui-bilan.js" />
+    <link rel="modulepreload" href="ui-dialogue.js" />
+    <link rel="modulepreload" href="ui-tooltip.js" />
+    <link rel="modulepreload" href="ui.js" />
+    <link rel="modulepreload" href="version-check.js" />
+    <link rel="modulepreload" href="world-map.js" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -580,20 +617,6 @@
                   </div>
                   <div class="option-row">
                     <button id="btn-trailer-music" class="menu-button" onclick="toggleTrailerMusic()">Musique du trailer</button>
-                  </div>
-                </div>
-
-                <div class="camp-panel">
-                  <h3>Statistiques anonymes</h3>
-                  <p class="option-hint">
-                    Le jeu envoie des jalons de progression (premier niveau, premier boss...) pour
-                    reperer ou les joueurs decrochent. Aucune donnee personnelle, aucun contenu de
-                    sauvegarde.
-                  </p>
-                  <div class="button-stack">
-                    <button id="btn-telemetrie" class="menu-button" type="button" onclick="basculerTelemetrie()">
-                      Statistiques : ON
-                    </button>
                   </div>
                 </div>
 

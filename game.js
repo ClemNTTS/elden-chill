@@ -23,16 +23,11 @@ import {
   saveGame,
   signalerEcritureExterne,
 } from "./save.js";
+import { dialogue } from "./ui-dialogue.js";
 import { enqueueDevSpawn } from "./spawn.js";
 import { DEFAULT_GAME_STATE, gameState, runtimeState } from "./state.js";
 import { setRafraichissementTempo } from "./tempo.js";
-import {
-  demarrerSuivi,
-  derniersEvenements,
-  reglerTelemetrie,
-  suivre,
-  telemetrieActive,
-} from "./telemetrie.js";
+import { demarrerSuivi, derniersEvenements, suivre } from "./telemetrie.js";
 import {
   afficherAvis,
   createFireParticles,
@@ -249,15 +244,8 @@ window.toggleRealTimeStats = toggleRealTimeStats;
 window.joinDiscord = joinDiscord;
 window.toggleNarrator = toggleNarrator;
 
-/*
- * Statistiques anonymes : interrupteur des Options et diagnostic console.
- * `telemetrie.derniers()` liste les evenements emis depuis le chargement.
- */
-window.basculerTelemetrie = () => {
-  reglerTelemetrie(!telemetrieActive());
-  updateUI();
-};
-window.telemetrie = { derniers: derniersEvenements, active: telemetrieActive };
+// Diagnostic console : les jalons franchis depuis le chargement. Rien ne sort du navigateur.
+window.telemetrie = { derniers: derniersEvenements };
 
 // --- Game Initialization ---
 
@@ -510,9 +498,10 @@ const importSaveFile = async (entree) => {
   // Un import ecrase la partie en cours : on demande confirmation, comme la
   // reinitialisation.
   if (
-    !confirm(
+    !(await dialogue.demander(
       `Importer ${fichier.name} remplacera definitivement votre partie en cours. Continuer ?`,
-    )
+      { valider: "Importer", danger: true },
+    ))
   ) {
     return;
   }

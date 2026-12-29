@@ -1,41 +1,27 @@
 import assert from "node:assert/strict";
 /*
- * Telemetrie de parcours.
+ * Jalons de parcours. Rien ne sort du navigateur : on verifie le tampon local.
  *
- * Trois proprietes comptent, et chacune a un cas : un jalon ne part qu'une
- * fois par partie, une sauvegarde anterieure n'emet aucun « premier », et un
- * refus de suivi coupe reellement l'envoi.
+ * Un jalon n'est franchi qu'une fois par partie, une sauvegarde anterieure
+ * n'en franchit aucun, et aucun appel reseau n'est tente.
  */
 import test from "node:test";
 import { etatNeuf, profil, state } from "./aide.mjs";
 
-const telemetrie = await import("../telemetrie.js");
-const { jalon, suivre, derniersEvenements, viderTampon, reglerTelemetrie } =
-  telemetrie;
+const { jalon, suivre, derniersEvenements, viderTampon } = await import(
+  "../telemetrie.js"
+);
 
-const avecGtag = (fn) => {
-  const appels = [];
-  globalThis.gtag = (...args) => appels.push(args);
-  try {
-    fn(appels);
-  } finally {
-    globalThis.gtag = undefined;
-    reglerTelemetrie(true);
-  }
-};
-
-test("un jalon n'est emis qu'une fois par partie", () => {
+test("un jalon n'est franchi qu'une fois par partie", () => {
   etatNeuf();
   viderTampon();
-  avecGtag((appels) => {
-    assert.equal(jalon("first_level_up", { stat: "vigor" }), true);
-    assert.equal(jalon("first_level_up", { stat: "vigor" }), false);
-    assert.equal(appels.length, 1);
-    assert.equal(appels[0][1], "first_level_up");
-    assert.equal(appels[0][2].stat, "vigor");
-    assert.equal(appels[0][2].level, 0);
-  });
-  assert.equal(derniersEvenements().length, 1);
+  assert.equal(jalon("first_level_up", { stat: "vigor" }), true);
+  assert.equal(jalon("first_level_up", { stat: "vigor" }), false);
+  const [seul, ...reste] = derniersEvenements();
+  assert.equal(reste.length, 0);
+  assert.equal(seul.nom, "first_level_up");
+  assert.equal(seul.params.stat, "vigor");
+  assert.equal(seul.params.level, 0);
 });
 
 test("une partie neuve repart sans jalon : la liste ne fuit pas d'une partie a l'autre", () => {
@@ -46,50 +32,51 @@ test("une partie neuve repart sans jalon : la liste ne fuit pas d'une partie a l
   assert.deepEqual(state.gameState.jalons, []);
 });
 
-test("une sauvegarde anterieure a la telemetrie n'emet aucun premier", () => {
+test("une sauvegarde anterieure n'a aucun premier a franchir", () => {
   const ancienne = profil.normalizePlayerProfile({ stats: { level: 42 } });
   assert.deepEqual(ancienne.jalons, ["herite"]);
   state.setGameState(ancienne);
-  avecGtag((appels) => {
-    assert.equal(jalon("first_level_up"), false);
-    assert.equal(appels.length, 0);
-  });
+  viderTampon();
+  assert.equal(jalon("first_level_up"), false);
+  assert.equal(derniersEvenements().length, 0);
 });
 
-test("un nom non declare n'est jamais envoye", () => {
+test("un nom non declare est ignore", () => {
   etatNeuf();
-  avecGtag((appels) => {
-    assert.equal(jalon("premier_truc"), false);
-    assert.equal(suivre("nimporte_quoi"), false);
-    assert.equal(appels.length, 0);
-  });
+  viderTampon();
+  assert.equal(jalon("premier_truc"), false);
+  assert.equal(suivre("nimporte_quoi"), false);
+  assert.equal(derniersEvenements().length, 0);
 });
 
-test("le refus de suivi coupe l'envoi, pas le jeu", () => {
+test("rien ne part vers un service externe", () => {
   etatNeuf();
-  avecGtag((appels) => {
-    reglerTelemetrie(false);
-    assert.equal(jalon("first_retreat", { runes_secured: 12 }), true);
-    assert.equal(appels.length, 0);
-    reglerTelemetrie(true);
-    assert.equal(suivre("feature_unlocked", { feature: "build" }), true);
-    assert.equal(appels.length, 1);
-  });
+  const appels = [];
+  globalThis.gtag = (...args) => appels.push(args);
+  const fetchDOrigine = globalThis.fetch;
+  globalThis.fetch = (...args) => appels.push(args);
+  try {
+    jalon("first_retreat", { runes_secured: 12 });
+    suivre("feature_unlocked", { feature: "build" });
+  } finally {
+    globalThis.gtag = undefined;
+    globalThis.fetch = fetchDOrigine;
+  }
+  assert.equal(appels.length, 0);
 });
 
-test("seuls des nombres et des identifiants courts partent", () => {
+test("seuls des nombres et des identifiants courts sont gardes", () => {
   etatNeuf();
-  avecGtag((appels) => {
-    suivre("feature_unlocked", {
-      feature: "build",
-      texte: "une phrase libre avec des espaces",
-      objet: { a: 1 },
-      n: 1.23456,
-    });
-    const params = appels[0][2];
-    assert.equal(params.feature, "build");
-    assert.equal(params.n, 1.23);
-    assert.equal("texte" in params, false);
-    assert.equal("objet" in params, false);
+  viderTampon();
+  suivre("feature_unlocked", {
+    feature: "build",
+    texte: "une phrase libre avec des espaces",
+    objet: { a: 1 },
+    n: 1.23456,
   });
+  const { params } = derniersEvenements()[0];
+  assert.equal(params.feature, "build");
+  assert.equal(params.n, 1.23);
+  assert.equal("texte" in params, false);
+  assert.equal("objet" in params, false);
 });

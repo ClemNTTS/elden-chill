@@ -1,34 +1,25 @@
 /*
- * Telemetrie de parcours : un seul point de sortie vers GA4.
+ * Jalons de parcours.
  *
- * POURQUOI : le jeu n'envoyait qu'une page vue. Impossible de savoir si les
- * joueurs partaient a la premiere mort, avant le premier niveau ou devant le
- * premier boss — donc impossible de distinguer un probleme d'acquisition d'un
- * probleme de retention.
+ * Ce module ne parle a AUCUN service externe : rien ne quitte le navigateur.
+ * Google Analytics a ete retire, il ne servait pas.
  *
- * CE QUI PART : un nom d'evenement et quelques nombres de progression (niveau,
- * zone, runes, secondes depuis le debut de la partie). Jamais de texte libre,
- * jamais l'identifiant de profil, jamais le contenu de la sauvegarde.
- *
- * CONSENTEMENT : rien ne part si le joueur a coupe les statistiques dans les
- * Options, ni si le navigateur annonce Do Not Track ou Global Privacy Control.
- * L'interrupteur vit dans le stockage local (cle PREF_TELEMETRIE), pas dans la
- * sauvegarde : c'est un choix lie au navigateur, il ne doit pas voyager avec
- * un export de partie. index.html lit la meme cle AVANT de charger gtag.
+ * Il reste parce que le JEU s'appuie sur les jalons, portes par la sauvegarde :
+ * premiere mort epargnee, arme du premier ennemi, ouverture progressive des
+ * ecrans. Les derniers evenements sont gardes en memoire pour le diagnostic
+ * (`telemetrie.derniers()` dans la console) et pour les tests.
  *
  * COUCHE : module de donnees. Il n'importe que state.js et ne touche jamais a
  * l'affichage (voir tests/architecture.test.mjs).
  */
 import { gameState } from "./state.js";
 
-export const PREF_TELEMETRIE = "eldenChillTelemetrie";
-
 /** Marque posee sur une sauvegarde anterieure a la telemetrie. */
 export const JALON_HERITE = "herite";
 
 /**
- * Jalons uniques. La liste est fermee : un nom absent d'ici n'est pas envoye,
- * ce qui evite qu'une faute de frappe cree un evenement fantome dans GA4.
+ * Jalons uniques. La liste est fermee : un nom absent d'ici est ignore,
+ * ce qui evite qu'une faute de frappe cree un jalon fantome.
  */
 export const JALONS = Object.freeze([
   "game_started",
@@ -49,36 +40,6 @@ export const EVENEMENTS = Object.freeze([
   "offline_progress_claimed",
   "save_migration_failed",
 ]);
-
-const lireStockage = (cle) => {
-  try {
-    return globalThis.localStorage?.getItem(cle) ?? null;
-  } catch {
-    return null;
-  }
-};
-
-/** Le navigateur demande-t-il a ne pas etre suivi ? */
-const signalDeRefus = () => {
-  const nav = globalThis.navigator;
-  if (!nav) return false;
-  return (
-    nav.globalPrivacyControl === true ||
-    nav.doNotTrack === "1" ||
-    globalThis.doNotTrack === "1"
-  );
-};
-
-export const telemetrieActive = () =>
-  lireStockage(PREF_TELEMETRIE) !== "off" && !signalDeRefus();
-
-/** Bascule choisie dans les Options. Prend effet immediatement. */
-export const reglerTelemetrie = (active) => {
-  try {
-    globalThis.localStorage?.setItem(PREF_TELEMETRIE, active ? "on" : "off");
-  } catch {}
-  return telemetrieActive();
-};
 
 /** Contexte commun, borne a des valeurs de progression. */
 export const contexteDeProgression = (maintenant = Date.now()) => {
@@ -126,17 +87,7 @@ const emettre = (nom, params) => {
   const charge = { ...contexteDeProgression(), ...parametresPropres(params) };
   tampon.push({ nom, params: charge });
   if (tampon.length > TAMPON_MAX) tampon.shift();
-  if (!telemetrieActive()) return false;
-  try {
-    if (typeof globalThis.gtag === "function") {
-      globalThis.gtag("event", nom, charge);
-      return true;
-    }
-  } catch {
-    // Un bloqueur de publicite peut remplacer gtag par n'importe quoi : la
-    // telemetrie ne doit jamais interrompre le jeu.
-  }
-  return false;
+  return true;
 };
 
 /** Evenement repetable. Renvoie false si le nom n'est pas declare. */

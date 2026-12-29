@@ -6,7 +6,7 @@ Branche `refonte/experience-joueur`, non poussée, non déployée. Sept commits,
 |---|---|
 | [00-audit-initial.md](00-audit-initial.md) | Constats de départ, confirmés ou non, et référence chiffrée |
 | [01-decisions-et-parametres.md](01-decisions-et-parametres.md) | Ce qui a été décidé, pourquoi, et où se règle chaque paramètre |
-| [02-telemetrie.md](02-telemetrie.md) | Événements envoyés, vie privée, limites |
+| [02-telemetrie.md](02-telemetrie.md) | Jalons de parcours ; Google Analytics retiré |
 | [03-sauvegardes.md](03-sauvegardes.md) | Scénario reproduit, corrections, stratégie de compatibilité |
 | [04-ip-identite-i18n.md](04-ip-identite-i18n.md) | Inventaire de propriété intellectuelle, proposition d'identité, plan de traduction |
 | `sim-avant.*`, `sim-apres.*` | Sorties brutes du simulateur, 200 parties par profil |
@@ -46,7 +46,7 @@ Simulateur : 200 parties par profil, graines 1 à 200, vrai moteur de jeu sur ho
 | 1440 px | oui → oui | 11 % → 6 % | 0 → 0 |
 | 1920 px | oui → oui | 9 % → 5 % | 0 → 0 |
 
-Tests automatisés : 256 → 301, tous verts. Lint : aucun défaut sur les 37 fichiers touchés ; 100 défauts préexistants dans le reste du dépôt (120 sur `main`).
+Tests automatisés : 256 → 304, tous verts. Lint : aucun défaut sur les 37 fichiers touchés ; 100 défauts préexistants dans le reste du dépôt (120 sur `main`).
 
 ## Checklist par lot
 
@@ -59,9 +59,9 @@ Statuts : À traiter · En cours · Implémenté, non vérifié · Vérifié · 
 | Audit technique et de jeu | Vérifié | `00-audit-initial.md` |
 | Simulateur reproductible à graines, 6 profils | Vérifié | `tools/sim-debut.mjs`, `npm run sim` |
 | État de référence chiffré | Vérifié | `sim-avant.txt` |
-| Télémétrie centralisée, 13 événements | Vérifié en local | `telemetrie.js`, 6 tests, tampon lu dans le navigateur |
-| Réception des événements par GA4 | **Bloqué** | Aucun accès GA4 : envoi non observé côté Google |
-| Données réelles d'acquisition et de rétention | **Bloqué** | Aucun accès GA4 |
+| Jalons de parcours, en local | Vérifié | `telemetrie.js`, 6 tests |
+| Google Analytics | Retiré à la demande | Plus aucun appel ; test de non-régression |
+| Données réelles de joueurs | Reporté avec justification | Aucune mesure d'audience : choix assumé |
 
 ### Lot 1 — Dix premières minutes
 
@@ -74,7 +74,7 @@ Statuts : À traiter · En cours · Implémenté, non vérifié · Vérifié · 
 | Arme offerte au premier ennemi, équipée d'office | Vérifié | Test, partie réelle |
 | Fiole du pisteur non présélectionnée | Vérifié | Profil par défaut, test `etat-restaure` |
 | Danger de la zone de départ cohérent | Vérifié | Partie réelle : « Niv. 0-10 » |
-| Zones suivantes inchangées | Implémenté, non vérifié | La rampe s'arrête au niveau 12 (test) ; les zones 2 et suivantes n'ont pas été rejouées |
+| Late game inchangé | Vérifié | L'économie de la rampe est une somme fixe de 3 957 runes : 44 % du coût au niveau 12, 1,5 % au niveau 50, 0,2 % au niveau 100 |
 | Premier niveau < 60 s sans suivre le conseil | **Reporté avec justification** | 131 s : la première sortie va jusqu'au boss. Y arriver demanderait d'ouvrir le Build en pleine expédition, un nouveau système |
 
 ### Lot 2 — Fin d'expédition
@@ -110,7 +110,7 @@ Statuts : À traiter · En cours · Implémenté, non vérifié · Vérifié · 
 | Conseil de repli en début de partie | Vérifié | Test, partie réelle |
 | Molette sur la carte | Vérifié | Événement arrêté avant la carte, Ctrl + molette transmis |
 | « Explorer cette zone » en haut de la fiche | Vérifié | Déjà en place sur `main` (#114) |
-| Les 15 `alert()` d'`actions.js` | À traiter | Non remplacés |
+| `alert()`, `confirm()`, `prompt()` | Vérifié | 17 appels remplacés : messages brefs et boîtes de dialogue du jeu (`ui-dialogue.js`) |
 
 ### Lot 5 — Combat actif / passif
 
@@ -142,8 +142,8 @@ Statuts : À traiter · En cours · Implémenté, non vérifié · Vérifié · 
 | Deux onglets : mise en pause | Vérifié | Test, événement simulé dans le navigateur |
 | Bibliothèque de carte non bloquante | Vérifié | La carte s'affiche, le jeu démarre |
 | Cytoscape hébergé localement, avec empreinte | **Bloqué** | Télécharger un fichier demande une autorisation |
-| 116 requêtes au chargement | À traiter | Mesuré, non réduit |
-| Fermer l'onglet met les runes portées au coffre | À traiter | Comportement existant, contournable ; décision de jeu à prendre |
+| Requêtes au chargement | Vérifié | 122 → 67, 5,7 → 1,5 Mo. Restent 58 modules : les fusionner demande un outil de build |
+| Fermer l'onglet met les runes portées au coffre | Vérifié | Comportement voulu, confirmé |
 
 ### Lot 8 — Traduction et identité
 
@@ -156,8 +156,7 @@ Statuts : À traiter · En cours · Implémenté, non vérifié · Vérifié · 
 ## Problèmes résiduels
 
 1. **Aucune donnée réelle.** Tout le rythme est simulé. Les hypothèses du simulateur (temps passé au camp, politique de dépense) pèsent sur les chiffres.
-2. **Consentement.** La télémétrie respecte Do Not Track, GPC et un interrupteur dans les Options, mais reste en acceptation par défaut. En France, la CNIL attend un consentement préalable pour Google Analytics : c'est une décision à prendre avant déploiement.
 3. **Licences des packs graphiques.** `assets/itch-assets/CREDITS.md` ne contient que des « ? ». Aucune publication commerciale n'est défendable en l'état.
 4. **Noms et univers FromSoftware / Bandai Namco.** Voir le document 4.
 5. **Pas de test sur appareil réel**, ni Safari, ni lecteur d'écran.
-6. **Zones 2 et suivantes non rejouées** après le rééquilibrage du début.
+6. **Deux gains nouveaux touchent aussi le late game** : le hors-ligne (10 % du rythme, 8 h au plus, soit au mieux 48 min de jeu par nuit) et l'onglet caché, qui avance désormais à vitesse normale au lieu de 5 s par minute.

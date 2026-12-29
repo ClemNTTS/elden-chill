@@ -37,6 +37,6 @@ La version de sauvegarde n'a pas été incrémentée : aucun champ existant ne c
 
 ## Restes
 
-- **Fermer l'onglet en expédition met les runes portées au coffre** au rechargement. C'est voulu à l'origine (« sécuriser le butin ») mais cela contourne la mort. Décision de jeu, non tranchée.
+- **Fermer l'onglet en expédition met les runes portées au coffre** au rechargement : comportement voulu, confirmé.
 - **`localStorage` seul** : pas de sauvegarde distante. L'export par fichier existe.
 - **Cytoscape** vient toujours d'unpkg, sans empreinte d'intégrité. L'héberger dans le dépôt réglerait la question ; cela demande de télécharger le fichier.

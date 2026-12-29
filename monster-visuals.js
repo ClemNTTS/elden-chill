@@ -262,7 +262,7 @@ const VISUALS = {
   // --- Version complete : 14 biomes ------------------------------
   // Les boss reutilisent une planche de boss existante avec une teinte et un
   // embleme distincts. Ceux qui meriteraient une planche dediee sont listes
-  // dans GEMINI.md.
+  // dans CLAUDE.md.
   dominula_celebrant: ["humanoide_aile_dansant", "bloom"],
   dominula_drummer: ["humanoide_aile_dansant", "ember"],
   dominula_maypole_dancer: ["humanoide_aile_dansant", "bloom"],

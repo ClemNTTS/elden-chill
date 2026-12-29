@@ -17,7 +17,7 @@ Je ne suis pas juriste : ce qui suit décrit l'exposition, pas un avis de droit.
 | Zones et boss originaux | 4 Épreuves (Veilleur sans Nom, Jumeaux d'Ombre, Couronne Creuse, Premier Sans-Éclat) | Création | Faible, sauf « Sans-Éclat » |
 | Sprites de monstres | ~1 200 fichiers | Générés par IA d'après `docs/brief-sprites-monstres.md`, plus packs itch.io | À vérifier : ressemblance de silhouettes avec des créatures identifiables |
 | Packs graphiques itch.io | 545 fichiers, 89 Mo | Six packs tiers | **Bloquant** : `CREDITS.md` ne contient que des « ? » — auteur, licence et attribution inconnus |
-| Musiques | 16 pistes, 96 Mo | Générées (d'après `GEMINI.md`) | À vérifier : conditions d'usage de l'outil utilisé |
+| Musiques | 16 pistes, 96 Mo | Générées (d'après `CLAUDE.md`) | À vérifier : conditions d'usage de l'outil utilisé |
 | Arbre doré de l'écran d'accueil | 1 | Création, évoque l'Arbre-Monde | Faible à moyenne |
 | Polices | Cinzel Decorative, Spectral | Google Fonts, licence libre | Aucune |
 | Images extraites d'Elden Ring | 0 trouvée | — | Conforme à la règle du dépôt |

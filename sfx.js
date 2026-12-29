@@ -66,9 +66,13 @@ const getPool = (key) => {
   if (pools.has(key)) return pools.get(key);
   const def = SOUNDS[key];
   if (!def) return null;
-  const pool = Array.from({ length: POOL_SIZE }, () => {
-    const audio = new Audio(ROOT + def.file);
-    audio.preload = "auto";
+  // Une seule balise precharge le fichier : les autres le reprennent du cache
+  // du navigateur au moment de jouer. Trois prechargements du meme fichier
+  // faisaient trois requetes.
+  const pool = Array.from({ length: POOL_SIZE }, (_, rang) => {
+    const audio = new Audio();
+    audio.preload = rang === 0 ? "auto" : "none";
+    audio.src = ROOT + def.file;
     return audio;
   });
   pools.set(key, pool);

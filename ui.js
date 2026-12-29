@@ -327,7 +327,6 @@ import {
 import { BIOMES, LOOT_TABLES } from "./biome.js";
 import { libellesDePhase } from "./boss-phases.js";
 import { startExploration, terminerRetourAuCamp } from "./core.js";
-import { telemetrieActive } from "./telemetrie.js";
 import {
   CRIT_PER_RANK,
   LEVELS_PER_CRIT_POINT,
@@ -863,6 +862,31 @@ export const afficherAvis = (text, tone = "warn") => {
 
   banner.append(message, dismiss);
   document.body.prepend(banner);
+  return banner;
+};
+
+/*
+ * Message bref en reponse a un geste du joueur (« pas assez de runes »).
+ *
+ * Il remplace alert() : le jeu ne se fige plus, et le message s'efface seul.
+ * Le meme texte ne s'empile pas — dix clics sur un bouton trop cher laissent
+ * un seul bandeau, dont le delai repart.
+ */
+const DUREE_MESSAGE_MS = 4500;
+let messageEnCours = null;
+export const direAuJoueur = (text) => {
+  if (messageEnCours) {
+    clearTimeout(messageEnCours.minuterie);
+    messageEnCours.banner.remove();
+  }
+  const banner = afficherAvis(text, "warn");
+  banner.classList.add("boot-notice--bref");
+  banner.setAttribute("role", "status");
+  const minuterie = setTimeout(() => {
+    banner.remove();
+    if (messageEnCours?.banner === banner) messageEnCours = null;
+  }, DUREE_MESSAGE_MS);
+  messageEnCours = { banner, minuterie };
 };
 
 /*
@@ -1020,17 +1044,7 @@ const NOM_DE_STAT = {
   intelligence: "Intelligence",
 };
 
-/** Libelle de l'interrupteur de statistiques, dans les Options. */
-const updateTelemetrieDisplay = () => {
-  const bouton = document.getElementById("btn-telemetrie");
-  if (!bouton) return;
-  const active = telemetrieActive();
-  bouton.innerText = `Statistiques : ${active ? "ON" : "OFF"}`;
-  bouton.setAttribute("aria-pressed", active ? "true" : "false");
-};
-
 export const updateOfflineDisplay = () => {
-  updateTelemetrieDisplay();
   const ids = ["offline-bank", "offline-bank-b"];
   const btnIds = ["btn-use-offline", "btn-use-offline-b"];
 
@@ -3186,6 +3200,15 @@ const renderCodexBosses = (root) => {
 
 const updateCodexDisplay = () => {
   syncCodexFromInventory();
+  /*
+   * Rien a dessiner tant que le Codex n'est pas a l'ecran.
+   *
+   * updateUI() passe ici a chaque rafraichissement, et le rendu chargeait la
+   * planche de chaque boss : 43 images et 3 Mo telecharges au demarrage pour
+   * un ecran qu'un nouveau joueur ne peut meme pas ouvrir. navigateTo()
+   * redessine a l'ouverture.
+   */
+  if (ensureUiState().currentScreen !== "codex") return;
   const bossRoot = document.getElementById("codex-bosses");
   const monsterRoot = document.getElementById("codex-monsters");
   const setsRoot = document.getElementById("codex-sets");
@@ -4239,8 +4262,9 @@ export const setAudioListener = () => {
   }
 
   // Precharge les bruitages de combat : sans ca le premier coup est muet, le
-  // temps que le navigateur telecharge le fichier.
-  primeSfx();
+  // temps que le navigateur telecharge le fichier. Au premier geste du joueur
+  // et non au chargement : la page s'affiche d'abord.
+  window.addEventListener("pointerdown", primeSfx, { once: true });
 
   refreshNarratorButton();
 
