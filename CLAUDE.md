@@ -40,7 +40,9 @@ Early-game tuning lives in `debut.js`, offline gains in `hors-ligne.js`,
 screen unlocking in `deblocage.js`, save-borne milestones in `telemetrie.js`.
 The combat scene lives in `scene-combat.js` (backdrop, walk-in, death);
 backdrops are drawn by code from the recipes in `decors.js`, one family per
-zone, no image files. Never use `alert`/`confirm`/`prompt`: `direAuJoueur` (ui.js) and `dialogue`
+zone, no image files. Illustrated backdrops can replace them family by
+family: brief in `docs/brief-fonds-combat.md`, checked by
+`tools/validate_combat_backdrops.py`, enabled through `FONDS_ILLUSTRES`. Never use `alert`/`confirm`/`prompt`: `direAuJoueur` (ui.js) and `dialogue`
 (ui-dialogue.js) replace them. A new module must be added to the
 `modulepreload` list in `index.html` (a test says which). The reasoning
 behind each value, the before/after measurements and the open issues are in

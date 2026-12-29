@@ -10,7 +10,7 @@
  * Tout ici est cosmetique : rien n'attend la fin d'une animation, le moteur ne
  * sait pas que ce module existe. Sans DOM (tests) chaque fonction ne fait rien.
  */
-import { decorDeZone, tirage } from "./decors.js";
+import { decorDeZone, fichierDeFond, tirage } from "./decors.js";
 
 /** Les sprites de combat sont dessines deux fois plus grands qu'avant. */
 export const ECHELLE_SCENE = 2;
@@ -504,11 +504,30 @@ export const poserDecor = (zoneId) => {
     return;
   }
   zoneAffichee = zoneId;
+  const decor = decorDeZone(zoneId);
   for (const [nom, image] of Object.entries(calques)) {
     const el = calqueDe(scene, nom);
-    if (el) el.style.backgroundImage = `url(${image.toDataURL()})`;
+    if (!el) continue;
+    const dessine = `url(${image.toDataURL()})`;
+    /*
+     * Fond illustre, s'il est livre pour cette famille. Le dessin du code
+     * reste dessous : il s'affiche le temps du chargement, et pour de bon si
+     * le fichier manque. Le ciel illustre est opaque, il le recouvre ; pour
+     * les autres calques le fichier REMPLACE le dessin, sinon les deux
+     * reliefs se liraient l'un a travers l'autre.
+     */
+    const fichier = fichierDeFond(decor.famille, nom);
+    if (!fichier) {
+      el.style.backgroundImage = dessine;
+      continue;
+    }
+    el.style.backgroundImage = dessine;
+    const illustre = new Image();
+    illustre.onload = () => {
+      if (zoneAffichee === zoneId) el.style.backgroundImage = `url(${fichier})`;
+    };
+    illustre.src = fichier;
   }
-  const decor = decorDeZone(zoneId);
   scene.dataset.famille = decor.famille;
   animerAmbiance(scene, decor.ambiance);
 };

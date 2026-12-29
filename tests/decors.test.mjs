@@ -73,3 +73,31 @@ test("sur un faux DOM sans canvas, la scene ne plante pas", () => {
     scene.jouerMort(null);
   });
 });
+
+test("un fond illustre n'est demande que pour une famille livree", () => {
+  for (const famille of Object.keys(decors.FAMILLES)) {
+    const attendu = decors.FONDS_ILLUSTRES.includes(famille);
+    for (const calque of decors.CALQUES) {
+      const fichier = decors.fichierDeFond(famille, calque);
+      assert.equal(fichier !== null, attendu, `${famille}/${calque}`);
+      if (fichier) {
+        assert.equal(
+          fichier,
+          `${decors.DOSSIER_FONDS}/${famille}/${calque}.png`,
+        );
+      }
+    }
+  }
+  assert.equal(decors.fichierDeFond("plaine", "calque_inconnu"), null);
+});
+
+test("chaque famille livree a ses six fichiers dans le depot", async () => {
+  const { existsSync } = await import("node:fs");
+  for (const famille of decors.FONDS_ILLUSTRES) {
+    assert.ok(decors.FAMILLES[famille], `${famille} : famille inconnue`);
+    for (const calque of decors.CALQUES) {
+      const fichier = decors.fichierDeFond(famille, calque);
+      assert.ok(existsSync(fichier), `fichier manquant : ${fichier}`);
+    }
+  }
+});

@@ -107,6 +107,35 @@ export const FORMES_CONNUES = Object.freeze([
   "stalactites",
 ]);
 
+/** Calques d'un decor, du plus lointain au plus proche. */
+export const CALQUES = Object.freeze([
+  "ciel",
+  "fond",
+  "lointain",
+  "moyen",
+  "sol",
+  "avant",
+]);
+
+/*
+ * Familles dont les fonds ILLUSTRES sont livres.
+ *
+ * Tant qu'une famille n'est pas ici, son decor est dessine par le code. Pour
+ * en brancher une : deposer ses six fichiers (docs/brief-fonds-combat.md),
+ * passer tools/validate_combat_backdrops.py, puis ajouter son nom a la liste.
+ * Une liste, et non une detection : on ne demande pas au navigateur des
+ * fichiers qui n'existent pas.
+ */
+export const FONDS_ILLUSTRES = Object.freeze([]);
+
+export const DOSSIER_FONDS = "assets/sprites/scene/combat";
+
+/** Fichier d'un calque illustre, ou null si la famille est encore dessinee. */
+export const fichierDeFond = (famille, calque) =>
+  FONDS_ILLUSTRES.includes(famille) && CALQUES.includes(calque)
+    ? `${DOSSIER_FONDS}/${famille}/${calque}.png`
+    : null;
+
 export const FAMILLE_PAR_DEFAUT = "plaine";
 
 /** Zones rattachees a une famille. Une zone absente prend la plaine. */
