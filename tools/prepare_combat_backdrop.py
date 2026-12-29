@@ -17,7 +17,7 @@ scene-combat.js, a partir du haut de ce qui est dessine.
 import sys
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageEnhance
 
 RACINE = Path(__file__).resolve().parent.parent
 SORTIE = RACINE / "assets" / "sprites" / "scene" / "combat"
@@ -33,6 +33,27 @@ HAUT = {"fond": 62, "lointain": 72, "moyen": 46, "sol": 100, "avant": 106}
 ECHELLE = {"avant": 0.62}
 # Part de la hauteur du ciel ou doit tomber l'astre (juste au-dessus du relief).
 ASTRE_Y = 0.42
+
+# Retouches de ton par (famille, calque) : (luminosite, saturation).
+# La capitale est livree tout en or vif ; les monstres a teinte doree s'y
+# fondaient. Les plans situes a hauteur des combattants sont assombris et
+# eteints pour que les sprites restent ce qu'il y a de plus clair a l'ecran.
+TONS = {
+    ("capitale", "moyen"): (0.52, 0.7),
+    ("capitale", "lointain"): (0.72, 0.75),
+    ("capitale", "fond"): (0.8, 0.8),
+}
+
+
+def retoucher(image, famille, nom):
+    if (famille, nom) not in TONS:
+        return image
+    lum, sat = TONS[(famille, nom)]
+    alpha = image.getchannel("A")
+    rvb = ImageEnhance.Color(image.convert("RGB")).enhance(sat)
+    rvb = ImageEnhance.Brightness(rvb).enhance(lum)
+    rvb.putalpha(alpha)
+    return rvb
 # Pied des objets poses : quelques lignes sous la ligne de sol.
 ENFOUI = 2
 COUTURE_MAX = 28  # meme seuil que le validateur
@@ -174,6 +195,7 @@ def main():
     cible.mkdir(parents=True, exist_ok=True)
     for nom in ("ciel", "fond", "lointain", "moyen", "sol", "avant"):
         image = charger(source / f"{nom}.png")
+        image = retoucher(image, famille, nom)
         resultat = ciel(image) if nom == "ciel" else calque(image, nom)
         resultat.save(cible / f"{nom}.png")
         print(f"ecrit  {famille}/{nom}.png")
