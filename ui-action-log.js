@@ -124,4 +124,7 @@ export const ActionLog = (message, className = "") => {
     targetColumn.prepend(entry);
   }
   refreshConversationHighlights(layout);
+  // Journal replie : sa derniere ligne reste lisible dans le titre du bloc.
+  const apercu = document.getElementById("combat-journal-dernier");
+  if (apercu) apercu.innerText = message;
 };

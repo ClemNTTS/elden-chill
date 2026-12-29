@@ -199,8 +199,9 @@ export const elanAttaque = (cote) => {
     "mouvement",
     [
       { transform: "translateX(0)" },
-      { transform: `translateX(${-6 * sens}px)`, offset: 0.25 },
-      { transform: `translateX(${22 * sens}px)`, offset: 0.5 },
+      { transform: `translateX(${-10 * sens}px)`, offset: 0.25 },
+      // Les combattants se font face de pres : l'elan va jusqu'au contact.
+      { transform: `translateX(${46 * sens}px)`, offset: 0.5 },
       { transform: "translateX(0)" },
     ],
     { duration: 380, easing: "ease-in-out" },
@@ -403,41 +404,6 @@ export const celebrerEquipement = ({ slot, itemId }) => {
     pulserCible();
   };
   vol.oncancel = () => clone.remove();
-};
-
-/**
- * Retour au camp : les runes encaissees s'affichent en grand, le chiffre
- * defile, puis elles filent vers le compteur coffre. `format` est le
- * formateur du jeu (ce module n'importe rien).
- */
-export const recapRetour = ({ montant, ferveur = 0, format = String }) => {
-  if (!aUnDom() || document.hidden || montant <= 0) return;
-  const el = bandeau(
-    "camp-recap",
-    `<span class="camp-recap__kicker">De retour au camp</span>
-     <strong class="camp-recap__value">+<span class="camp-recap__count">0</span></strong>
-     <span class="camp-recap__label">runes mises à l'abri${ferveur > 0 ? ` · dont ${format(ferveur)} de Ferveur` : ""}</span>`,
-  );
-  const compteur = el.querySelector(".camp-recap__count");
-  const duree = mouvementReduit() ? 0 : 900;
-  const debut = performance.now();
-  const pas = (maintenant) => {
-    const p = duree ? Math.min(1, (maintenant - debut) / duree) : 1;
-    compteur.textContent = format(Math.round(montant * (1 - (1 - p) ** 3)));
-    if (p < 1) requestAnimationFrame(pas);
-  };
-  requestAnimationFrame(pas);
-  // Filet : requestAnimationFrame s'arrete onglet masque, le total doit
-  // quand meme finir juste.
-  setTimeout(() => {
-    compteur.textContent = format(montant);
-  }, duree + 50);
-  setTimeout(() => {
-    envolerEntre(compteur, document.getElementById("banked-runes"), 8, () => {
-      const coffre = document.getElementById("banked-runes");
-      if (coffre) rejouer(coffre, "rune-pulse");
-    });
-  }, duree + 250);
 };
 
 /*

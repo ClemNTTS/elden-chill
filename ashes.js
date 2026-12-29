@@ -1,3 +1,4 @@
+import { DEBUT, soinDuSansEclat } from "./debut.js";
 import {
   gameState,
   getEffectiveStats,
@@ -10,19 +11,30 @@ import { applyEffect } from "./status-apply.js";
 export const ASHES_OF_WAR = {
   beginer_tarnished_heal: {
     name: "Soin du Sans-Éclat",
-    description:
-      "Restaure 5PV par niveau (max : 250 PV). +1 utilisation si vous avez battu un troll",
+    get description() {
+      return `Restaure ${soinDuSansEclat(gameState.stats.level)} PV (${DEBUT.SOIN_CENDRE.base} + ${DEBUT.SOIN_CENDRE.parNiveau} par niveau, max ${DEBUT.SOIN_CENDRE.max}). +1 utilisation si vous avez battu un troll`;
+    },
     get maxUses() {
       return gameState.world.unlockedBiomes.length > 1 ? 2 : 1;
     },
     effect: (stats, enemy) => {
-      const healAmount = Math.min(gameState.stats.level * 5, 250);
+      /*
+       * `niveau x 5` rendait ZERO au niveau 0 : le seul bouton actif d'un
+       * nouveau joueur ne faisait rien. La base vit dans debut.js.
+       *
+       * Le message annonce le soin REELLEMENT recu : healPlayer le borne aux
+       * PV maximum et le module par les effets de soin, et afficher le nominal
+       * faisait lire « 250 PV » a un joueur a qui il n'en manquait que dix.
+       */
+      const healAmount = soinDuSansEclat(gameState.stats.level);
       const maxHp = getHealth(getEffectiveStats().vigor);
-
-      healPlayer(healAmount, maxHp);
+      const recu = Math.round(healPlayer(healAmount, maxHp));
 
       return {
-        msg: `Vous récupérez ${healAmount} PV !`,
+        msg:
+          recu > 0
+            ? `Vous récupérez ${recu} PV !`
+            : "Aucun soin : vos PV sont déjà au maximum, ou le soin est scellé.",
       };
     },
   },

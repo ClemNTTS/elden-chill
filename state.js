@@ -34,6 +34,11 @@ export const runtimeState = {
    * l'abri en fermant l'onglet ne serait plus une mise. Voir escalation.js.
    */
   ferveurBank: 0,
+  // Registre de l'expedition en cours et bilan a afficher : voir bilan.js.
+  bilan: null,
+  bilanEnAttente: null,
+  // Gain d'une absence, en attente d'affichage (hors-ligne.js).
+  retourHorsLigne: null,
   autoRestartDeaths: 0,
   ashUsesLeft: 0,
   // Une cendre a-t-elle ete activee depuis le debut du cycle en cours ?
@@ -111,6 +116,7 @@ export function setGameState(newState) {
     "rebirth",
     "automation",
     "contracts",
+    "suivi",
   ].forEach(mergeObject);
 
   mergeObject("ashesOfWaruses");
@@ -120,6 +126,7 @@ export function setGameState(newState) {
   replaceArray("ashesOfWarOwned");
   replaceArray("order");
   replaceArray("loadouts");
+  replaceArray("jalons");
 
   if ("equippedAsh" in newState) {
     gameState.equippedAsh = newState.equippedAsh ?? null;

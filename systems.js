@@ -245,10 +245,9 @@ export const PREP_CONSUMABLES = {
   rare_tracker: {
     id: "rare_tracker",
     name: "Fiole du pisteur",
-    description:
-      "Les rencontres rares deviennent plus probables dans le prochain biome.",
+    description: "Pari : plus d'élites, donc plus de butin et plus de danger.",
     detailedDescription:
-      "Multiplie par 1.8 les chances de rencontrer une élite rare pendant la prochaine expédition.",
+      "Multiplie par 1,8 la chance de croiser une élite pendant la prochaine expédition. Une élite laisse du butin rare, mais frappe trois fois plus fort qu'un ennemi ordinaire : à réserver aux zones que vous dominez.",
     onRunStart: () =>
       registerRunBuff({
         id: "rare_tracker",
@@ -331,6 +330,8 @@ export const PREP_CONSUMABLES = {
 };
 
 export const PREPARATION_UNLOCKS = {
+  // La fiole n'est plus donnee d'emblee : voir shared/player-profile.js.
+  limgrave_west: { consumableId: "rare_tracker" },
   limgrave_lake: { blessingId: "grace_of_frost" },
   caelid_south: { blessingId: "grace_of_mire" },
   nokron: { consumableId: "boss_ward" },
@@ -1030,7 +1031,7 @@ export const buildEnemyIntent = (enemy) => {
     label = "Pression de groupe";
   } else if (onHitEffect) {
     kind = "status";
-    label = `Proc ${HAZARD_LABELS[getHazardForStatus(onHitEffect)] || STATUS_LABELS[onHitEffect] || onHitEffect}`;
+    label = `Inflige ${HAZARD_LABELS[getHazardForStatus(onHitEffect)] || STATUS_LABELS[onHitEffect] || onHitEffect}`;
   } else if (attacksPerTurn >= 3) {
     kind = "multiple";
     label = "Attaque multiple";

@@ -21,15 +21,19 @@ import {
   importSaveString,
   loadGame,
   saveGame,
+  signalerEcritureExterne,
 } from "./save.js";
+import { dialogue } from "./ui-dialogue.js";
 import { enqueueDevSpawn } from "./spawn.js";
 import { DEFAULT_GAME_STATE, gameState, runtimeState } from "./state.js";
 import { setRafraichissementTempo } from "./tempo.js";
+import { demarrerSuivi, derniersEvenements, suivre } from "./telemetrie.js";
 import {
   afficherAvis,
   createFireParticles,
   hideTooltip,
   initCampParallax,
+  montrerRetourHorsLigne,
   moveTooltip,
   playCampMusic,
   setAudioListener,
@@ -240,6 +244,9 @@ window.toggleRealTimeStats = toggleRealTimeStats;
 window.joinDiscord = joinDiscord;
 window.toggleNarrator = toggleNarrator;
 
+// Diagnostic console : les jalons franchis depuis le chargement. Rien ne sort du navigateur.
+window.telemetrie = { derniers: derniersEvenements };
+
 // --- Game Initialization ---
 
 /* Version et detection de mise a jour : voir version-check.js. Reexport pour
@@ -330,6 +337,14 @@ const reportSaveLoad = (report) => {
     return;
   }
 
+  if (report.status === "blocked-version") {
+    showBootNotice(
+      "Votre sauvegarde vient d'une autre version du jeu : cette page n'est pas a jour. Votre progression est intacte et rien ne sera enregistre ici. Rechargez la page (Ctrl + F5) pour la retrouver.",
+      "danger",
+    );
+    return;
+  }
+
   if (report.status === "rejected") {
     showBootNotice(
       `${detail} Une nouvelle partie a ete demarree. L'ancienne sauvegarde reste inspectable dans le stockage local sous la cle "eldenChillSaveRejected".`,
@@ -346,6 +361,17 @@ window.onload = () => {
   setRafraichissementTempo(updateUI);
 
   const report = loadGame();
+  if (
+    report.status === "rejected" ||
+    report.status === "restored-backup" ||
+    report.status === "blocked-version"
+  ) {
+    suivre("save_migration_failed", {
+      status: report.status,
+      reason: String(report.reason || "inconnue"),
+    });
+  }
+  demarrerSuivi();
 
   createFireParticles();
   allumerFeuDeCamp();
@@ -353,6 +379,7 @@ window.onload = () => {
   setAudioListener();
   updateUI();
   reportSaveLoad(report);
+  montrerRetourHorsLigne();
   // Un joueur deja au-dela du seuil quand cette version arrive doit apprendre
   // que les contrats existent : le controle n'est pas seulement fait a la
   // montee de niveau.
@@ -471,9 +498,10 @@ const importSaveFile = async (entree) => {
   // Un import ecrase la partie en cours : on demande confirmation, comme la
   // reinitialisation.
   if (
-    !confirm(
+    !(await dialogue.demander(
       `Importer ${fichier.name} remplacera definitivement votre partie en cours. Continuer ?`,
-    )
+      { valider: "Importer", danger: true },
+    ))
   ) {
     return;
   }
@@ -505,6 +533,16 @@ const importSaveFile = async (entree) => {
 window.exportSave = exportSave;
 window.importSave = importSave;
 window.importSaveFile = importSaveFile;
+
+// Un autre onglet a enregistre : celui-ci cesse d'ecrire pour ne pas effacer
+// la progression faite la-bas. Voir signalerEcritureExterne dans save.js.
+window.addEventListener("storage", (evenement) => {
+  if (!signalerEcritureExterne(evenement.key, evenement.newValue)) return;
+  afficherAvis(
+    "Le jeu est ouvert dans un autre onglet : cette page est en pause et n'enregistre plus rien. Rechargez-la pour reprendre ici.",
+    "danger",
+  );
+});
 
 window.addEventListener("beforeunload", () => {
   saveGame("beforeunload");

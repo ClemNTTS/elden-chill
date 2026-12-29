@@ -265,6 +265,9 @@ export const MONSTER_ARCHETYPES = [
   "humanoide_aile_dansant",
   "chevalier_lourd_hallebarde",
   "bete_quadrupede_rampante",
+  "sanglier",
+  "crabe",
+  "lamie",
   ...BOSS_ARCHETYPES,
 ];
 
@@ -712,13 +715,30 @@ export const playEffectOnce = async (canvas, element, { scale = 3 } = {}) => {
  *
  * @returns {Promise<SpriteAnimator|null>}
  */
-export const mountMonster = async (canvas, visual, ramp) => {
+/*
+ * Lignes vides sous les pieds, par taille de cellule. Mesure sur les planches :
+ * la base des creatures est a y=58 en 64 px et y=88 en 96 px (ce que controle
+ * validate_monster_frames.py), celle des heros a y=30 en 32 px.
+ *
+ * La scene de combat s'en sert pour poser les PIEDS sur la ligne de sol, et non
+ * le bas de la cellule : ce vide, multiplie par l'echelle, vaut 8 px pour le
+ * heros et jusqu'a 23 px pour un boss, qui flottait d'autant.
+ */
+const VIDE_SOUS_PIEDS = { 32: 1, 64: 5, 96: 7 };
+
+/** Hauteur vide sous les pieds d'un sprite monte, en pixels d'ecran. */
+export const videSousPieds = (animator) =>
+  animator
+    ? Math.round((VIDE_SOUS_PIEDS[animator.cell] ?? 0) * animator.scale)
+    : 0;
+
+export const mountMonster = async (canvas, visual, ramp, { zoom = 1 } = {}) => {
   if (!canvas || !visual) return null;
 
   const sheet = await getTintedSheet(visual.archetype, visual.tint, ramp);
   const animator = new SpriteAnimator(canvas, {
     cell: getMonsterCell(visual.archetype),
-    scale: getMonsterBaseScale(visual.archetype) * visual.scale,
+    scale: getMonsterBaseScale(visual.archetype) * visual.scale * zoom,
     fps: MONSTER_FPS.idle,
   });
   animator.play(sheet, MONSTER_ROWS.idle, { fps: MONSTER_FPS.idle });

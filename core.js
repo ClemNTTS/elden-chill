@@ -24,6 +24,25 @@ import {
 import { saveGame } from "./save.js";
 import { encaisserRunes } from "./shared/runes.js";
 import { playSfx } from "./sfx.js";
+import { compter, jalon } from "./telemetrie.js";
+import { DEBUT, MARQUE_PREMIER_BUTIN, elitesAutorisees } from "./debut.js";
+import {
+  ARME_PAR_DEFAUT,
+  SEUIL_GAIN,
+  ecartsAvec,
+  emplacementDe,
+} from "./comparaison.js";
+import {
+  ISSUES,
+  cloreBilan,
+  consommerPremiereMort,
+  noterCendreObtenue,
+  noterCycle,
+  noterEnnemi,
+  noterMiseALAbri,
+  noterObjet,
+  ouvrirBilan,
+} from "./bilan.js";
 import { devSpawnQueue, spawnMonster } from "./spawn.js";
 import {
   INT_RUNE_CAP,
@@ -84,6 +103,33 @@ const etiquettesEnnemi = (enemy, tailleDuGroupe = 1) => {
   return tags;
 };
 
+/*
+ * Un objet trouve va de lui-meme dans un emplacement LIBRE.
+ *
+ * Le premier butin d'une partie etait une epee que le joueur gardait dans son
+ * sac : rien ne lui disait de l'equiper, et il affrontait le premier boss a
+ * mains nues. Un emplacement vide — ou l'arme tenue par les seuls poings —
+ * n'est pas un choix de build a respecter, c'est un oubli a corriger.
+ *
+ * Jamais de remplacement d'un objet choisi, et seulement si la puissance y
+ * gagne : un objet a contrepartie reste une decision du joueur.
+ */
+const equiperSiEmplacementLibre = (itemId) => {
+  const emplacement = emplacementDe(itemId);
+  if (!emplacement) return false;
+  const porte = gameState.equipped[emplacement];
+  if (porte && porte !== ARME_PAR_DEFAUT) return false;
+  if (ecartsAvec(itemId).gain <= SEUIL_GAIN) return false;
+  gameState.equipped[emplacement] = itemId;
+  runtimeState.filterChanged = true;
+  jalon("first_item_equipped", { item: itemId, slot: emplacement, auto: true });
+  ActionLog(
+    `${ITEMS[itemId].name} équipé : l'emplacement était libre.`,
+    "log-loot",
+  );
+  return true;
+};
+
 const dropItem = (itemId) => {
   const itemTemplate = ITEMS[itemId];
   if (!itemTemplate) return;
@@ -113,6 +159,11 @@ const dropItem = (itemId) => {
       gameState.world.currentBiome,
     );
     ActionLog(`Vous avez trouvé : ${itemTemplate.name} !`);
+    noterObjet(
+      itemId,
+      equiperSiEmplacementLibre(itemId) ? "equipe" : "nouveau",
+      1,
+    );
     playSfx("loot");
   } else {
     if (inventoryItem.level >= 10) {
@@ -135,6 +186,8 @@ const dropItem = (itemId) => {
         7 * gameState.stats.level;
       const compensation = Math.floor(biomeUnit);
       gameState.runes.banked += compensation;
+      noterMiseALAbri(compensation);
+      noterObjet(itemId, "max", 10);
       ActionLog(
         `Vous recevez ${formatNumber(compensation)} runes en compensation.`,
       );
@@ -146,11 +199,13 @@ const dropItem = (itemId) => {
     if (inventoryItem.count >= inventoryItem.level) {
       inventoryItem.level++;
       inventoryItem.count = 0;
+      noterObjet(itemId, "niveau", inventoryItem.level);
       ActionLog(
         `${itemTemplate.name} monte au niveau ${inventoryItem.level} !`,
         "log-loot",
       );
     } else {
+      noterObjet(itemId, "copie", inventoryItem.level);
       ActionLog(
         `Copie de ${itemTemplate.name} trouvée (${inventoryItem.count}/${inventoryItem.level})`,
       );
@@ -185,20 +240,93 @@ const getWeightedDrop = (lootTable) => {
   return weightedLoot[0];
 };
 
+/*
+ * Butin de premiere victoire.
+ *
+ * Le premier objet du jeu ne tombait que d'une elite ou du boss : un joueur
+ * pouvait passer dix minutes sans rien trouver. Le tout premier ennemi vaincu
+ * d'une partie laisse desormais une arme, une seule fois. La marque vit dans
+ * la liste des jalons, donc dans la sauvegarde ; une partie anterieure, deja
+ * equipee, n'y a pas droit.
+ */
+export const remettrePremierButin = () => {
+  if (!Array.isArray(gameState.jalons)) gameState.jalons = [];
+  if (gameState.jalons.includes(MARQUE_PREMIER_BUTIN)) return;
+  if (gameState.jalons.includes("herite")) return;
+  if (!runtimeState.defeatedEnemies.length) return;
+  gameState.jalons.push(MARQUE_PREMIER_BUTIN);
+  const id = DEBUT.BUTIN_PREMIERE_VICTOIRE;
+  if (gameState.inventory.some((objet) => objet.id === id)) return;
+  dropItem(id);
+};
+
 /** Morts consecutives sans progresser avant de couper la relance automatique. */
 const MAX_AUTO_DEATHS = 5;
 
+/** Le temps de voir la barre de vie tomber, pas davantage. */
+const DELAI_RETOUR_APRES_MORT_MS = 1800;
+
+/**
+ * Mort suivie d'une relance : le bilan est consomme ici, sous forme de
+ * bandeau, pour ne pas ressortir en panneau au prochain passage au camp.
+ */
+const annoncerMortEnRelance = (bilan) => {
+  runtimeState.bilanEnAttente = null;
+  if (!bilan) return;
+  const perte =
+    bilan.runesEpargnees > 0
+      ? `${formatNumber(bilan.runesEpargnees)} runes epargnees`
+      : `${formatNumber(bilan.runesPerdues)} runes perdues`;
+  showEventBanner({
+    title: "Expedition perdue",
+    kind: "danger",
+    text: `${bilan.bourreau?.nom || "Un ennemi"} vous a vaincu apres ${bilan.ennemis} ennemi(s) : ${perte}. Relance en cours.`,
+  });
+};
+
 export const handleDeath = () => {
   playSfx("death");
-  ActionLog("Vous êtes mort. Les runes portées sont perdues ...");
+  const biomeAtDeath = gameState.world.currentBiome;
+  const bourreau = runtimeState.currentEnemyGroup?.[0] || null;
+  const portees = Math.floor(gameState.runes.carried || 0);
+  const ferveurPerdue = Math.floor(runtimeState.ferveurBank || 0);
+  /*
+   * Premiere mort d'une partie : les runes portees vont au coffre, une seule
+   * fois (voir bilan.js). La Ferveur, elle, reste un pari et part toujours.
+   */
+  const epargnee = portees > 0 && consommerPremiereMort();
+  if (epargnee) {
+    gameState.runes.banked += portees;
+    ActionLog(
+      `Premiere chute : la Grace vous epargne. Vos ${formatNumber(portees)} runes rejoignent le coffre. La prochaine fois, elles seront perdues.`,
+      "log-runes",
+    );
+  } else {
+    ActionLog("Vous êtes mort. Les runes portées sont perdues ...");
+  }
   addJournalEntry(
     "checkpoint",
     "Expedition interrompue",
-    "Votre tentative s'effondre ici. Les runes portees sont perdues.",
+    epargnee
+      ? "Votre tentative s'effondre ici. La Grace vous rend vos runes, pour cette fois."
+      : "Votre tentative s'effondre ici. Les runes portees sont perdues.",
     gameState.world.currentBiome,
   );
-  const biomeAtDeath = gameState.world.currentBiome;
+  jalon("first_death", {
+    cause: bourreau?.id || "inconnue",
+    enemy_rare: Boolean(bourreau?.isRare),
+    enemy_boss: Boolean(bourreau?.isBoss),
+    runes_lost: epargnee ? 0 : portees,
+    deaths: compter("morts"),
+  });
   gameState.runes.carried = 0;
+  const bilan = cloreBilan({
+    issue: ISSUES.MORT,
+    bourreau,
+    runesPerdues: (epargnee ? 0 : portees) + ferveurPerdue,
+    runesEpargnees: epargnee ? portees : 0,
+    ferveurPerdue,
+  });
   // La reserve de Ferveur part avec l'expedition : c'est tout l'enjeu.
   if (runtimeState.ferveurBank > 0) {
     ActionLog(
@@ -244,6 +372,9 @@ export const handleDeath = () => {
       return;
     }
     ActionLog("Relance automatique de l'expedition...", "log-runes");
+    // Pas de panneau : il bloquerait un joueur qui a choisi de ne pas
+    // regarder. Le bilan passe par un bandeau qui ne demande rien.
+    annoncerMortEnRelance(bilan);
     delayedSetTimeout(() => {
       runtimeState.currentCombatSession++;
       startExploration(biomeAtDeath);
@@ -258,12 +389,14 @@ export const handleDeath = () => {
     gameState.save?.useOfflineTime &&
     (gameState.save.offlineTimeBank || 0) > 0
   ) {
+    annoncerMortEnRelance(bilan);
     delayedSetTimeout(() => {
       runtimeState.currentCombatSession++;
       startExploration(biomeAtDeath);
     }, 1000);
   } else {
-    delayedSetTimeout(() => toggleView("camp"), 3000);
+    // toggleView("camp") affiche le bilan en attente (voir ui.js).
+    delayedSetTimeout(() => toggleView("camp"), DELAI_RETOUR_APRES_MORT_MS);
   }
 };
 
@@ -277,9 +410,17 @@ export const handleDrops = (sessionId) => {
   if (runtimeState.defeatedEnemies.length > 1) {
     ActionLog("Vous avez triomphé ! Voici un détail des gains : ", "log-crit");
   }
+  remettrePremierButin();
   runtimeState.defeatedEnemies.forEach((enemy) => {
+    jalon("first_enemy_defeated", { enemy: enemy.id || "inconnu" });
+    noterEnnemi(enemy);
     if (enemy.isBoss) {
       wasABossEncounter = true;
+      jalon("first_boss_defeated", {
+        boss: enemy.id || "inconnu",
+        attempts: gameState.suivi?.tentativesBoss || 0,
+        deaths: gameState.suivi?.morts || 0,
+      });
       /*
        * On note le biome, pas le boss : c'est le biome qui figure dans la
        * liste des boss principaux, et deux zones peuvent partager un modele
@@ -335,6 +476,7 @@ export const handleDrops = (sessionId) => {
             Math.random() < loot.chance
           ) {
             gameState.ashesOfWarOwned.push(loot.ashId);
+            noterCendreObtenue(loot.ashId);
             ActionLog(
               `OBJET UNIQUE OBTENU : Cendre de Guerre - ${ASHES_OF_WAR[loot.ashId].name} !`,
               "log-crit",
@@ -363,6 +505,7 @@ export const encaisserFerveur = (raison = "Repli") => {
     return 0;
   }
   gameState.runes.banked += montant;
+  noterMiseALAbri(montant);
   runtimeState.ferveurBank = 0;
   ActionLog(
     `${raison} : ${formatNumber(montant)} runes de Ferveur mises a l'abri.`,
@@ -377,11 +520,22 @@ export const encaisserFerveur = (raison = "Repli") => {
   return montant;
 };
 
+/** Libelle du repli declenche par « Replier au cycle N ». */
+const RAISON_OBJECTIF = "Objectif de cycles atteint";
+
 /** Termine un retour reussi avant que l'interface n'affiche le camp. */
 export const terminerRetourAuCamp = (raison = "Repli au camp") => {
   const revenaitDExpedition = gameState.world.isExploring;
   const ferveur = revenaitDExpedition ? encaisserFerveur(raison) : 0;
-  const montant = encaisserRunes(gameState) + ferveur;
+  const portees = encaisserRunes(gameState);
+  noterMiseALAbri(portees);
+  const montant = portees + ferveur;
+  if (revenaitDExpedition) {
+    jalon("first_retreat", { runes_secured: montant });
+    cloreBilan({
+      issue: raison === RAISON_OBJECTIF ? ISSUES.OBJECTIF : ISSUES.REPLI,
+    });
+  }
   gameState.world.isExploring = false;
   runtimeState.currentCombatSession++;
   runtimeState.enemyIntent = null;
@@ -405,6 +559,8 @@ export const handleVictory = (sessionId) => {
     runtimeState.usedAbsolution = false;
     runtimeState.avareUtilise = false;
     if (gameState.runes.carried > 0) playSfx("runes");
+    noterMiseALAbri(gameState.runes.carried);
+    noterCycle();
     gameState.runes.banked += gameState.runes.carried;
     gameState.runes.carried = 0;
 
@@ -541,6 +697,7 @@ export const handleVictory = (sessionId) => {
         if (rolled?.ashId) {
           if (!gameState.ashesOfWarOwned.includes(rolled.ashId)) {
             gameState.ashesOfWarOwned.push(rolled.ashId);
+            noterCendreObtenue(rolled.ashId);
             ActionLog(
               `CENDRE DE GUERRE OBTENUE : ${ASHES_OF_WAR[rolled.ashId].name} !`,
               "log-crit",
@@ -591,7 +748,7 @@ export const handleVictory = (sessionId) => {
         `Objectif de ${stopAt} cycle(s) atteint : repli au camp.`,
         "log-crit",
       );
-      terminerRetourAuCamp("Objectif de cycles atteint");
+      terminerRetourAuCamp(RAISON_OBJECTIF);
       delayedSetTimeout(() => toggleView("camp"), 1500);
       updateUI();
       return;
@@ -620,6 +777,7 @@ const handleCampfireEvent = (sessionId) => {
   const container = document.getElementById("game-container");
   container.classList.add("blink-effect");
 
+  noterMiseALAbri(gameState.runes.carried);
   gameState.runes.banked += gameState.runes.carried;
   gameState.runes.carried = 0;
   runtimeState.playerCurrentHp = getHealth(getEffectiveStats().vigor);
@@ -705,7 +863,11 @@ export function nextEncounter(sessionId) {
       updateUI();
     }
 
-    if (eventResult?.forceRare && biome.rareMonsters?.length) {
+    if (
+      eventResult?.forceRare &&
+      biome.rareMonsters?.length &&
+      elitesAutorisees(gameState.stats.level)
+    ) {
       const rareId =
         biome.rareMonsters[
           Math.floor(Math.random() * biome.rareMonsters.length)
@@ -716,8 +878,10 @@ export function nextEncounter(sessionId) {
     }
   }
 
+  // Pas d'elite devant un personnage qui debute : voir debut.js.
   const canSpawnRare =
     biome.rareMonsters &&
+    elitesAutorisees(gameState.stats.level) &&
     gameState.world.rareSpawnsCount < (biome.maxRareSpawns || 0);
 
   const rareSpawnChance =
@@ -749,6 +913,9 @@ export const startExploration = (biomeId) => {
 
   runtimeState.currentLoopCount = 0;
   runtimeState.currentCombatSession++;
+  ouvrirBilan(biomeId);
+  compter("expeditions");
+  jalon("first_expedition_started", { biome: biomeId });
   // Le rattrapage est propre a une expedition : une dette laissee par la
   // precedente offrirait des etapes gratuites au demarrage de celle-ci.
   reinitialiserRattrapage();

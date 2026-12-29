@@ -98,8 +98,16 @@ export const DEFAULT_PLAYER_PROFILE = {
   playerEffects: [],
   ennemyEffects: [],
   ashesOfWaruses: {},
-  ashesOfWarOwned: [],
-  equippedAsh: null,
+  /*
+   * Une partie neuve part avec le Soin du Sans-Eclat, equipe.
+   *
+   * La cendre ne tombait que de l'elite de la premiere zone : jusque-la, le
+   * seul geste possible en combat etait de fuir. Identifiant repris de
+   * debut.js (CENDRE_DE_DEPART) — ce module reste sans import, un test verifie
+   * que les deux valeurs concordent.
+   */
+  ashesOfWarOwned: ["beginer_tarnished_heal"],
+  equippedAsh: "beginer_tarnished_heal",
   ui: {
     currentScreen: "hub",
     selectedBiomeId: "limgrave_west",
@@ -113,10 +121,19 @@ export const DEFAULT_PLAYER_PROFILE = {
      * maintenant au Lac de Limgrave, et celle des Runes au Palais de Mohgwyn.
      */
     selectedBlessingId: null,
-    selectedConsumableId: "rare_tracker",
+    /*
+     * Aucun atout au depart.
+     *
+     * La Fiole du pisteur etait possedee ET preselectionnee : elle multiplie
+     * par 1,8 la chance d'elite, c'est-a-dire qu'elle tuait les debutants sans
+     * qu'ils l'aient choisie. Elle se gagne maintenant en abattant le premier
+     * boss (PREPARATION_UNLOCKS), et reste un choix. Les sauvegardes
+     * existantes gardent ce qu'elles avaient.
+     */
+    selectedConsumableId: null,
     activeRunBuffs: [],
     unlockedBlessings: [],
-    unlockedConsumables: ["rare_tracker"],
+    unlockedConsumables: [],
   },
   journal: {
     filter: "all",
@@ -153,6 +170,20 @@ export const DEFAULT_PLAYER_PROFILE = {
     saveSequence: 0,
   },
   order: [],
+  /*
+   * Jalons de parcours franchis (voir telemetrie.js). Un TABLEAU, et pas un
+   * objet : setGameState fusionne les objets au lieu de les remplacer, et un
+   * jalon de la partie precedente aurait survecu a une remise a zero.
+   */
+  jalons: [],
+  // Compteurs de parcours : date de debut, morts, tentatives de boss.
+  suivi: {
+    premierLancement: 0,
+    morts: 0,
+    expeditions: 0,
+    tentativesBoss: 0,
+    debitRunes: 0,
+  },
 };
 
 export const LOCAL_PREFS_KEY = "eldenChillClientPrefs";
@@ -340,10 +371,21 @@ export const normalizePlayerProfile = (source = {}, options = {}) => {
     ...base.ashesOfWaruses,
     ...toObject(data.ashesOfWaruses),
   };
-  base.ashesOfWarOwned = toArray(data.ashesOfWarOwned, [])
+  /*
+   * La cendre de depart ne vaut que pour une partie NEUVE. Une sauvegarde qui
+   * porte ces cles — toutes celles qui ont deja ete ecrites — garde les
+   * siennes, y compris « aucune cendre equipee ».
+   */
+  base.ashesOfWarOwned = toArray(
+    data.ashesOfWarOwned,
+    clone(DEFAULT_PLAYER_PROFILE.ashesOfWarOwned),
+  )
     .map((id) => assainirIdEquipe(id))
     .filter(Boolean);
-  base.equippedAsh = assainirIdEquipe(data.equippedAsh);
+  base.equippedAsh =
+    "equippedAsh" in data
+      ? assainirIdEquipe(data.equippedAsh)
+      : DEFAULT_PLAYER_PROFILE.equippedAsh;
   base.ui = { ...base.ui, ...toObject(data.ui) };
   base.preparation = { ...base.preparation, ...toObject(data.preparation) };
   base.preparation.activeRunBuffs = toArray(
@@ -363,6 +405,33 @@ export const normalizePlayerProfile = (source = {}, options = {}) => {
   base.codex = { ...base.codex, ...toObject(data.codex) };
   base.save = { ...base.save, ...toObject(data.save) };
   base.order = toArray(data.order, []);
+  /*
+   * Une sauvegarde d'avant la telemetrie n'a pas de liste de jalons. Si elle
+   * porte deja une progression, on la marque « heritee » : sans cela, un
+   * veteran emettrait son « premier niveau » au prochain achat, des mois apres
+   * l'avoir vraiment passe, et fausserait l'entonnoir des nouveaux joueurs.
+   */
+  const aDejaJoue =
+    Math.floor(Number(base.stats.level) || 0) > 0 ||
+    toArray(base.world.defeatedBosses, []).length > 0 ||
+    base.inventory.length > 1;
+  base.jalons = Array.isArray(data.jalons)
+    ? data.jalons
+        .map((nom) => idPropre(nom))
+        .filter(Boolean)
+        .slice(0, 64)
+    : aDejaJoue
+      ? ["herite"]
+      : [];
+  const suiviBrut = toObject(data.suivi);
+  base.suivi = {
+    premierLancement: Math.max(0, Number(suiviBrut.premierLancement) || 0),
+    morts: entierBorne(suiviBrut.morts, 0, 0, 1e9),
+    expeditions: entierBorne(suiviBrut.expeditions, 0, 0, 1e9),
+    tentativesBoss: entierBorne(suiviBrut.tentativesBoss, 0, 0, 1e9),
+    // Runes par seconde de la derniere expedition : base du gain hors-ligne.
+    debitRunes: Math.max(0, Number(suiviBrut.debitRunes) || 0),
+  };
   /*
    * Panoplies enregistrees. La normalisation fine vit dans loadouts.js — ce
    * module doit rester sans dependance — on se contente ici de garantir un

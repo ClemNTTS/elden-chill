@@ -1,0 +1,62 @@
+
+== naif — Debutant (ne se replie pas, n'equipe rien) (200 parties, graines 1..200)
+  premier ennemi vaincu   p50 13 s  p90 36 s
+  premier butin           p50 73 s  p90 205 s
+  premier niveau          p50 613 s  p90 1365 s  (<60 s : 0 %)
+  niveau 5                p50 22.6 min  p90 35.6 min
+  premier boss rencontre  p50 12.2 min  p90 26.3 min  (niveau p50 1)
+  premier boss vaincu     p10 27.7 min  p50 34.8 min  p90 42.5 min  (80 % en < 45 min, niveau p50 11)
+  morts avant victoire    p50 18  p90 24
+  tentatives de boss      p50 10  p90 12  (<= 3 : 0 %)
+  elite avant le niveau 1 99 % des parties
+
+== repli — Se replie sous 35% des PV (200 parties, graines 1..200)
+  premier ennemi vaincu   p50 13 s  p90 49 s
+  premier butin           p50 379 s  p90 563 s
+  premier niveau          p50 197 s  p90 307 s  (<60 s : 1 %)
+  niveau 5                p50 9.9 min  p90 12.8 min
+  premier boss rencontre  p50 10.1 min  p90 13.8 min  (niveau p50 4)
+  premier boss vaincu     p10 17.4 min  p50 21.5 min  p90 25.4 min  (100 % en < 45 min, niveau p50 13)
+  morts avant victoire    p50 4  p90 7
+  tentatives de boss      p50 5  p90 8  (<= 3 : 14 %)
+  elite avant le niveau 1 99 % des parties
+
+== optimiseur — Repli + meilleur equipement + cendre (200 parties, graines 1..200)
+  premier ennemi vaincu   p50 13 s  p90 49 s
+  premier butin           p50 370 s  p90 548 s
+  premier niveau          p50 187 s  p90 296 s  (<60 s : 1 %)
+  niveau 5                p50 9.9 min  p90 12.2 min
+  premier boss rencontre  p50 9.3 min  p90 11.7 min  (niveau p50 4)
+  premier boss vaincu     p10 14.7 min  p50 17.8 min  p90 21.5 min  (100 % en < 45 min, niveau p50 11)
+  morts avant victoire    p50 4  p90 5
+  tentatives de boss      p50 5  p90 6  (<= 3 : 24 %)
+  elite avant le niveau 1 99 % des parties
+  premier soin de cendre  p50 4 PV (200 mesures)
+
+== passif — Passif (relance auto, visite toutes les 3 min) (200 parties, graines 1..200)
+  premier ennemi vaincu   p50 13 s  p90 36 s
+  premier butin           p50 74 s  p90 216 s
+  premier niveau          p50 366 s  p90 546 s  (<60 s : 0 %)
+  niveau 5                p50 12.1 min  p90 18.1 min
+  premier boss rencontre  p50 8.3 min  p90 13.9 min  (niveau p50 1)
+  premier boss vaincu     p10 16.7 min  p50 19.7 min  p90 25.4 min  (100 % en < 45 min, niveau p50 11)
+  morts avant victoire    p50 8  p90 11
+  tentatives de boss      p50 5  p90 6  (<= 3 : 8 %)
+  elite avant le niveau 1 99 % des parties
+
+== actif — Actif (repli fin, cendre, encaisse avant le boss) (200 parties, graines 1..200)
+  premier ennemi vaincu   p50 13 s  p90 46 s
+  premier butin           p50 275 s  p90 456 s
+  premier niveau          p50 188 s  p90 303 s  (<60 s : 1 %)
+  niveau 5                p50 8.4 min  p90 11.0 min
+  premier boss rencontre  p50 9.9 min  p90 13.4 min  (niveau p50 6)
+  premier boss vaincu     p10 11.9 min  p50 14.5 min  p90 18.0 min  (100 % en < 45 min, niveau p50 12)
+  morts avant victoire    p50 1  p90 3
+  tentatives de boss      p50 2  p90 4  (<= 3 : 87 %)
+  elite avant le niveau 1 98 % des parties
+  premier soin de cendre  p50 0 PV (200 mesures)
+
+Erreurs levees par le bouchon d'affichage (ignorees) :
+  6379 x at Object.fn (file:///C:/Users/karma/Code/elden-chill/juice.js:433:26)
+
+Ecrit : docs/improvements/sim-avant.json

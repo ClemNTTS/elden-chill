@@ -28,6 +28,7 @@ ARCHETYPES = [
     "volant", "amas", "dragon", "construct",
     "humanoide_aile_dansant", "chevalier_lourd_hallebarde",
     "bete_quadrupede_rampante",
+    "sanglier", "crabe", "lamie",
 ]
 
 # Ordre des lignes dans la planche. Il doit rester synchronise avec

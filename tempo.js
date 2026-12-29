@@ -51,8 +51,22 @@ const SEUIL_RETARD_MS = 50;
  * minutes de dette, et les rejouerait d'un bloc au retour : le jeu se figerait
  * le temps de tout derouler. On rattrape vite, pas indefiniment.
  */
-const DETTE_MAX_MS = 5000;
-const ETAPES_ENCHAINEES_MAX = 40;
+/*
+ * Soixante-cinq secondes, et non cinq.
+ *
+ * Apres cinq minutes en arriere-plan, un navigateur ne reveille plus la page
+ * qu'UNE FOIS PAR MINUTE. Avec cinq secondes de dette au plus, l'expedition
+ * n'avancait alors que de cinq secondes par minute : un onglet cache etait
+ * presque a l'arret, et le temps hors ligne — fait pour ce cas — fondait sans
+ * rien produire. La dette couvre maintenant un reveil par minute, et le nombre
+ * d'etapes enchainees permet de la solder en un reveil (une etape dure au
+ * moins un demi-tour de combat).
+ *
+ * Au retour sur l'onglet, il reste donc au pire une minute a rattraper : un
+ * saut bref, pas un gel.
+ */
+const DETTE_MAX_MS = 65_000;
+const ETAPES_ENCHAINEES_MAX = 160;
 
 let detteMs = 0;
 let etapesEnchainees = 0;

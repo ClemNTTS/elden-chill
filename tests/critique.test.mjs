@@ -83,29 +83,31 @@ test("la reinitialisation rend tous les points et remet les bases", () => {
 test("respecCritPoints ne jette pas et remet reellement les rangs a zero", async () => {
   // Le cas exact du bug : la fonction levait un ReferenceError avant
   // d'atteindre resetCritRanks().
-  globalThis.confirm = () => true;
+  const { dialogue } = await import("../ui-dialogue.js");
+  dialogue.demander = async () => true;
   const actions = await import("../actions.js");
 
   etatNeuf({ stats: { level: 150 } });
   crit.spendCritPoint("chance", 3);
   assert.equal(crit.getCritPointsSpent(), 3);
 
-  assert.doesNotThrow(
+  await assert.doesNotReject(
     () => actions.respecCritPoints(),
     "respecCritPoints a jete",
   );
   assert.equal(crit.getCritPointsSpent(), 0, "les rangs n'ont pas ete rendus");
 
-  globalThis.confirm = () => false;
+  dialogue.demander = async () => false;
 });
 
 test("un refus de confirmation laisse les points en place", async () => {
-  globalThis.confirm = () => false;
+  const { dialogue } = await import("../ui-dialogue.js");
+  dialogue.demander = async () => false;
   const actions = await import("../actions.js");
 
   etatNeuf({ stats: { level: 150 } });
   crit.spendCritPoint("damage", 2);
-  actions.respecCritPoints();
+  await actions.respecCritPoints();
   assert.equal(
     crit.getCritPointsSpent(),
     2,

@@ -275,7 +275,14 @@ function playDungeonMusic() {
 }
 
 import { ASHES_OF_WAR } from "./ashes.js";
-import { recapRetour, retirerApresAnimation } from "./juice.js";
+import { retirerApresAnimation } from "./juice.js";
+import { conseilsPourBilan, prendreBilanEnAttente } from "./bilan.js";
+import { objetsMeilleurs } from "./comparaison.js";
+import { DEBUT, repliConseille, soinDuSansEclat } from "./debut.js";
+import { actualiserAcces, ecranAccessible } from "./deblocage.js";
+import { pronostiquer } from "./pronostic.js";
+import { HORS_LIGNE, prendreRetourHorsLigne } from "./hors-ligne.js";
+import { afficherBilan, afficherRetour } from "./ui-bilan.js";
 import { getBiomeTrait, repliInterdit } from "./biome-traits.js";
 import {
   LEVEL_PER_MAIN_BOSS,
@@ -286,6 +293,7 @@ import {
   TRIALS,
   canRebirth,
   getMaxLevel,
+  getRebirthAshBonus,
   getNextMainBoss,
   getNodeRank,
   MAIN_BOSS_BIOMES,
@@ -295,6 +303,14 @@ import {
   getRebirthRuneBonus,
   isTrialCleared,
 } from "./rebirth.js";
+import {
+  DUREE_MARCHE_MS,
+  ECHELLE_SCENE,
+  entreeEnnemi,
+  jouerMort,
+  poserDecor,
+  preparerScene,
+} from "./scene-combat.js";
 import { playSfx, primeSfx, setSfxVolume } from "./sfx.js";
 
 import {
@@ -432,7 +448,9 @@ import {
   getHeroIdForStats,
   getMonsterCell,
   getTintedSheet,
+  MONSTER_ROWS,
   mountMonster,
+  videSousPieds,
   playEffectOnce,
   playMonsterAnimation,
 } from "./sprites.js";
@@ -504,13 +522,29 @@ const decorateStatLines = () => {
   }
 };
 
+/** Ecrans ouverts pendant cette session et pas encore visites. */
+const ecransASignaler = new Set();
+
 const updateNavState = () => {
   const ui = ensureUiState();
+  for (const ecran of actualiserAcces()) ecransASignaler.add(ecran);
   document.querySelectorAll(".nav-btn").forEach((btn) => {
     const target = btn.getAttribute("onclick")?.match(/'([^']+)'/)?.[1];
     btn.classList.toggle("is-active", target === ui.currentScreen);
     btn.disabled = gameState.world.isExploring;
+    // Un ecran pas encore utile n'est pas affiche du tout : un onglet grise
+    // se lit comme une panne, pas comme une promesse.
+    btn.hidden = !ecranAccessible(target);
+    btn.classList.toggle("is-nouveau", ecransASignaler.has(target));
   });
+  // Les raccourcis du Hub suivent la meme regle que les onglets : pas de
+  // bouton qui mene a un ecran encore ferme.
+  document
+    .querySelectorAll("button[onclick*='navigateTo(']:not(.nav-btn)")
+    .forEach((btn) => {
+      const target = btn.getAttribute("onclick")?.match(/'([^']+)'/)?.[1];
+      btn.hidden = !ecranAccessible(target);
+    });
 };
 
 const updateScreenState = () => {
@@ -525,6 +559,8 @@ const updateScreenState = () => {
 export const navigateTo = (screenId) => {
   const ui = ensureUiState();
   if (!CAMP_SCREENS.includes(screenId)) return;
+  if (!ecranAccessible(screenId)) return;
+  ecransASignaler.delete(screenId);
   ui.currentScreen = screenId;
   updateScreenState();
   updateNavState();
@@ -541,6 +577,12 @@ export const navigateTo = (screenId) => {
 };
 
 window.navigateTo = navigateTo;
+
+// La bibliotheque de la carte arrive apres le jeu : si la carte est deja a
+// l'ecran, on la redessine avec.
+window.addEventListener("carte-prete", () => {
+  if (ensureUiState().currentScreen === "map") updateBiomeDisplay();
+});
 export const formatNumber = (num) => {
   if (num >= 1000000) {
     return (num / 1000000).toFixed(1).replace(/\.0$/, "") + "M";
@@ -830,6 +872,31 @@ export const afficherAvis = (text, tone = "warn") => {
 
   banner.append(message, dismiss);
   document.body.prepend(banner);
+  return banner;
+};
+
+/*
+ * Message bref en reponse a un geste du joueur (« pas assez de runes »).
+ *
+ * Il remplace alert() : le jeu ne se fige plus, et le message s'efface seul.
+ * Le meme texte ne s'empile pas — dix clics sur un bouton trop cher laissent
+ * un seul bandeau, dont le delai repart.
+ */
+const DUREE_MESSAGE_MS = 4500;
+let messageEnCours = null;
+export const direAuJoueur = (text) => {
+  if (messageEnCours) {
+    clearTimeout(messageEnCours.minuterie);
+    messageEnCours.banner.remove();
+  }
+  const banner = afficherAvis(text, "warn");
+  banner.classList.add("boot-notice--bref");
+  banner.setAttribute("role", "status");
+  const minuterie = setTimeout(() => {
+    banner.remove();
+    if (messageEnCours?.banner === banner) messageEnCours = null;
+  }, DUREE_MESSAGE_MS);
+  messageEnCours = { banner, minuterie };
 };
 
 /*
@@ -926,6 +993,27 @@ const updateRuneDisplay = () => {
   document.getElementById("carried-runes").innerText = formatNumber(
     gameState.runes.carried,
   );
+  // Ce que le repli rapporte, sur le bouton meme : la decision se prend la.
+  const repli = document.getElementById("repli-detail");
+  if (repli) {
+    const enJeu = gameState.runes.carried + (runtimeState.ferveurBank || 0);
+    const conseille =
+      gameState.world.isExploring &&
+      repliConseille({
+        niveau: gameState.stats.level,
+        runes: gameState.runes.carried + gameState.runes.banked,
+        cout: getUpgradeCost("vigor"),
+        faceAuBoss: (runtimeState.currentEnemyGroup || []).some(
+          (e) => e.isBoss && e.hp > 0,
+        ),
+      });
+    repli.innerText = conseille
+      ? "de quoi monter de niveau"
+      : enJeu > 0
+        ? `met ${formatNumber(enJeu)} runes au coffre`
+        : "retour au camp";
+    repli.closest("button")?.classList.toggle("is-conseille", conseille);
+  }
 };
 
 const formatSeconds = (s) => {
@@ -939,6 +1027,31 @@ const formatSeconds = (s) => {
   if (m) parts.push(`${m}m`);
   if ((!h && !m) || sec) parts.push(`${sec}s`);
   return parts.join(" ");
+};
+
+/*
+ * Charges d'une cendre, telles qu'on les lit au camp.
+ *
+ * Le camp affichait « 0/1 charges disponibles » : le compteur est celui de
+ * l'expedition PRECEDENTE, a zero des qu'on a utilise la cendre. Une partie
+ * neuve lisait donc que son soin etait vide. Au camp, ce qui compte est ce
+ * dont on disposera au depart.
+ */
+const libelleChargesCendre = (ashData) => {
+  const max = (ashData?.maxUses || 0) + getRebirthAshBonus();
+  if (!gameState.world.isExploring) {
+    return `${max} charge${max > 1 ? "s" : ""} par expedition`;
+  }
+  return `${runtimeState.ashUsesLeft}/${max} charges`;
+};
+
+/** Les pas d'achat de niveaux proposes sur chaque statistique. */
+const PAS_DE_NIVEAU = [1, 5, 10];
+const NOM_DE_STAT = {
+  vigor: "Vigueur",
+  strength: "Force",
+  dexterity: "Dexterite",
+  intelligence: "Intelligence",
 };
 
 export const updateOfflineDisplay = () => {
@@ -977,7 +1090,9 @@ export const updateOfflineDisplay = () => {
     const enabled = !!gameState.save?.useOfflineTime;
     btn.innerText = enabled ? "Utiliser : ON" : "Utiliser : OFF";
     btn.classList.toggle("active-offline", enabled);
+    btn.setAttribute("aria-pressed", enabled ? "true" : "false");
   });
+  updateAutomationDisplay();
 };
 
 /*
@@ -1017,9 +1132,22 @@ const updateAutomationDisplay = () => {
     btn.innerText = `Relance auto : ${auto.autoRestart ? "ON" : "OFF"}`;
     btn.classList.toggle("is-active", !!auto.autoRestart);
   }
+  if (btn)
+    btn.setAttribute("aria-pressed", auto.autoRestart ? "true" : "false");
   const input = document.getElementById("input-stop-cycle");
   if (input && document.activeElement !== input) {
     input.value = auto.stopAfterCycle || 0;
+  }
+  // Le resume se lit bloc replie : on sait ce qui tourne sans l'ouvrir.
+  const etat = document.getElementById("combat-reglages-etat");
+  if (etat) {
+    const actifs = [];
+    if (auto.autoRestart) actifs.push("relance auto");
+    if (auto.stopAfterCycle > 0)
+      actifs.push(`repli au cycle ${auto.stopAfterCycle}`);
+    if (gameState.save?.useOfflineTime) actifs.push("vitesse x3");
+    etat.innerText = actifs.length ? actifs.join(" · ") : "desactivee";
+    etat.classList.toggle("is-actif", actifs.length > 0);
   }
 };
 
@@ -1080,51 +1208,33 @@ const updateStatDisplay = () => {
       bonusEl.classList.remove("has-positive", "has-negative");
     }
 
-    // Update +1 button
-    const cost = getUpgradeCost(s);
-    document.getElementById(`cost-${s}`).innerText =
-      currentLevel >= maxLevel ? "CAP" : formatNumber(cost);
-    const btn = document.getElementById(`btn-${s}-1`);
-    if (btn) {
-      btn.disabled = gameState.runes.banked < cost || currentLevel >= maxLevel;
-      btn.innerText = currentLevel >= maxLevel ? "MAX" : "+";
-      btn.classList.toggle("is-maxed", currentLevel >= maxLevel);
-      btn.title =
-        currentLevel >= maxLevel
-          ? "Niveau maximum atteint"
-          : "Ameliorer cette statistique";
-    }
-
-    // Update +5 button
-    const cost5 = getMultiUpgradeCost(s, 5);
-    document.getElementById(`cost-${s}-5`).innerText =
-      currentLevel >= maxLevel ? "CAP" : formatNumber(cost5);
-    const btn5 = document.getElementById(`btn-${s}-5`);
-    if (btn5) {
-      btn5.disabled =
-        gameState.runes.banked < cost5 || currentLevel + 5 > maxLevel;
-      btn5.innerText = currentLevel >= maxLevel ? "MAX" : "+";
-      btn5.classList.toggle("is-maxed", currentLevel >= maxLevel);
-      btn5.title =
-        currentLevel >= maxLevel
-          ? "Niveau maximum atteint"
-          : "Ameliorer cette statistique";
-    }
-
-    // Update +10 button
-    const cost10 = getMultiUpgradeCost(s, 10);
-    document.getElementById(`cost-${s}-10`).innerText =
-      currentLevel >= maxLevel ? "CAP" : formatNumber(cost10);
-    const btn10 = document.getElementById(`btn-${s}-10`);
-    if (btn10) {
-      btn10.disabled =
-        gameState.runes.banked < cost10 || currentLevel + 10 > maxLevel;
-      btn10.innerText = currentLevel >= maxLevel ? "MAX" : "+";
-      btn10.classList.toggle("is-maxed", currentLevel >= maxLevel);
-      btn10.title =
-        currentLevel >= maxLevel
-          ? "Niveau maximum atteint"
-          : "Ameliorer cette statistique";
+    /*
+     * Un bouton par pas, qui porte lui-meme ce qu'il achete et ce qu'il coute.
+     *
+     * Les trois boutons affichaient tous « + », precedes de trois nombres sans
+     * libelle : on ne savait ni lequel montait de cinq niveaux, ni que les
+     * nombres etaient des prix.
+     */
+    for (const pas of PAS_DE_NIVEAU) {
+      const cout = pas === 1 ? getUpgradeCost(s) : getMultiUpgradeCost(s, pas);
+      const plafonne = currentLevel >= maxLevel;
+      const horsPlafond = currentLevel + pas > maxLevel;
+      const etiquette = document.getElementById(
+        pas === 1 ? `cost-${s}` : `cost-${s}-${pas}`,
+      );
+      if (etiquette)
+        etiquette.innerText = plafonne ? "max" : formatNumber(cout);
+      const btn = document.getElementById(`btn-${s}-${pas}`);
+      if (!btn) continue;
+      btn.disabled = gameState.runes.banked < cout || horsPlafond;
+      btn.classList.toggle("is-maxed", plafonne);
+      const description = plafonne
+        ? "Niveau maximum atteint"
+        : horsPlafond
+          ? `+${pas} niveaux depasserait le niveau maximum (${maxLevel})`
+          : `+${pas} niveau${pas > 1 ? "x" : ""} pour ${formatNumber(cout)} runes`;
+      btn.title = description;
+      btn.setAttribute("aria-label", `${NOM_DE_STAT[s] || s} : ${description}`);
     }
   });
 
@@ -1265,7 +1375,7 @@ const updateEquipmentDisplay = () => {
     renderSlotContent(
       ashSlot,
       ashData.name,
-      `${runtimeState.ashUsesLeft}/${ashData.maxUses} charges disponibles`,
+      libelleChargesCendre(ashData),
       false,
       getAshIcon(equippedAshId),
     );
@@ -1310,7 +1420,7 @@ const updateInventoryEquippedDisplay = () => {
           ${iconMarkup(getAshIcon(equippedAshId), { scale: 3, frame: "item-icon", label: ashData.name })}
           <span class="inventory-equipped-label">${label}</span>
           <strong class="inventory-equipped-name">${ashData.name}</strong>
-          <span class="inventory-equipped-meta">${runtimeState.ashUsesLeft}/${ashData.maxUses} charges</span>
+          <span class="inventory-equipped-meta">${libelleChargesCendre(ashData)}</span>
         `;
         attachTooltipEvents(card, equippedAshId, true);
       } else {
@@ -1419,6 +1529,8 @@ let combatHeroId = null;
 let enemyAnimator = null;
 let enemyVisualKey = null;
 let enemyMountToken = 0;
+/** La creature affichee vient de mourir : on ne remonte rien a sa place. */
+let ennemiATerre = false;
 
 /** Le heros de la lane de gauche, en attente. */
 const mountCombatHero = () => {
@@ -1434,12 +1546,25 @@ const mountCombatHero = () => {
     // 20 des 32px de leur cellule, les monstres 56 des 64. A echelle egale, le
     // monstre ecrasait le heros.
     combatHeroAnimator = new SpriteAnimator(canvas, {
-      scale: 4,
+      scale: 4 * ECHELLE_SCENE,
       fps: sheet.fps,
     });
   }
   combatHeroAnimator.play(sheet.file, sheet.rows.idle, { fps: sheet.fps });
   combatHeroId = heroId;
+  poserAuSol(canvas, combatHeroAnimator);
+};
+
+/**
+ * Dit au socle combien de vide le sprite porte sous ses pieds : le CSS en
+ * deduit ou poser le canvas pour que les pieds tombent sur la ligne de sol,
+ * quelle que soit la taille de la cellule.
+ */
+const poserAuSol = (canvas, animator) => {
+  canvas?.parentElement?.style?.setProperty?.(
+    "--vide-pied",
+    `${videSousPieds(animator)}px`,
+  );
 };
 
 /**
@@ -1468,6 +1593,9 @@ const mountCombatEnemy = async () => {
    */
   const enemy = runtimeState.currentEnemyGroup?.find((e) => e.hp > 0);
   if (!enemy?.id) {
+    // La creature vient de tomber : sa mort se joue sur une copie (voir
+    // playEnemyDeath), le cadre reste vide jusqu'a la suivante.
+    if (ennemiATerre) return;
     // Aucun animateur encore monte : on prend la premiere creature du groupe
     // pour ne pas laisser le cadre vide au tout premier affichage.
     const fallback = enemyAnimator ? null : runtimeState.currentEnemyGroup?.[0];
@@ -1520,7 +1648,9 @@ const mountCombatEnemyFor = async (canvas, enemy) => {
   try {
     // L'echelle vient desormais du gabarit de la planche, pas de l'appelant :
     // les boss ont des planches de 96px, les archetypes communs de 64px.
-    animator = await mountMonster(canvas, visual, TINTS[visual.tint]);
+    animator = await mountMonster(canvas, visual, TINTS[visual.tint], {
+      zoom: ECHELLE_SCENE,
+    });
   } catch (error) {
     console.warn("[combat] montage du monstre impossible :", error);
   }
@@ -1561,7 +1691,29 @@ const mountCombatEnemyFor = async (canvas, enemy) => {
   }
 
   enemyAnimator = animator;
+  poserAuSol(canvas, animator);
+  ennemiATerre = false;
+  canvas.closest(".fighter-stage")?.classList.remove("is-vide");
   renderEnemyEmblem(visual.emblem);
+
+  // La creature se presente : le heros fait les derniers pas, le decor
+  // defile, elle entre par la droite.
+  if (entreeEnnemi(canvas.closest(".fighter-stage"))) marcherVersLEnnemi();
+};
+
+/** Le heros marche le temps que la creature suivante entre en scene. */
+const marcherVersLEnnemi = () => {
+  if (!combatHeroAnimator || !combatHeroId) return;
+  const sheet = HERO_SHEETS[combatHeroId];
+  const [, images] = sheet.rows.walk;
+  combatHeroAnimator.play(sheet.file, sheet.rows.walk, {
+    // Un cycle de marche complet sur la duree du defilement : les pieds ne
+    // patinent pas sur le sol.
+    fps: Math.max(sheet.fps, (images * 1000) / DUREE_MARCHE_MS),
+    loop: false,
+    onEnd: () =>
+      combatHeroAnimator.play(sheet.file, sheet.rows.idle, { fps: sheet.fps }),
+  });
 };
 
 /**
@@ -1583,45 +1735,38 @@ const renderEnemyEmblem = (emblem) => {
  * Le bouton de cendre s'y cale : sa position etait une valeur en dur, que
  * l'ajout des sprites a rendue fausse.
  */
-let combatZoneObserver = null;
+/*
+ * Largeur a partir de laquelle le journal de combat tient a cote du reste
+ * sans repousser les combattants : il s'ouvre alors de lui-meme.
+ */
+const LARGEUR_JOURNAL_OUVERT = "(min-width: 1024px)";
+/** Sous cette part de points de vie, la cendre de soin est mise en avant. */
+export const SEUIL_CONSEIL_CENDRE = 0.5;
+
+let plisPrepares = false;
 
 /*
- * DEUX elements sont epingles en bas de l'ecran de combat : la barre
- * d'actions, qui fait plancher, et la zone de combat juste au-dessus. Cette
- * derniere a besoin de la hauteur de la premiere, mesuree ici plutot que fixee
- * en dur — le repli sur petite largeur la fait varier.
- *
- * Il y en avait trois : le bouton de cendre formait un etage supplementaire,
- * cale sur --combat-zone-height. Chaque etage dependant du precedent, un
- * changement de gabarit d'ennemi decalait toute la pile et le bouton retombait
- * sur les combattants. La cendre est passee dans la barre d'actions, et
- * --combat-zone-height n'a plus de lecteur.
+ * Journal et reglages sont des blocs depliables. Leur etat de depart depend de
+ * la place disponible et de ce que le joueur utilise deja ; ensuite c'est lui
+ * qui decide, on n'y touche plus.
  */
-const STICKY_HEIGHTS = [["combat-actions", "--combat-actions-height"]];
+const preparerPlisDeCombat = () => {
+  if (plisPrepares) return;
+  const journal = document.getElementById("combat-journal");
+  const reglages = document.getElementById("combat-reglages");
+  if (!journal || !reglages) return;
+  plisPrepares = true;
 
-const watchCombatZoneHeight = () => {
-  if (combatZoneObserver) return;
+  const large =
+    typeof window.matchMedia === "function" &&
+    window.matchMedia(LARGEUR_JOURNAL_OUVERT).matches;
+  journal.open = large;
 
-  const nodes = STICKY_HEIGHTS.map(([id, prop]) => [
-    document.getElementById(id),
-    prop,
-  ]).filter(([node]) => node);
-  if (!nodes.length) return;
-
-  const publish = () => {
-    nodes.forEach(([node, prop]) => {
-      document.documentElement.style.setProperty(
-        prop,
-        `${Math.round(node.getBoundingClientRect().height)}px`,
-      );
-    });
-  };
-
-  if (typeof ResizeObserver === "function") {
-    combatZoneObserver = new ResizeObserver(publish);
-    nodes.forEach(([node]) => combatZoneObserver.observe(node));
-  }
-  publish();
+  // Un joueur qui automatise deja ses expeditions garde ses reglages sous les
+  // yeux ; un debutant n'a pas a les lire avant d'en avoir l'usage.
+  const auto = gameState.automation || {};
+  reglages.open =
+    large && (!!auto.autoRestart || (auto.stopAfterCycle || 0) > 0);
 };
 
 /*
@@ -1739,7 +1884,9 @@ export const clearEventBanner = () => {
 
 /** Appele a chaque rafraichissement des barres de vie. */
 export const syncCombatSprites = () => {
-  watchCombatZoneHeight();
+  preparerPlisDeCombat();
+  preparerScene();
+  poserDecor(gameState.world?.currentBiome);
   mountCombatHero();
   mountCombatEnemy();
 };
@@ -1751,9 +1898,51 @@ export const playEnemyHurt = () => playMonsterAnimation(enemyAnimator, "hurt");
 export const playEnemyAttack = () =>
   playMonsterAnimation(enemyAnimator, "attack");
 
-/** L'ennemi meurt : il reste au sol, on ne revient pas a l'attente. */
-export const playEnemyDeath = () =>
-  playMonsterAnimation(enemyAnimator, "death");
+/*
+ * L'ennemi meurt.
+ *
+ * La mort se joue sur une COPIE du sprite, posee au meme endroit : le canvas
+ * de l'ennemi est libere tout de suite, et la creature suivante peut entrer
+ * pendant que la precedente se disperse. Avant, le corps restait fige sur sa
+ * derniere image jusqu'a etre remplace d'un coup.
+ */
+const FPS_MORT = 14;
+export const playEnemyDeath = () => {
+  const canvas = document.getElementById("enemy-sprite");
+  const animateur = enemyAnimator;
+  // Pas de cadre ou pas de planche montee (tests, ecran masque) : rien a jouer.
+  if (!canvas?.parentElement?.append || !animateur?.sheet) return;
+
+  const fantome = document.createElement("canvas");
+  fantome.className = "fighter-sprite fighter-fantome";
+  fantome.setAttribute("aria-hidden", "true");
+  fantome.dataset.retourne = "1";
+  canvas.parentElement.append(fantome);
+  // Ni ombre ni embleme sous un cadre vide.
+  canvas.parentElement.classList.add("is-vide");
+  const mort = new SpriteAnimator(fantome, {
+    cell: animateur.cell,
+    scale: animateur.scale,
+  });
+  mort.play(animateur.sheet, MONSTER_ROWS.death, {
+    fps: FPS_MORT,
+    loop: false,
+    onEnd: () => mort.destroy(),
+  });
+
+  // Le cadre est rendu : rien ne s'y dessine jusqu'a la creature suivante.
+  const boss = document
+    .getElementById("combat-zone")
+    ?.classList.contains("is-tier-boss");
+  animateur.destroy();
+  enemyAnimator = null;
+  enemyVisualKey = null;
+  ennemiATerre = true;
+  enemyMountToken += 1;
+  canvas.getContext("2d").clearRect(0, 0, canvas.width, canvas.height);
+
+  jouerMort(fantome, { boss });
+};
 
 /** Le heros frappe, dans la lane de combat. */
 export const playHeroCombatAttack = () => {
@@ -2088,7 +2277,7 @@ const renderHubFocus = () => {
       <button id="start-suggested-biome" ${!isUnlocked || gameState.world.isExploring ? "disabled" : ""}>
         ${isUnlocked ? "Explorer ce biome" : "Explorer la carte"}
       </button>
-      <button type="button" onclick="navigateTo('map')">Voir la carte detaillee</button>
+      ${ecranAccessible("map") ? `<button type="button" onclick="navigateTo('map')">Voir la carte detaillee</button>` : ""}
     </div>
   `;
 
@@ -2191,6 +2380,34 @@ const frameMap = (graph) => {
  * suffit pas, la taille peut arriver plus tard. L'observateur couvre aussi le
  * redimensionnement de la fenetre et les changements de mise en page.
  */
+let molettePreparee = false;
+
+/*
+ * La molette fait defiler la page, pas zoomer la carte.
+ *
+ * La carte occupe presque tout l'ecran : des que le curseur passait dessus, la
+ * molette zoomait et la page ne descendait plus — on restait coince au-dessus
+ * de la fiche de zone. Le zoom reste disponible par Ctrl (ou Cmd) + molette,
+ * par les boutons de la carte et par le pincement sur ecran tactile.
+ *
+ * L'ecouteur est pose en phase de capture sur le cadre : il arrete la molette
+ * avant que la carte ne la recoive, sans annuler le defilement natif.
+ */
+const laisserDefilerSurLaCarte = () => {
+  if (molettePreparee) return;
+  const cadre = document.getElementById("world-map-shell");
+  if (!cadre) return;
+  molettePreparee = true;
+  cadre.addEventListener(
+    "wheel",
+    (evenement) => {
+      if (evenement.ctrlKey || evenement.metaKey) return;
+      evenement.stopPropagation();
+    },
+    { capture: true, passive: true },
+  );
+};
+
 let mapResizeObserver = null;
 
 const watchMapSize = () => {
@@ -2478,6 +2695,7 @@ const renderWorldMap = (visibleIds) => {
       worldMapGraph.destroy();
       worldMapGraph = null;
     }
+    laisserDefilerSurLaCarte();
 
     const currentGraph = window.cytoscape({
       container: map,
@@ -3078,6 +3296,15 @@ const renderCodexBosses = (root) => {
 
 const updateCodexDisplay = () => {
   syncCodexFromInventory();
+  /*
+   * Rien a dessiner tant que le Codex n'est pas a l'ecran.
+   *
+   * updateUI() passe ici a chaque rafraichissement, et le rendu chargeait la
+   * planche de chaque boss : 43 images et 3 Mo telecharges au demarrage pour
+   * un ecran qu'un nouveau joueur ne peut meme pas ouvrir. navigateTo()
+   * redessine a l'ouverture.
+   */
+  if (ensureUiState().currentScreen !== "codex") return;
   const bossRoot = document.getElementById("codex-bosses");
   const monsterRoot = document.getElementById("codex-monsters");
   const setsRoot = document.getElementById("codex-sets");
@@ -3158,30 +3385,12 @@ const updateCodexDisplay = () => {
   );
 };
 
-const ensureBattleIntelStrip = () => {
-  let strip = document.getElementById("battle-intel-strip");
-  if (strip) return strip;
-
-  // Ancre sur la barre de progression : le HUD sur lequel ce bandeau se posait
-  // a ete fusionne dans le bloc de combat.
-  const ancre = document.getElementById("dungeon-stepper-container");
-  if (!ancre) return null;
-
-  strip = document.createElement("div");
-  strip.id = "battle-intel-strip";
-  strip.className = "battle-intel-strip";
-  ancre.insertAdjacentElement("afterend", strip);
-  return strip;
-};
-
 const updateCombatPresentation = () => {
   const playerName = document.getElementById("player-lane-name");
   const playerMeta = document.getElementById("player-lane-meta");
   const enemyName = document.getElementById("enemy-name");
   const enemyMeta = document.getElementById("enemy-lane-meta");
-  const battleMeta = document.getElementById("battle-meta");
-  const battleHint = document.getElementById("battle-hint");
-  if (!playerName || !enemyName || !battleMeta || !battleHint) return;
+  if (!playerName || !enemyName) return;
 
   const eff = getEffectiveStats();
   const currentBiome = BIOMES[gameState.world.currentBiome];
@@ -3193,9 +3402,6 @@ const updateCombatPresentation = () => {
    */
   const groupe = runtimeState.currentEnemyGroup || [];
   const currentEnemy = groupe.find((e) => e.hp > 0) || groupe[0];
-  const intelStrip = ensureBattleIntelStrip();
-  const progress = gameState.world.progress || 0;
-  const total = currentBiome?.length || 0;
 
   playerName.innerText = "Sans-eclat";
   if (playerMeta) {
@@ -3205,25 +3411,6 @@ const updateCombatPresentation = () => {
   if (!currentEnemy) {
     enemyName.innerText = "Aucune menace";
     if (enemyMeta) enemyMeta.innerText = "Le champ de bataille se calme.";
-    battleMeta.innerText = currentBiome?.name || "Camp";
-    battleHint.innerText =
-      "Le prochain affrontement commencera a la rencontre suivante.";
-    if (intelStrip) {
-      intelStrip.innerHTML = `
-        <div class="battle-intel-chip">
-          <span>Biome</span>
-          <strong>${currentBiome?.name || "Camp"}</strong>
-        </div>
-        <div class="battle-intel-chip">
-          <span>Rythme</span>
-          <strong>Accalmie</strong>
-        </div>
-        <div class="battle-intel-chip">
-          <span>Cendre</span>
-          <strong>${gameState.equippedAsh ? ASHES_OF_WAR[gameState.equippedAsh].name : "Aucune equipee"}</strong>
-        </div>
-      `;
-    }
     return;
   }
 
@@ -3239,35 +3426,6 @@ const updateCombatPresentation = () => {
   enemyName.innerText = currentEnemy.name;
   if (enemyMeta) {
     enemyMeta.innerText = `${prefix} · ATK ${currentEnemy.atk}${currentEnemy.armor ? ` · ARM ${currentEnemy.armor}` : ""}`;
-  }
-  battleMeta.innerText = `${currentBiome?.name || "Expedition"} · ${runtimeState.currentLoopCount > 0 ? `Cycle ${runtimeState.currentLoopCount + 1}` : "Premier passage"}`;
-
-  if (currentEnemy.isBoss) {
-    battleHint.innerText =
-      "Boss en vue: cadence, mitigation et statuts doivent deja etre prets.";
-  } else if (currentEnemy.isRare) {
-    battleHint.innerText =
-      "Elite reperee: gros rendement, mais pression nettement superieure au pack standard.";
-  } else {
-    battleHint.innerText =
-      "Pack en cours: lisez les statuts et preparez le prochain palier avant le boss.";
-  }
-
-  if (intelStrip) {
-    intelStrip.innerHTML = `
-      <div class="battle-intel-chip">
-        <span>Biome</span>
-        <strong>${currentBiome?.name || "Expedition"}</strong>
-      </div>
-      <div class="battle-intel-chip">
-        <span>Progression</span>
-        <strong>${progress} / ${total || "?"} · ${prefix}</strong>
-      </div>
-      <div class="battle-intel-chip">
-        <span>Cendre</span>
-        <strong>${gameState.equippedAsh ? `${ASHES_OF_WAR[gameState.equippedAsh].name} · ${runtimeState.ashUsesLeft} charge(s)` : "Aucune equipee"}</strong>
-      </div>
-    `;
   }
 };
 
@@ -3295,6 +3453,8 @@ const updateEnemyIntentDisplay = () => {
       "intent-normal",
     );
     label.innerText = "";
+    const tenue = document.getElementById("player-lane-intent");
+    if (tenue) tenue.innerText = "";
     return;
   }
 
@@ -3327,14 +3487,40 @@ const updateEnemyIntentDisplay = () => {
    * a mal tourner. Un joueur qui revient devant son ecran doit pouvoir le lire
    * sans avoir vu passer la ligne de journal du franchissement.
    */
+  const issue = pronostiquer(
+    {
+      pv: runtimeState.playerCurrentHp,
+      force: getEffectiveStats().strength,
+      armure: getEffectiveStats().armor,
+    },
+    runtimeState.currentEnemyGroup,
+  );
+  /*
+   * Ce que l'ennemi va faire, puis ce qu'il reste a lui faire. L'ancien
+   * troisieme terme (« Escarmouche », « Elite », « Boss ») repetait la ligne
+   * du dessus, et le quatrieme repetait l'alteration deja nommee par le
+   * premier.
+   */
   label.innerText = [
+    // Le pronostic d'abord : sur telephone la ligne est tronquee, et c'est
+    // lui qui sert a decider.
+    issue
+      ? `≈ ${issue.coupsAPorter} coup${issue.coupsAPorter > 1 ? "s" : ""} a porter`
+      : null,
     ...libellesDePhase(enemy),
     intent.label,
-    intent.targetHint,
-    intent.hazard ? HAZARD_LABELS[intent.hazard] : null,
   ]
     .filter(Boolean)
     .join(" · ");
+
+  // La rangee du joueur, restee vide par symetrie, porte son pronostic.
+  const tenue = document.getElementById("player-lane-intent");
+  if (tenue) {
+    tenue.innerText = issue
+      ? `Vous tenez ≈ ${issue.coupsEncaissables} coup${issue.coupsEncaissables > 1 ? "s" : ""}`
+      : "";
+    tenue.classList.toggle("is-critique", !!issue?.critique);
+  }
 };
 
 let currentInventoryFilter = "Tous";
@@ -3595,11 +3781,24 @@ export const updateAshButton = () => {
     } else {
       ashBtn.classList.remove("ash-primed");
     }
+    /*
+     * Le bouton s'allume quand le soin sert vraiment : cendre de soin,
+     * charge disponible, points de vie sous la moitie. Un debutant ne sait
+     * pas quand appuyer ; le bouton le lui dit au moment utile et se tait le
+     * reste du temps.
+     */
+    const pvMax = getHealth(getEffectiveStats().vigor);
+    const conseille =
+      !ashBtn.disabled &&
+      /heal/i.test(gameState.equippedAsh) &&
+      runtimeState.playerCurrentHp > 0 &&
+      runtimeState.playerCurrentHp / pvMax < SEUIL_CONSEIL_CENDRE;
+    ashBtn.classList.toggle("is-conseille", conseille);
     return;
   }
 
   ashBtn.classList.add("is-hidden");
-  ashBtn.classList.remove("ash-primed");
+  ashBtn.classList.remove("ash-primed", "is-conseille");
 };
 
 /*
@@ -3763,6 +3962,96 @@ export const updateUI = () => {
   updateOfflineDisplay();
 };
 
+/*
+ * Bilan de fin d'expedition, affiche a l'arrivee au camp.
+ *
+ * Le bilan est ferme par core.js au moment ou l'expedition se termine — mort,
+ * repli ou objectif de cycles — et attend ici que le camp soit a l'ecran. Une
+ * mort suivie d'une relance automatique ne passe pas par la : elle est
+ * annoncee par un bandeau, pour ne pas bloquer un joueur qui ne regarde pas.
+ */
+/** Ecran de retour apres une absence, s'il y a quelque chose a annoncer. */
+export const montrerRetourHorsLigne = () => {
+  const retour = prendreRetourHorsLigne();
+  if (!retour) return;
+  afficherRetour(retour, {
+    format: formatNumber,
+    plafondS: HORS_LIGNE.PLAFOND_S,
+    rendement: HORS_LIGNE.RENDEMENT,
+    actions: [
+      {
+        cle: "repartir",
+        libelle: "Repartir en expédition",
+        principal: true,
+        faire: () =>
+          startExploration(
+            gameState.world.currentBiome || DEBUT.ZONE_DE_DEPART,
+          ),
+      },
+      { cle: "camp", libelle: "Rester au camp" },
+    ],
+  });
+};
+
+const montrerBilanEnAttente = () => {
+  const bilan = prendreBilanEnAttente();
+  if (!bilan) return;
+
+  const niveauPlafonne = gameState.stats.level >= getMaxLevel();
+  const coutNiveau = getUpgradeCost("vigor");
+  const cendre = ASHES_OF_WAR[gameState.equippedAsh];
+  const meilleurs = objetsMeilleurs();
+  const conseils = conseilsPourBilan(bilan, {
+    coutNiveau,
+    niveauPlafonne,
+    cendreEquipee: Boolean(cendre),
+    soinCendre:
+      gameState.equippedAsh === "beginer_tarnished_heal"
+        ? soinDuSansEclat(gameState.stats.level)
+        : 0,
+    objetsAEquiper: meilleurs.map((objet) => objet.id),
+    tailleZone: BIOMES[bilan.biome]?.length || 10,
+  });
+
+  const peutMonter = !niveauPlafonne && gameState.runes.banked >= coutNiveau;
+  const zone = bilan.biome;
+  const actions = [];
+  if (meilleurs.length) {
+    actions.push({
+      cle: "inventaire",
+      libelle: "Équiper le butin",
+      principal: true,
+      faire: () => navigateTo("inventory"),
+    });
+  }
+  if (peutMonter) {
+    actions.push({
+      cle: "build",
+      libelle: "Monter de niveau",
+      principal: !meilleurs.length,
+      faire: () => navigateTo("build"),
+    });
+  }
+  if (zone && BIOMES[zone]) {
+    actions.push({
+      cle: "relancer",
+      libelle: "Repartir en expédition",
+      principal: !meilleurs.length && !peutMonter,
+      faire: () => startExploration(zone),
+    });
+  }
+  actions.push({ cle: "hub", libelle: "Rester au camp", faire: () => {} });
+
+  afficherBilan(bilan, {
+    nomZone: BIOMES[zone]?.name || "",
+    format: formatNumber,
+    nomObjet: (id) => ITEMS[id]?.name || id,
+    nomCendre: (id) => ASHES_OF_WAR[id]?.name || id,
+    conseils,
+    actions,
+  });
+};
+
 export const toggleView = (view) => {
   /*
    * "Nulle part ou fuir" bloque enfin le repli.
@@ -3791,6 +4080,7 @@ export const toggleView = (view) => {
     gameState.world.isExploring = true;
     ensureUiState().currentScreen = "combat";
     if (nav) nav.style.display = "none";
+    document.body.classList.add("en-expedition");
     if (particles) particles.classList.add("hidden");
     if (scene) scene.classList.add("hidden");
     playDungeonMusic();
@@ -3801,11 +4091,7 @@ export const toggleView = (view) => {
      * mise a l'abri. Le versement precede l'encaissement des runes portees
      * pour que le journal se lise dans l'ordre du geste. Voir escalation.js.
      */
-    const {
-      revenaitDExpedition,
-      montant: runesRapportees,
-      ferveur: ferveurEncaissee,
-    } = terminerRetourAuCamp();
+    terminerRetourAuCamp();
     const layout = ensureBattleLogLayout();
     if (layout) {
       layout.enemyColumn.innerHTML = "";
@@ -3820,19 +4106,14 @@ export const toggleView = (view) => {
     biome.style.display = "none";
     gameState.world.isExploring = false;
     if (nav) nav.style.display = "flex";
+    document.body.classList.remove("en-expedition");
     navigateTo("hub");
     if (particles) particles.classList.remove("hidden");
     if (scene) scene.classList.remove("hidden");
     playCampMusic();
     checkForUpdate();
     saveGame();
-    if (revenaitDExpedition) {
-      recapRetour({
-        montant: runesRapportees,
-        ferveur: ferveurEncaissee,
-        format: formatNumber,
-      });
-    }
+    montrerBilanEnAttente();
   }
   updateUI();
 };
@@ -3877,6 +4158,10 @@ export const updateHealthBars = () => {
     enemyBar.style.width = "0%";
     enemyText.innerText = "0 / 0";
   }
+  // La mise en avant de la cendre et le pronostic suivent les points de vie,
+  // pas le rythme des rafraichissements complets de l'interface.
+  updateAshButton();
+  updateEnemyIntentDisplay();
 };
 
 export const triggerShake = () => {
@@ -3927,8 +4212,13 @@ export const updateStepper = () => {
     100,
     percent,
   )}%`;
-  document.getElementById("stepper-text").innerText =
-    `Ennemis vaincus : ${progress} / ${total}`;
+  const compteur = document.getElementById("stepper-text");
+  compteur.innerText = `${progress} / ${total}`;
+  compteur.setAttribute(
+    "aria-label",
+    `${progress} ennemis vaincus sur ${total}`,
+  );
+  compteur.title = "Ennemis vaincus avant le boss";
   const markersContainer = document.getElementById("stepper-markers");
   if (progress === 0) {
     markersContainer.innerHTML = "";
@@ -4068,8 +4358,9 @@ export const setAudioListener = () => {
   }
 
   // Precharge les bruitages de combat : sans ca le premier coup est muet, le
-  // temps que le navigateur telecharge le fichier.
-  primeSfx();
+  // temps que le navigateur telecharge le fichier. Au premier geste du joueur
+  // et non au chargement : la page s'affiche d'abord.
+  window.addEventListener("pointerdown", primeSfx, { once: true });
 
   refreshNarratorButton();
 

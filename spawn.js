@@ -5,6 +5,7 @@ import { combatLoop } from "./combat.js";
 import { ITEMS } from "./item.js";
 import { MONSTERS } from "./monster.js";
 import { runtimeState } from "./state.js";
+import { compter, jalon } from "./telemetrie.js";
 import { gameState } from "./state.js";
 import {
   buildEnemyIntent,
@@ -199,6 +200,10 @@ export const spawnMonster = (monsterId, sessionId) => {
       : `${firstEnemy.name}${groupSizeText}`;
 
   if (firstEnemy.isBoss) {
+    jalon("first_boss_attempt", {
+      boss: monsterId,
+      attempts: compter("tentativesBoss"),
+    });
     const zone = BIOMES[gameState.world.currentBiome]?.name;
     showBossBanner({
       name: firstEnemy.name,

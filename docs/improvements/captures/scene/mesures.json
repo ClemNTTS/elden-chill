@@ -1,0 +1,83 @@
+{
+  "320": {
+    "pvJoueurBas": 459,
+    "pvEnnemiBas": 459,
+    "pvVisibles": true,
+    "partActions": 14,
+    "chevauchements": [],
+    "ciblesTropPetites": [],
+    "debordement": 0
+  },
+  "375": {
+    "pvJoueurBas": 493,
+    "pvEnnemiBas": 493,
+    "pvVisibles": true,
+    "partActions": 9,
+    "chevauchements": [],
+    "ciblesTropPetites": [],
+    "debordement": 0
+  },
+  "390": {
+    "pvJoueurBas": 502,
+    "pvEnnemiBas": 502,
+    "pvVisibles": true,
+    "partActions": 9,
+    "chevauchements": [],
+    "ciblesTropPetites": [],
+    "debordement": 0
+  },
+  "430": {
+    "pvJoueurBas": 527,
+    "pvEnnemiBas": 527,
+    "pvVisibles": true,
+    "partActions": 8,
+    "chevauchements": [],
+    "ciblesTropPetites": [],
+    "debordement": 0
+  },
+  "768": {
+    "pvJoueurBas": 788,
+    "pvEnnemiBas": 788,
+    "pvVisibles": true,
+    "partActions": 5,
+    "chevauchements": [],
+    "ciblesTropPetites": [],
+    "debordement": 0
+  },
+  "1024": {
+    "pvJoueurBas": 693,
+    "pvEnnemiBas": 693,
+    "pvVisibles": true,
+    "partActions": 5,
+    "chevauchements": [],
+    "ciblesTropPetites": [],
+    "debordement": 0
+  },
+  "1280": {
+    "pvJoueurBas": 645,
+    "pvEnnemiBas": 645,
+    "pvVisibles": true,
+    "partActions": 7,
+    "chevauchements": [],
+    "ciblesTropPetites": [],
+    "debordement": 0
+  },
+  "1440": {
+    "pvJoueurBas": 688,
+    "pvEnnemiBas": 688,
+    "pvVisibles": true,
+    "partActions": 6,
+    "chevauchements": [],
+    "ciblesTropPetites": [],
+    "debordement": 0
+  },
+  "1920": {
+    "pvJoueurBas": 748,
+    "pvEnnemiBas": 748,
+    "pvVisibles": true,
+    "partActions": 5,
+    "chevauchements": [],
+    "ciblesTropPetites": [],
+    "debordement": 0
+  }
+}

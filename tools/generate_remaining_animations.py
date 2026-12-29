@@ -9,6 +9,7 @@ ARCHETYPES = [
     "mage", "volant", "amas", "dragon", "construct",
     "humanoide_aile_dansant", "chevalier_lourd_hallebarde",
     "bete_quadrupede_rampante",
+    "sanglier", "crabe", "lamie",
 ]
 OUTLINE = (26, 20, 16, 255)
 

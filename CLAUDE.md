@@ -1,11 +1,11 @@
-# GEMINI.md - Elden Chill
+# CLAUDE.md - Elden Chill
 
 ## Project Overview
 
 **Elden Chill** is a browser-based, single-player incremental RPG inspired by the
 dark atmosphere of *Elden Ring*. It is built with vanilla **HTML5, CSS3, and ES
 modules** — no build tools, no package manager, no dependencies beyond two CDN
-scripts (Google Fonts, Cytoscape for the world map).
+resources (Google Fonts, Cytoscape for the world map). No analytics: nothing leaves the browser.
 
 The core gameplay loop:
 
@@ -27,8 +27,26 @@ Use that rather than `python -m http.server`: the stock server lets the browser
 cache ES modules and CSS for the whole session, across tabs. You end up testing
 a fix that never ran. `devserver.py` sends `Cache-Control: no-store`.
 
-There is no formal test suite. `save-crypto.js` exports `selfTest()`, callable
-from the browser console.
+Checks, all without a build step:
+
+```bash
+npm test               # node --test, ~300 cases, headless DOM stub
+npm run sim            # first-minutes simulator: real engine, seeded, 6 player profiles
+npm run check:combat   # combat screen at 9 widths (needs the dev server and a Chromium)
+npm run lint           # Biome
+```
+
+Early-game tuning lives in `debut.js`, offline gains in `hors-ligne.js`,
+screen unlocking in `deblocage.js`, save-borne milestones in `telemetrie.js`.
+The combat scene lives in `scene-combat.js` (backdrop, walk-in, death);
+backdrops are drawn by code from the recipes in `decors.js`, one family per
+zone, no image files. Illustrated backdrops can replace them family by
+family: brief in `docs/brief-fonds-combat.md`, checked by
+`tools/validate_combat_backdrops.py`, enabled through `FONDS_ILLUSTRES`. Never use `alert`/`confirm`/`prompt`: `direAuJoueur` (ui.js) and `dialogue`
+(ui-dialogue.js) replace them. A new module must be added to the
+`modulepreload` list in `index.html` (a test says which). The reasoning
+behind each value, the before/after measurements and the open issues are in
+`docs/improvements/`.
 
 ## Code Structure
 

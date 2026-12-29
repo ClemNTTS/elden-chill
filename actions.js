@@ -38,6 +38,8 @@ import {
   syncCritStats,
 } from "./crit.js";
 import { ITEMS } from "./item.js";
+import { jalon } from "./telemetrie.js";
+import { facteurCoutDebut } from "./debut.js";
 import {
   LEVEL_PER_MAIN_BOSS,
   REBIRTH_LEVEL_BONUS,
@@ -53,7 +55,8 @@ import {
 } from "./rebirth.js";
 import { clearSaveStorage, saveGame, suspendreSauvegarde } from "./save.js";
 import { gameState, runtimeState } from "./state.js";
-import { afficherAvis, updateUI } from "./ui.js";
+import { afficherAvis, direAuJoueur, updateUI } from "./ui.js";
+import { dialogue } from "./ui-dialogue.js";
 
 /*
  * Le critique n'est plus achetable avec des runes et ne consomme plus de
@@ -78,14 +81,15 @@ export const investCritPoint = (track, count = 1) => {
 };
 
 /** Rend tous les points critiques. Gratuit : ils viennent du niveau. */
-export const respecCritPoints = () => {
+export const respecCritPoints = async () => {
   // Le texte de confirmation de la renaissance avait ete copie ici par
   // erreur : il lisait un `next` qui n'existe pas dans cette portee, et
   // l'exception levee empechait toute reinitialisation.
   if (
-    !confirm(
+    !(await dialogue.demander(
       "Reinitialiser vos points de critique ? Tous les points vous seront rendus.",
-    )
+      { valider: "Reinitialiser" },
+    ))
   ) {
     return;
   }
@@ -107,13 +111,14 @@ export { getCritPointsAvailable };
  * decision de build a part entiere. D'ou la confirmation, pour qu'un clic de
  * trop ne coute pas un point pour toujours.
  */
-export const investRebirthNode = (nodeId) => {
+export const investRebirthNode = async (nodeId) => {
   const node = REBIRTH_NODES.find((n) => n.id === nodeId);
   if (!node) return;
   if (
-    !confirm(
+    !(await dialogue.demander(
       `Investir un point dans ${node.name} ? (${node.detail}) Ce choix est definitif.`,
-    )
+      { valider: "Investir" },
+    ))
   ) {
     return;
   }
@@ -128,7 +133,7 @@ export const startTrial = (trialId) => {
   const trial = TRIALS.find((t) => t.id === trialId);
   if (!trial || !canRebirth()) return;
   if (gameState.world.isExploring) {
-    alert(
+    direAuJoueur(
       "Terminez ou quittez votre expedition en cours avant d'affronter une epreuve.",
     );
     return;
@@ -140,10 +145,12 @@ export const startTrial = (trialId) => {
  * Renaissance. Double confirmation : c'est la seule action du jeu qui detruit
  * volontairement une partie entiere, et elle n'est pas annulable.
  */
-export const requestRebirth = () => {
+export const requestRebirth = async () => {
   if (!canRebirth()) return;
   if (gameState.world.isExploring) {
-    alert("Terminez ou quittez votre expedition en cours avant de renaitre.");
+    direAuJoueur(
+      "Terminez ou quittez votre expedition en cours avant de renaitre.",
+    );
     return;
   }
   const next = getRebirthCount() + 1;
@@ -157,14 +164,17 @@ export const requestRebirth = () => {
     `Gain permanent : +${Math.round(REBIRTH_RUNE_BONUS * 100)}% de gain de runes`,
     `et +${REBIRTH_LEVEL_BONUS} au niveau maximum.`,
   ].join(String.fromCharCode(10));
-  if (!confirm(resume)) {
+  if (
+    !(await dialogue.demander(resume, { valider: "Renaitre", danger: true }))
+  ) {
     return;
   }
-  const count = performRebirth();
+  performRebirth();
   gameState.save.maxLevel = getMaxLevel();
   syncCritStats();
   saveGame("rebirth");
-  alert(`Renaissance ${count}. Les Terres Intermediaires vous ont oublie.`);
+  // Pas d'annonce bloquante ici : la page se recharge sur la nouvelle partie,
+  // dont le compteur de Renaissances dit deja tout.
   /*
    * Rechargement, comme apres un import de sauvegarde (game.js).
    *
@@ -209,20 +219,28 @@ export const selectPreparationConsumable = (consumableId) => {
   updateUI();
 };
 
-export const getUpgradeCost = (statName) => {
+/**
+ * Cout du passage du niveau `niveau` au suivant.
+ *
+ * La formule etait ecrite deux fois, a l'identique, dans getUpgradeCost et
+ * dans getMultiUpgradeCost. La rampe de debut de partie (debut.js) aurait du
+ * etre ajoutee aux deux, et il suffisait d'en oublier une pour que l'achat par
+ * cinq coute plus cher que cinq achats.
+ */
+export const coutDuNiveau = (statName, niveau) => {
   const baseCost = upgradeCosts[statName] || 10;
-  const count = gameState.stats.level;
-  const x = Math.max((count - 11) * 0.02, 0);
-  return Math.floor(baseCost * ((x + 0.1) * (count + 81) ** 2 + 1));
+  const x = Math.max((niveau - 11) * 0.02, 0);
+  const courbe = baseCost * ((x + 0.1) * (niveau + 81) ** 2 + 1);
+  return Math.floor(courbe * facteurCoutDebut(niveau));
 };
+
+export const getUpgradeCost = (statName) =>
+  coutDuNiveau(statName, gameState.stats.level);
 
 export const getMultiUpgradeCost = (statName, count) => {
   let totalCost = 0;
   for (let i = 0; i < count; i += 1) {
-    const baseCost = upgradeCosts[statName] || 10;
-    const level = gameState.stats.level + i;
-    const x = Math.max((level - 11) * 0.02, 0);
-    totalCost += Math.floor(baseCost * ((x + 0.1) * (level + 81) ** 2 + 1));
+    totalCost += coutDuNiveau(statName, gameState.stats.level + i);
   }
   return totalCost;
 };
@@ -232,7 +250,7 @@ export const upgradeStat = (statName) => {
   const cost = getUpgradeCost(statName);
 
   if (gameState.stats.level >= getMaxLevel()) {
-    alert(
+    direAuJoueur(
       (() => {
         // Meme message que la banniere du build : le joueur doit savoir quel
         // boss lever, pas seulement qu'il est bloque.
@@ -251,12 +269,13 @@ export const upgradeStat = (statName) => {
     gameState.stats[statName] += 1;
     gameState.stats.level++;
     gameState.stats.runesSpent = Math.floor(gameState.stats.runesSpent + cost);
+    jalon("first_level_up", { stat: statName });
     saveGame("upgrade_stat");
     verifierDeblocageContrats();
     updateUI();
     celebrerNiveau({ stat: statName, niveau: gameState.stats.level });
   } else {
-    alert("Pas assez de runes pour renforcer votre lien avec la Grace !");
+    direAuJoueur("Pas assez de runes pour renforcer votre lien avec la Grace.");
   }
 };
 
@@ -265,7 +284,7 @@ export const upgradeStatMultiple = (statName, count) => {
   const totalCost = getMultiUpgradeCost(statName, count);
 
   if (gameState.stats.level + count > getMaxLevel()) {
-    alert(
+    direAuJoueur(
       `Vous atteindriez le niveau maximum. Vous ne pouvez ajouter que ${getMaxLevel() - gameState.stats.level} niveaux.`,
     );
     return;
@@ -285,6 +304,7 @@ export const upgradeStatMultiple = (statName, count) => {
     gameState.stats.runesSpent = Math.floor(
       gameState.stats.runesSpent + totalCost,
     );
+    jalon("first_level_up", { stat: statName });
     saveGame("upgrade_stat_multiple");
     verifierDeblocageContrats();
     updateUI();
@@ -294,15 +314,16 @@ export const upgradeStatMultiple = (statName, count) => {
       gain: count,
     });
   } else {
-    alert("Pas assez de runes pour renforcer votre lien avec la Grace !");
+    direAuJoueur("Pas assez de runes pour renforcer votre lien avec la Grace.");
   }
 };
 
-export const refundRunes = () => {
+export const refundRunes = async () => {
   if (
-    !confirm(
-      "Etes-vous sur de vouloir recuperer vos runes ? Vous en perdrez 20%.",
-    )
+    !(await dialogue.demander("Recuperer vos runes ? Vous en perdrez 20 %.", {
+      valider: "Recuperer",
+      danger: true,
+    }))
   ) {
     return;
   }
@@ -351,6 +372,10 @@ export const equipItem = (itemId) => {
   }
 
   runtimeState.filterChanged = true;
+  // Les poings sont l'arme de depart : les remettre n'est pas un premier choix.
+  if (gameState.equipped[slotKey] === itemId && itemId !== "fists") {
+    jalon("first_item_equipped", { item: itemId, slot: slotKey });
+  }
   saveGame("equip_item");
   updateUI();
   // On ne fete que l'equipement, pas le retrait.
@@ -596,7 +621,7 @@ export const proposerContrat = (zonePreferee = null) => {
  * Soumise a un delai depuis la demande : voir DELAI_REROLL_MS. La regle vit
  * dans contracts.js, ici on ne fait que refuser poliment.
  */
-export const abandonnerContrat = () => {
+export const abandonnerContrat = async () => {
   const etat = getEtatContrats();
   if (!etat.actif) return;
   // Un contrat expire n'a plus rien a perdre : on ne demande ni delai ni
@@ -616,7 +641,10 @@ export const abandonnerContrat = () => {
     return;
   }
   if (
-    !confirm(`Relancer "${etat.actif.titre}" ? Un autre contrat sera propose.`)
+    !(await dialogue.demander(
+      `Relancer "${etat.actif.titre}" ? Un autre contrat sera propose.`,
+      { valider: "Relancer" },
+    ))
   ) {
     return;
   }
@@ -821,14 +849,17 @@ const possedeObjet = (id) =>
 const possedeCendre = (id) => (gameState.ashesOfWarOwned || []).includes(id);
 
 /** Enregistre l'equipement courant dans l'emplacement donne. */
-export const enregistrerPanoplie = (index) => {
+export const enregistrerPanoplie = async (index) => {
   const panoplies = getPanoplies();
   if (!panoplies[index]) return;
 
   const ancien = panoplies[index];
   if (
     !ancien.vide &&
-    !confirm(`Remplacer "${ancien.nom}" par votre equipement actuel ?`)
+    !(await dialogue.demander(
+      `Remplacer "${ancien.nom}" par votre equipement actuel ?`,
+      { valider: "Remplacer" },
+    ))
   ) {
     return;
   }
@@ -874,14 +905,14 @@ export const chargerPanoplie = (index) => {
 };
 
 /** Renomme un emplacement. */
-export const renommerPanoplie = (index) => {
+export const renommerPanoplie = async (index) => {
   const panoplies = getPanoplies();
   const panoplie = panoplies[index];
   if (!panoplie) return;
 
-  const saisi = prompt(
-    `Nom de la panoplie (${NOM_PANOPLIE_MAX} signes maximum) :`,
-    panoplie.nom,
+  const saisi = await dialogue.saisir(
+    `Nom de la panoplie (${NOM_PANOPLIE_MAX} signes maximum)`,
+    { defaut: panoplie.nom, max: NOM_PANOPLIE_MAX },
   );
   if (saisi === null) return;
 
@@ -892,21 +923,29 @@ export const renommerPanoplie = (index) => {
 };
 
 /** Vide un emplacement. */
-export const effacerPanoplie = (index) => {
+export const effacerPanoplie = async (index) => {
   const panoplies = getPanoplies();
   const panoplie = panoplies[index];
   if (!panoplie || panoplie.vide) return;
-  if (!confirm(`Effacer la panoplie "${panoplie.nom}" ?`)) return;
+  if (
+    !(await dialogue.demander(`Effacer la panoplie "${panoplie.nom}" ?`, {
+      valider: "Effacer",
+      danger: true,
+    }))
+  ) {
+    return;
+  }
 
   panoplies[index] = panoplieVide(index);
   saveGame("clear_loadout");
   updateUI();
 };
 
-export const resetGame = () => {
+export const resetGame = async () => {
   if (
-    confirm(
-      "Etes-vous sur de vouloir tout effacer ? Votre progression sera perdue a jamais.",
+    await dialogue.demander(
+      "Tout effacer ? Votre progression sera perdue a jamais.",
+      { valider: "Tout effacer", danger: true },
     )
   ) {
     /*

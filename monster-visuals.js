@@ -109,7 +109,7 @@ const VISUALS = {
   wolf1: ["bete", "ash"],
   wolf2: ["bete", "ash"],
   white_wolf: ["bete", "silver"],
-  runeBear1: ["bete", "gold"],
+  runeBear1: ["sanglier", "gold"],
   beastman1: ["demon", "ash"],
   troll1_boss: ["troll1_boss", "verdant"],
   troll1_duo: ["geant", "verdant"],
@@ -120,7 +120,7 @@ const VISUALS = {
   crucible_knight1: ["chevalier", "gold"],
   margit: ["margit", "gold"],
   noble_sword: ["humanoide", "glint"],
-  giant_crab: ["insecte", "verdant"],
+  giant_crab: ["crabe", "verdant"],
   noble_mage: ["mage", "glint"],
   limgrave_dragon: ["limgrave_dragon", "ember"],
   // --- Valorage / Chimeres ----------------------------------------
@@ -154,7 +154,7 @@ const VISUALS = {
   // --- Liurnia ----------------------------------------------------
   clayman: ["construct", "ash"],
   raya_sorcerer: ["mage", "glint"],
-  giant_lobster: ["insecte", "crimson"],
+  giant_lobster: ["crabe", "crimson"],
   red_wolf_radagon: ["red_wolf_radagon", "crimson"],
   bell_bearing_hunter_liurnia: ["bell_bearing_hunter_liurnia", "glint"],
   carian_knight_bols: ["carian_knight_bols", "frost"],
@@ -214,7 +214,7 @@ const VISUALS = {
   astel_bud: ["astel_bud", "glint"],
   // --- Gelmir / Azula ---------------------------------------------
   gelmir_hexmage: ["mage", "ember"],
-  serpent_inquisitor: ["humanoide", "ember"],
+  serpent_inquisitor: ["lamie", "ember"],
   giant_fire_disciple: ["geant", "ember"],
   icy_colossus: ["geant", "frost"],
   fire_giant_shard: ["geant", "ember"],
@@ -262,7 +262,7 @@ const VISUALS = {
   // --- Version complete : 14 biomes ------------------------------
   // Les boss reutilisent une planche de boss existante avec une teinte et un
   // embleme distincts. Ceux qui meriteraient une planche dediee sont listes
-  // dans GEMINI.md.
+  // dans CLAUDE.md.
   dominula_celebrant: ["humanoide_aile_dansant", "bloom"],
   dominula_drummer: ["humanoide_aile_dansant", "ember"],
   dominula_maypole_dancer: ["humanoide_aile_dansant", "bloom"],

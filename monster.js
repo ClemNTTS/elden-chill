@@ -85,7 +85,7 @@ export const MONSTERS = {
     ],
   },
   runeBear1: {
-    name: "Ours Runique",
+    name: "Sanglier Runique",
     hp: 210,
     atk: 22,
     runes: 850,

@@ -1,0 +1,138 @@
+{
+  "320": {
+    "pvJoueurBas": 1720,
+    "pvEnnemiBas": 1946,
+    "pvVisibles": false,
+    "partActions": 64,
+    "chevauchements": [],
+    "ciblesTropPetites": [
+      "btn-auto-restart 135x33",
+      "− 24x29",
+      "input-stop-cycle 46x29",
+      "+ 24x29"
+    ],
+    "debordement": 0
+  },
+  "375": {
+    "pvJoueurBas": 1678,
+    "pvEnnemiBas": 1904,
+    "pvVisibles": false,
+    "partActions": 40,
+    "chevauchements": [],
+    "ciblesTropPetites": [
+      "btn-auto-restart 135x33",
+      "− 24x29",
+      "input-stop-cycle 46x29",
+      "+ 24x29"
+    ],
+    "debordement": 0
+  },
+  "390": {
+    "pvJoueurBas": 1637,
+    "pvEnnemiBas": 1863,
+    "pvVisibles": false,
+    "partActions": 39,
+    "chevauchements": [],
+    "ciblesTropPetites": [
+      "btn-auto-restart 135x33",
+      "− 24x29",
+      "input-stop-cycle 46x29",
+      "+ 24x29"
+    ],
+    "debordement": 0
+  },
+  "430": {
+    "pvJoueurBas": 1637,
+    "pvEnnemiBas": 1863,
+    "pvVisibles": false,
+    "partActions": 35,
+    "chevauchements": [],
+    "ciblesTropPetites": [
+      "btn-auto-restart 135x33",
+      "− 24x29",
+      "input-stop-cycle 46x29",
+      "+ 24x29"
+    ],
+    "debordement": 0
+  },
+  "768": {
+    "pvJoueurBas": 1140,
+    "pvEnnemiBas": 1370,
+    "pvVisibles": false,
+    "partActions": 18,
+    "chevauchements": [
+      "ash-button / btn-auto-restart",
+      "ash-button / −",
+      "ash-button / input-stop-cycle",
+      "ash-button / +"
+    ],
+    "ciblesTropPetites": [
+      "btn-auto-restart 135x33",
+      "− 15x29",
+      "input-stop-cycle 40x29",
+      "+ 15x29"
+    ],
+    "debordement": 54
+  },
+  "1024": {
+    "pvJoueurBas": 1093,
+    "pvEnnemiBas": 1323,
+    "pvVisibles": false,
+    "partActions": 13,
+    "chevauchements": [
+      "ash-button / btn-auto-restart",
+      "ash-button / −",
+      "ash-button / input-stop-cycle",
+      "ash-button / +"
+    ],
+    "ciblesTropPetites": [
+      "btn-auto-restart 135x33",
+      "− 21x29",
+      "input-stop-cycle 42x29",
+      "+ 21x29"
+    ],
+    "debordement": 0
+  },
+  "1280": {
+    "pvJoueurBas": 675,
+    "pvEnnemiBas": 675,
+    "pvVisibles": true,
+    "partActions": 12,
+    "chevauchements": [],
+    "ciblesTropPetites": [
+      "btn-auto-restart 135x33",
+      "− 24x29",
+      "input-stop-cycle 46x29",
+      "+ 24x29"
+    ],
+    "debordement": 0
+  },
+  "1440": {
+    "pvJoueurBas": 775,
+    "pvEnnemiBas": 775,
+    "pvVisibles": true,
+    "partActions": 11,
+    "chevauchements": [],
+    "ciblesTropPetites": [
+      "btn-auto-restart 135x33",
+      "− 24x29",
+      "input-stop-cycle 46x29",
+      "+ 24x29"
+    ],
+    "debordement": 0
+  },
+  "1920": {
+    "pvJoueurBas": 955,
+    "pvEnnemiBas": 955,
+    "pvVisibles": true,
+    "partActions": 9,
+    "chevauchements": [],
+    "ciblesTropPetites": [
+      "btn-auto-restart 135x33",
+      "− 24x29",
+      "input-stop-cycle 46x29",
+      "+ 24x29"
+    ],
+    "debordement": 0
+  }
+}

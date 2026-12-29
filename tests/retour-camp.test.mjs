@@ -19,7 +19,9 @@ test("retour volontaire : les runes sont sauvegardees avant l'affichage du Hub",
   preparer();
   const getElement = document.getElementById;
   // Le moteur doit pouvoir terminer le repli meme si l'affichage echoue ensuite.
-  document.getElementById = () => { throw new Error("affichage du camp"); };
+  document.getElementById = () => {
+    throw new Error("affichage du camp");
+  };
   try {
     terminerRetourAuCamp();
   } finally {
@@ -86,8 +88,14 @@ for (const exploring of [true, false]) {
   });
 }
 
-test("la mort perd toujours les runes portees et la Ferveur", () => {
+/*
+ * La regle generale. La toute premiere mort d'une partie fait exception — les
+ * runes portees sont epargnees une fois, voir bilan.js et tests/bilan.test.mjs
+ * — donc on se place apres elle.
+ */
+test("la mort perd les runes portees et la Ferveur", () => {
   preparer();
+  state.gameState.jalons = ["premiere_mort_epargnee"];
   state.runtimeState.ferveurBank = 42;
   const timeout = globalThis.setTimeout;
   globalThis.setTimeout = () => 0;
