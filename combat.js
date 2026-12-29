@@ -246,7 +246,7 @@ export function performAttack({
       damage += burst;
       applyEffect(targetEffects, "STUN", 1);
       ActionLog(
-        `FOLIE ! L'esprit de ${target.name} cede : ${burst} degats et un tour perdu.`,
+        `FOLIE ! L'esprit de ${target.name} cède : ${burst} dégâts et un tour perdu.`,
         "log-crit",
       );
       madness.stacks -= MADNESS_THRESHOLD;
@@ -273,8 +273,8 @@ export function performAttack({
       // lisait mal au milieu des degats infliges aux ennemis.
       ActionLog(
         isPlayer
-          ? `FLEAU MORTEL ! ${target.name} perd ${formatNumber(toll)} PV (12% de ses PV max).`
-          : `FLEAU MORTEL ! Le fleau vous ronge : ${formatNumber(toll)} degats de plus sur ce coup (12% de vos PV max).`,
+          ? `FLÉAU MORTEL ! ${target.name} perd ${formatNumber(toll)} PV (12% de ses PV max).`
+          : `FLÉAU MORTEL ! Le fléau vous ronge : ${formatNumber(toll)} dégâts de plus sur ce coup (12% de vos PV max).`,
         "log-crit",
       );
       const idx = targetEffects.findIndex((e) => e.id === "DEATH_BLIGHT");
@@ -308,7 +308,7 @@ export function performAttack({
       );
       damage += burst;
       ActionLog(
-        `TOXINE ! La charogne de ${target.name} se repand (${burst} degats).`,
+        `TOXINE ! La charogne de ${target.name} se repand (${burst} dégâts).`,
         "log-crit",
       );
       toxine.stacks -= seuilToxine;
@@ -426,7 +426,7 @@ export function performAttack({
       const asleep = targetEffects.findIndex((e) => e.id === "SLEEP");
       if (asleep > -1) {
         targetEffects.splice(asleep, 1);
-        ActionLog(`${target.name} se reveille en sursaut.`, "log-status");
+        ActionLog(`${target.name} se réveille en sursaut.`, "log-status");
       }
     }
 
@@ -690,7 +690,7 @@ export const combatLoop = (sessionId) => {
   if (sessionId !== runtimeState.currentCombatSession) return;
 
   const playerObj = {
-    name: "Votre heros",
+    name: "Votre héros",
     currentHp: runtimeState.playerCurrentHp,
     /*
      * Vigueur EFFECTIVE, comme la barre de vie affichee (ui.js). La vigueur
@@ -1067,7 +1067,7 @@ export const combatLoop = (sessionId) => {
               );
               if (vole > 0) {
                 ActionLog(
-                  `${enemy.name} se repait de ${formatNumber(vole)} points de vie.`,
+                  `${enemy.name} se repaît de ${formatNumber(vole)} points de vie.`,
                   "log-warning",
                 );
               }

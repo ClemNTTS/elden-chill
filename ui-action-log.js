@@ -20,7 +20,7 @@ export const ensureBattleLogLayout = () => {
 
   root.innerHTML = `
     <div class="log-column player-column">
-      <div class="log-column-title">Actions du Sans-eclat</div>
+      <div class="log-column-title">Actions du Sans-éclat</div>
       <div class="log-column-body" id="action-log-player"></div>
     </div>
     <div class="log-column enemy-column">
@@ -47,16 +47,16 @@ const getLogSide = (message, className = "") => {
 
   if (
     message.startsWith("Vous") ||
-    message.startsWith("Votre heros") ||
-    message.startsWith("Vous etes") ||
+    message.startsWith("Votre héros") ||
+    message.startsWith("Vous êtes") ||
     message.startsWith("Vous subissez") ||
-    message.startsWith("Vous brulez") ||
+    message.startsWith("Vous brûlez") ||
     message.startsWith("Vous vous blessez") ||
     message.startsWith("CENDRE") ||
     message.startsWith("BOSS VAINCU") ||
     message.startsWith("OBJET UNIQUE") ||
     message.startsWith("Copie de") ||
-    message.startsWith("Site de grace") ||
+    message.startsWith("Site de grâce") ||
     message.startsWith("De retour") ||
     message.startsWith("ESQUIVE ! Vous")
   ) {

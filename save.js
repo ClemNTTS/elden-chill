@@ -216,7 +216,7 @@ export const loadGame = () => {
     lastLoadReport.status = "blocked-version";
     lastLoadReport.reason = primary.error;
     console.warn(
-      "[save] sauvegarde d'une autre version : laissee intacte, ecriture suspendue",
+      "[save] sauvegarde d'une autre version : laissée intacte, ecriture suspendue",
     );
     return lastLoadReport;
   }
@@ -235,7 +235,7 @@ export const loadGame = () => {
     lastLoadReport.reason = primary?.error || null;
     lastLoadReport.usedBackup = true;
     console.warn(
-      "[save] enveloppe principale refusee, restauration depuis la copie de secours",
+      "[save] enveloppe principale refusée, restauration depuis la copie de secours",
       primary?.error,
     );
     return lastLoadReport;
@@ -248,7 +248,7 @@ export const loadGame = () => {
     hydrate(legacy.profile);
     saveGame("migration-legacy");
     lastLoadReport.status = "migrated-legacy";
-    console.info("[save] sauvegarde legacy migree vers l'enveloppe scellee");
+    console.info("[save] sauvegarde legacy migrée vers l'enveloppe scellée");
     return lastLoadReport;
   }
 
@@ -280,7 +280,7 @@ export const loadGame = () => {
     lastLoadReport.status = "recovered-quarantine";
     lastLoadReport.reason = primary?.error || null;
     console.info(
-      "[save] sauvegarde mise en quarantaine par une ancienne version, repechee",
+      "[save] sauvegarde mise en quarantaine par une ancienne version, repechée",
     );
     return lastLoadReport;
   }
@@ -364,7 +364,7 @@ const migrateCritToSkillPoints = (profile) => {
   stats.level = Math.max(0, level - spent);
 
   console.info(
-    `[save] migration critique : ${spent} niveau(x) rendu(s), critique remis a sa base`,
+    `[save] migration critique : ${spent} niveau(x) rendu(s), critique remis à sa base`,
   );
   return profile;
 };
@@ -377,7 +377,7 @@ const migrateCritToSkillPoints = (profile) => {
  * niveaux, mais ne pourrait plus jamais en gagner, ce qui est pire qu'une
  * remise a zero parce que rien ne l'explique.
  *
- * On reconstruit depuis les biomes debloques : un biome dont au moins un
+ * On reconstruit depuis les zones debloquees : un biome dont au moins un
  * `unlocks` est ouvert a forcement vu son boss tomber, puisque c'est la
  * victoire qui debloque la suite. La derniere zone atteinte n'est pas comptee,
  * ce qui est le bon sens : son boss est peut-etre encore debout.
@@ -403,7 +403,7 @@ const reconstruireBossVaincus = (profile) => {
    */
   profile.world.legacyLevelFloor = profile.stats?.level || 0;
   console.info(
-    `[save] plafond de progression reconstruit : ${vaincus.length} boss deduits des biomes debloques`,
+    `[save] plafond de progression reconstruit : ${vaincus.length} boss deduits des zones debloquees`,
   );
   return profile;
 };
@@ -436,7 +436,7 @@ const hydrate = (profile, { absenceComptee = true } = {}) => {
     withOfflineTime.ennemyEffects = [];
     withOfflineTime.ashesOfWaruses = {};
     console.info(
-      "[save] expedition interrompue par un rechargement, retour au camp",
+      "[save] expédition interrompue par un rechargement, retour au camp",
     );
   }
 

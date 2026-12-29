@@ -16,7 +16,7 @@
 export const LANDS_MONSTERS = {
   /* ============ VILLAGE DE DOMINULA (ch. VI) ============ */
   dominula_celebrant: {
-    name: "Celebrant de Dominula",
+    name: "Célébrant de Dominula",
     hp: 1150,
     atk: 60,
     armor: 190,
@@ -60,7 +60,7 @@ export const LANDS_MONSTERS = {
     ],
   },
   godskin_apostle: {
-    name: "Apotre Godskin",
+    name: "Apôtre Godskin",
     hp: 8000,
     atk: 81,
     armor: 230,
@@ -71,23 +71,23 @@ export const LANDS_MONSTERS = {
     hasSecondPhase: true,
     thresholdForPhase2: 0.5,
     flavorTextPhase2:
-      "L'apotre deroule son corps comme une lanière et cesse de viser.",
+      "L'apôtre déroule son corps comme une lanière et cesse de viser.",
     effectsPhase2: { id: "MADNESS", duration: 4, chance: 0.45 },
     onTurnAction: (enemy) => {
       enemy._p = (enemy._p || 0) + 1;
       if (enemy._p % 3 === 0) {
         return {
           dmgMult: 2.0,
-          msg: "L'apotre s'etire sur toute la place et fauche.",
+          msg: "L'apôtre s'étire sur toute la place et fauche.",
         };
       }
-      return { msg: "L'apotre avance en glissant, faux basse." };
+      return { msg: "L'apôtre avance en glissant, faux basse." };
     },
   },
 
   /* ============ CHATEAU OMBRAGE (ch. VI) ============ */
   shaded_sentry: {
-    name: "Sentinelle ombragee",
+    name: "Sentinelle ombragée",
     hp: 1485,
     atk: 77,
     armor: 240,
@@ -128,7 +128,7 @@ export const LANDS_MONSTERS = {
       }
       return {
         dmgMult: 1.35,
-        msg: "Le rejeton fouette de ses lianes barbelees.",
+        msg: "Le rejeton fouette de ses lianes barbelées.",
       };
     },
   },
@@ -143,7 +143,7 @@ export const LANDS_MONSTERS = {
     onHitEffect: { id: "THORNS", duration: 3, chance: 0.4 },
     hasSecondPhase: true,
     thresholdForPhase2: 0.45,
-    flavorTextPhase2: "Elemer lache son epee, qui continue de tourner seule.",
+    flavorTextPhase2: "Elemer lâche son épée, qui continue de tourner seule.",
     effectsPhase2: { id: "BLEED", duration: 4, chance: 0.5 },
     onTurnAction: (enemy) => {
       // Il se teleporte au lieu de frapper : un tour sur trois est gratuit
@@ -151,14 +151,14 @@ export const LANDS_MONSTERS = {
       enemy._p = (enemy._p || 0) + 1;
       if (enemy._p % 3 === 1) {
         return {
-          msg: "Elemer disparait dans un tourbillon de ronces.",
+          msg: "Elemer disparaît dans un tourbillon de ronces.",
           skipAttack: true,
         };
       }
       if (enemy._p % 3 === 2) {
         return {
           dmgMult: 2.2,
-          msg: "Il reapparait derriere vous, lame en avant.",
+          msg: "Il réapparaît derrière vous, lame en avant.",
         };
       }
       return { msg: "Elemer croise sa lame et la vôtre." };
@@ -269,7 +269,7 @@ export const LANDS_MONSTERS = {
     onHitEffect: { id: "BURN", duration: 3, chance: 0.38 },
   },
   rykard_devoured: {
-    name: "Devore du banquet",
+    name: "Dévore du banquet",
     hp: 1098,
     atk: 52,
     armor: 190,
@@ -278,7 +278,7 @@ export const LANDS_MONSTERS = {
     onHitEffect: { id: "MADNESS", duration: 3, chance: 0.32 },
   },
   rykard_blasphemous_priest: {
-    name: "Pretre blasphematoire",
+    name: "Prêtre blasphématoire",
     hp: 3456,
     atk: 166,
     armor: 250,
@@ -304,7 +304,7 @@ export const LANDS_MONSTERS = {
     onHitEffect: { id: "BURN", duration: 4, chance: 0.46 },
     hasSecondPhase: true,
     thresholdForPhase2: 0.5,
-    flavorTextPhase2: "Le serpent recrache Rykard jusqu'a la taille. Il rit.",
+    flavorTextPhase2: "Le serpent recrache Rykard jusqu'à la taille. Il rit.",
     effectsPhase2: { id: "BURN", duration: 5, chance: 0.6 },
     onTurnAction: (enemy) => {
       // Il se soigne massivement : le seul boss du jeu qu'un build trop lent
@@ -313,7 +313,7 @@ export const LANDS_MONSTERS = {
       if (enemy._p % 4 === 0) {
         const heal = Math.floor(enemy.maxHp * 0.08);
         enemy.hp = Math.min(enemy.maxHp, enemy.hp + heal);
-        return { msg: `Le serpent devore un fidele et regagne ${heal} PV.` };
+        return { msg: `Le serpent dévore un fidèle et regagne ${heal} PV.` };
       }
       if (enemy._p % 4 === 2) {
         return {
@@ -369,7 +369,7 @@ export const LANDS_MONSTERS = {
     onHitEffect: { id: "STUN", duration: 1, chance: 0.3 },
     hasSecondPhase: true,
     thresholdForPhase2: 0.5,
-    flavorTextPhase2: "Le sceau cede. La Tour elle-meme se met a resonner.",
+    flavorTextPhase2: "Le sceau cède. La Tour elle-même se met à résonner.",
     effectsPhase2: { id: "MADNESS", duration: 4, chance: 0.5 },
     onTurnAction: (enemy) => {
       enemy._p = (enemy._p || 0) + 1;
@@ -381,7 +381,7 @@ export const LANDS_MONSTERS = {
         };
       }
       enemy.armor = Math.max(270, enemy.armor - 45);
-      return { dmgMult: 1.7, msg: "Le Gardien libere une onde de sceau." };
+      return { dmgMult: 1.7, msg: "Le Gardien libère une onde de sceau." };
     },
   },
 
@@ -396,7 +396,7 @@ export const LANDS_MONSTERS = {
     onHitEffect: { id: "FROSTBITE", duration: 3, chance: 0.34 },
   },
   sol_night_stalker: {
-    name: "Rodeur de la nuit",
+    name: "Rôdeur de la nuit",
     hp: 1260,
     atk: 72,
     armor: 190,
@@ -440,7 +440,7 @@ export const LANDS_MONSTERS = {
       if (enemy._p % 4 === 1) {
         enemy.armor += 40;
         return {
-          msg: "Niall appelle deux spectres a ses cotes.",
+          msg: "Niall appelle deux spectres à ses côtés.",
           skipAttack: true,
         };
       }
@@ -448,7 +448,7 @@ export const LANDS_MONSTERS = {
         enemy.armor = Math.max(280, enemy.armor - 40);
         return {
           dmgMult: 2.3,
-          msg: "Niall charge, hallebarde chargee de givre.",
+          msg: "Niall charge, hallebarde chargée de givre.",
         };
       }
       return { msg: "Niall progresse d'un pas lourd." };
@@ -466,7 +466,7 @@ export const LANDS_MONSTERS = {
     onHitEffect: { id: "BURN", duration: 3, chance: 0.4 },
   },
   catacomb_grave_giant: {
-    name: "Geant des tombes",
+    name: "Géant des tombes",
     hp: 2272,
     atk: 107,
     armor: 265,
@@ -475,7 +475,7 @@ export const LANDS_MONSTERS = {
     onHitEffect: { id: "STUN", duration: 1, chance: 0.28 },
   },
   catacomb_ancient_hero: {
-    name: "Heros ancien de Zamor",
+    name: "Héros ancien de Zamor",
     hp: 8525,
     atk: 415,
     armor: 275,
@@ -500,7 +500,7 @@ export const LANDS_MONSTERS = {
     hasSecondPhase: true,
     thresholdForPhase2: 0.5,
     flavorTextPhase2:
-      "L'ecorce se fend et laisse voir le brasier qu'elle contenait.",
+      "L'écorce se fend et laisse voir le brasier qu'elle contenait.",
     effectsPhase2: { id: "BURN", duration: 5, chance: 0.62 },
     onTurnAction: (enemy) => {
       enemy._p = (enemy._p || 0) + 1;
@@ -510,7 +510,7 @@ export const LANDS_MONSTERS = {
           msg: "L'esprit s'effondre sur vous de toute sa hauteur.",
         };
       }
-      return { msg: "L'esprit rampe le long de la voute." };
+      return { msg: "L'esprit rampe le long de la voûte." };
     },
   },
 
@@ -525,7 +525,7 @@ export const LANDS_MONSTERS = {
     onHitEffect: { id: "SCARLET_ROT", duration: 3, chance: 0.42 },
   },
   elphael_rot_swarm: {
-    name: "Nuee putride",
+    name: "Nuée putride",
     hp: 2242,
     atk: 125,
     armor: 175,
@@ -559,7 +559,7 @@ export const LANDS_MONSTERS = {
     hasSecondPhase: true,
     thresholdForPhase2: 0.5,
     flavorTextPhase2:
-      "Elle se releve en fleur. « Je suis Malenia, Lame de Miquella. »",
+      "Elle se relève en fleur. « Je suis Malenia, Lame de Miquella. »",
     effectsPhase2: { id: "SCARLET_ROT", duration: 5, chance: 0.7 },
     onTurnAction: (enemy) => {
       // Elle se soigne de ce qu'elle inflige : la seule facon de la contenir
@@ -589,7 +589,7 @@ export const LANDS_MONSTERS = {
     onHitEffect: { id: "STUN", duration: 1, chance: 0.3 },
   },
   azula_storm_hawk: {
-    name: "Faucon des tempetes",
+    name: "Faucon des tempêtes",
     hp: 2038,
     atk: 117,
     armor: 195,
@@ -618,7 +618,7 @@ export const LANDS_MONSTERS = {
           msg: "Maliketh bondit du mur et retombe lame en avant.",
         };
       }
-      return { msg: "Maliketh court sur les colonnes brisees." };
+      return { msg: "Maliketh court sur les colonnes brisées." };
     },
   },
   placidusax: {
@@ -635,20 +635,20 @@ export const LANDS_MONSTERS = {
     hasSecondPhase: true,
     thresholdForPhase2: 0.5,
     flavorTextPhase2:
-      "Les deux tetes se redressent ensemble. Le temps s'arrete une seconde.",
+      "Les deux têtes se redressent ensemble. Le temps s'arrête une seconde.",
     effectsPhase2: { id: "STUN", duration: 2, chance: 0.4 },
     onTurnAction: (enemy) => {
       enemy._p = (enemy._p || 0) + 1;
       if (enemy._p % 4 === 1) {
         return {
-          msg: "Placidusax disparait. L'air devient immobile.",
+          msg: "Placidusax disparaît. L'air devient immobile.",
           skipAttack: true,
         };
       }
       if (enemy._p % 4 === 2) {
         return {
           dmgMult: 3.0,
-          msg: "Il reapparait au-dessus de vous et souffle.",
+          msg: "Il réapparaît au-dessus de vous et souffle.",
         };
       }
       return { msg: "Les deux gueules claquent en alternance." };
@@ -657,7 +657,7 @@ export const LANDS_MONSTERS = {
 
   /* ============ LEYNDELL LA CENDREUSE (ch. X) ============ */
   ash_gilded_guard: {
-    name: "Garde dore calcine",
+    name: "Garde doré calcine",
     hp: 1998,
     atk: 104,
     armor: 290,
@@ -693,16 +693,16 @@ export const LANDS_MONSTERS = {
       enemy._p = (enemy._p || 0) + 1;
       const cycle = enemy._p % 3;
       if (cycle === 0)
-        return { dmgMult: 1.5, msg: "Gideon lance une comete de Ranni." };
+        return { dmgMult: 1.5, msg: "Gideon lance une comète de Ranni." };
       if (cycle === 1)
         return { dmgMult: 1.5, msg: "Gideon invoque les lames de Rykard." };
-      return { dmgMult: 1.5, msg: "Gideon deploie les ailes de Placidusax." };
+      return { dmgMult: 1.5, msg: "Gideon déploie les ailes de Placidusax." };
     },
   },
   hoarah_loux: {
     comportementsPhase2: ["frenesie", "riposte"],
     phaseRiposte: 0.12,
-    name: "Hoarah Loux, Conquerant",
+    name: "Hoarah Loux, Conquérant",
     hp: 24690,
     atk: 256,
     armor: 200,
@@ -720,7 +720,7 @@ export const LANDS_MONSTERS = {
       if (enemy._p % 5 === 0) {
         return {
           dmgMult: 3.2,
-          msg: "Hoarah Loux vous saisit et vous ecrase au sol.",
+          msg: "Hoarah Loux vous saisit et vous écrase au sol.",
         };
       }
       if (enemy._p % 5 === 3) {
@@ -729,13 +729,13 @@ export const LANDS_MONSTERS = {
           msg: "Il frappe le sol : l'onde remonte dans vos jambes.",
         };
       }
-      return { msg: "Le Conquerant avance, poings ouverts." };
+      return { msg: "Le Conquérant avance, poings ouverts." };
     },
   },
 
   /* ============ TRONE D'ELDEN (ch. X) ============ */
   throne_golden_shade: {
-    name: "Ombre doree",
+    name: "Ombre dorée",
     hp: 4255,
     atk: 222,
     armor: 295,
@@ -770,17 +770,17 @@ export const LANDS_MONSTERS = {
       if (enemy._p % 3 === 0) {
         return {
           dmgMult: 2.4,
-          msg: "Radagon se teleporte et abat le Marteau d'Or.",
+          msg: "Radagon se téléporte et abat le Marteau d'Or.",
         };
       }
-      return { msg: "Radagon trace un sceau dore dans l'air." };
+      return { msg: "Radagon trace un sceau doré dans l'air." };
     },
   },
   elden_beast: {
     comportementsPhase2: ["regeneration", "mue"],
     phaseRegen: 0.03,
     phaseMue: { id: "MADNESS", duration: 3, chance: 0.45 },
-    name: "Bete d'Elden",
+    name: "Bête d'Elden",
     hp: 23200,
     atk: 240,
     armor: 210,
@@ -791,7 +791,7 @@ export const LANDS_MONSTERS = {
     hasSecondPhase: true,
     thresholdForPhase2: 0.4,
     flavorTextPhase2:
-      "La Bete se replie sur l'Anneau et repand l'Ordre comme une maree.",
+      "La Bête se replie sur l'Anneau et repand l'Ordre comme une marée.",
     effectsPhase2: { id: "DEATH_BLIGHT", duration: 4, chance: 0.62 },
     onTurnAction: (enemy) => {
       // Elle fuit : un tour sur deux hors de portee. C'est le boss le plus
@@ -800,7 +800,7 @@ export const LANDS_MONSTERS = {
       enemy._p = (enemy._p || 0) + 1;
       if (enemy._p % 2 === 1) {
         return {
-          msg: "La Bete s'eloigne en nageant dans le vide.",
+          msg: "La Bête s'éloigne en nageant dans le vide.",
           skipAttack: true,
         };
       }
@@ -812,7 +812,7 @@ export const LANDS_MONSTERS = {
       }
       return {
         dmgMult: 1.6,
-        msg: "La Bete balaie l'espace de sa queue etoilee.",
+        msg: "La Bête balaie l'espace de sa queue étoilée.",
       };
     },
   },
@@ -822,7 +822,7 @@ export const LANDS_MONSTERS = {
   // d'azula_beast_lord (7200) et d'un boss a 44 800. L'intention — il y a bien
   // des hommes-betes a Farum Azula — est conservee, au bon palier.
   azula_beastman: {
-    name: "Homme-bete de Farum Azula",
+    name: "Homme-bête de Farum Azula",
     hp: 1575,
     atk: 70,
     armor: 230,
@@ -865,7 +865,7 @@ export const LANDS_MONSTERS = {
     ],
   },
   gurranq_beast_clergyman: {
-    name: "Gurranq, Bete de la Mort",
+    name: "Gurranq, Bête de la Mort",
     hp: 7000,
     atk: 74,
     armor: 245,
@@ -876,7 +876,7 @@ export const LANDS_MONSTERS = {
     hasSecondPhase: true,
     thresholdForPhase2: 0.45,
     flavorTextPhase2:
-      "Gurranq oublie ce qu'il etait et se met a quatre pattes.",
+      "Gurranq oublie ce qu'il était et se met à quatre pattes.",
     effectsPhase2: { id: "BLEED", duration: 4, chance: 0.5 },
     onTurnAction: (enemy) => {
       enemy._p = (enemy._p || 0) + 1;
@@ -886,7 +886,7 @@ export const LANDS_MONSTERS = {
           msg: "Gurranq laboure le sol de ses deux griffes.",
         };
       }
-      return { msg: "Gurranq gronde, affame." };
+      return { msg: "Gurranq gronde, affamé." };
     },
   },
 
@@ -909,7 +909,7 @@ export const LANDS_MONSTERS = {
     specificStats: { attacksPerTurn: 1 },
   },
   jarburg_alexander_shard: {
-    name: "Eclat d'Alexander",
+    name: "Éclat d'Alexander",
     hp: 500,
     atk: 24,
     armor: 150,
@@ -925,10 +925,10 @@ export const LANDS_MONSTERS = {
       if (enemy._p % 3 === 0) {
         return {
           dmgMult: 2.5,
-          msg: "L'eclat se lance en avant comme un boulet.",
+          msg: "L'éclat se lance en avant comme un boulet.",
         };
       }
-      return { msg: "L'eclat roule sur lui-meme en cliquetant." };
+      return { msg: "L'éclat roule sur lui-même en cliquetant." };
     },
   },
   jarburg_great_jar: {
@@ -945,7 +945,7 @@ export const LANDS_MONSTERS = {
       if (enemy._p % 4 === 0) {
         return {
           dmgMult: 2.0,
-          msg: "La Grande Jarre bascule et ecrase tout sous elle.",
+          msg: "La Grande Jarre bascule et écrase tout sous elle.",
         };
       }
       return { msg: "La Grande Jarre oscille lourdement." };
@@ -967,7 +967,7 @@ export const LANDS_MONSTERS = {
     onTurnAction: (enemy) => {
       enemy._p = (enemy._p || 0) + 1;
       if (enemy._p % 3 === 0) {
-        return { dmgMult: 2.3, msg: "Fortissax appelle la foudre du Fleau." };
+        return { dmgMult: 2.3, msg: "Fortissax appelle la foudre du Fléau." };
       }
       return { msg: "Fortissax rampe entre les racines." };
     },
@@ -989,7 +989,7 @@ export const LANDS_MONSTERS = {
           msg: "Astel ouvre une faille : la gravite se retourne.",
         };
       }
-      return { msg: "Astel derive au-dessus du sable." };
+      return { msg: "Astel dérive au-dessus du sable." };
     },
   },
   evergaol_ancient_dragon: {
@@ -1025,7 +1025,7 @@ export const LANDS_MONSTERS = {
       if (enemy._p % 3 === 0) {
         return {
           dmgMult: 2.5,
-          msg: "Le Champion enchaine la riposte parfaite.",
+          msg: "Le Champion enchaîne la riposte parfaite.",
         };
       }
       return { msg: "Le Champion vous rend coup pour coup." };

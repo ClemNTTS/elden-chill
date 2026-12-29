@@ -50,8 +50,8 @@ export const COMPORTEMENTS = {
    * build sous-dimensionne — et il le dit tout de suite.
    */
   regeneration: {
-    libelle: "Regeneration",
-    description: "Recouvre une part de ses points de vie a chaque tour.",
+    libelle: "Régénération",
+    description: "Recouvre une part de ses points de vie à chaque tour.",
     surTour: (ennemi) => {
       const part = ennemi.phaseRegen ?? 0.04;
       const soin = Math.floor((ennemi.maxHp || 0) * part);
@@ -67,7 +67,7 @@ export const COMPORTEMENTS = {
    */
   carapace: {
     libelle: "Carapace",
-    description: "Son armure double : seule la penetration la traverse.",
+    description: "Son armure double : seule la pénétration la traverse.",
     surEntree: (ennemi) => {
       ennemi.armor = Math.floor((ennemi.armor || 100) * 2);
       return { msg: ennemi.name + " se cuirasse." };
@@ -79,13 +79,13 @@ export const COMPORTEMENTS = {
    * n'est pas le coup qui grossit, c'est leur nombre.
    */
   frenesie: {
-    libelle: "Frenesie",
-    description: "Frappe une fois de plus a chaque tour.",
+    libelle: "Frénésie",
+    description: "Frappe une fois de plus à chaque tour.",
     surEntree: (ennemi) => {
       if (!ennemi.specificStats) ennemi.specificStats = {};
       ennemi.specificStats.attacksPerTurn =
         (ennemi.specificStats.attacksPerTurn || 1) + 1;
-      return { msg: ennemi.name + " accelere, et ne s'arrete plus." };
+      return { msg: ennemi.name + " accélère, et ne s'arrête plus." };
     },
   },
 
@@ -95,10 +95,10 @@ export const COMPORTEMENTS = {
    */
   drain: {
     libelle: "Drain",
-    description: "Se nourrit d'une part des degats qu'il inflige.",
+    description: "Se nourrit d'une part des dégâts qu'il inflige.",
     surTour: (ennemi) => ({
       drain: ennemi.phaseDrain ?? 0.35,
-      msg: ennemi.name + " cherche a boire votre vie.",
+      msg: ennemi.name + " cherche à boire votre vie.",
     }),
   },
 
@@ -108,8 +108,8 @@ export const COMPORTEMENTS = {
    * En voici une.
    */
   malediction: {
-    libelle: "Malediction",
-    description: "Impose une affliction a chaque tour.",
+    libelle: "Malédiction",
+    description: "Impose une affliction à chaque tour.",
     surTour: (ennemi) => {
       const effet = ennemi.phaseMalediction;
       if (!effet?.id) return null;
@@ -130,7 +130,7 @@ export const COMPORTEMENTS = {
    */
   riposte: {
     libelle: "Riposte",
-    description: "Renvoie une part des degats recus.",
+    description: "Renvoie une part des dégâts reçus.",
     surDegatsSubis: (ennemi, degats) => {
       const part = ennemi.phaseRiposte ?? 0.15;
       const plafond = Math.floor((ennemi.maxHp || 0) * 0.02);
@@ -138,7 +138,7 @@ export const COMPORTEMENTS = {
       if (renvoi <= 0) return null;
       return {
         renvoi,
-        msg: "Les epines de " + ennemi.name + " vous entaillent.",
+        msg: "Les épines de " + ennemi.name + " vous entaillent.",
       };
     },
   },
@@ -153,7 +153,7 @@ export const COMPORTEMENTS = {
    */
   invocation: {
     libelle: "Invocation",
-    description: "Se dedouble en echos affaiblis.",
+    description: "Se dédouble en échos affaiblis.",
     surEntree: (ennemi) => {
       const nombre = ennemi.phaseInvocations ?? 2;
       const part = ennemi.phasePuissanceEcho ?? 0.25;
@@ -163,7 +163,7 @@ export const COMPORTEMENTS = {
         const pv = Math.max(1, Math.floor((ennemi.maxHp || 1) * part));
         echos.push({
           ...ennemi,
-          name: "Echo de " + ennemi.name,
+          name: "Écho de " + ennemi.name,
           hp: pv,
           maxHp: pv,
           atk: Math.max(1, Math.floor((ennemi.atk || 1) * part)),
@@ -184,7 +184,7 @@ export const COMPORTEMENTS = {
         });
       }
 
-      return { invocations: echos, msg: ennemi.name + " se dedouble !" };
+      return { invocations: echos, msg: ennemi.name + " se dédouble !" };
     },
   },
 

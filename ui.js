@@ -182,7 +182,7 @@ const refreshNarratorButton = () => {
   if (!btn) return;
   btn.innerText = narratorPlaying
     ? "Faire taire le narrateur"
-    : "Ecouter le narrateur";
+    : "Écouter le narrateur";
   btn.classList.toggle("is-active", narratorPlaying);
 };
 
@@ -226,7 +226,7 @@ const refreshTrailerButton = () => {
   const btn = document.getElementById("btn-trailer-music");
   if (!btn) return;
   btn.innerText = trailerPlaying
-    ? "Arreter la musique du trailer"
+    ? "Arrêter la musique du trailer"
     : "Musique du trailer";
   btn.classList.toggle("is-active", trailerPlaying);
 };
@@ -621,7 +621,7 @@ export const formatNumber = (num) => {
  */
 const boutonDuContrat = (contrat) => {
   if (contrat.honore) {
-    return `<button type="button" id="contract-claim" class="contract__claim is-ready">Reclamer la recompense</button>`;
+    return `<button type="button" id="contract-claim" class="contract__claim is-ready">Reclamer la récompense</button>`;
   }
   if (contrat.expire) {
     return `<button type="button" id="contract-abandon" class="contract__abandon">Demander un autre contrat</button>`;
@@ -671,11 +671,11 @@ const updateContractDisplay = () => {
     corps.innerHTML = `
       <p class="contract-empty">Aucun contrat en cours.</p>
       <p class="contract-faveur">
-        Chance de contrat legendaire : <strong>${chance}%</strong>
+        Chance de contrat légendaire : <strong>${chance}%</strong>
       </p>
       <p class="contract-faveur__aide">${
         aLaFaveurMax
-          ? "Faveur au maximum. Le prochain legendaire la remettra a zero."
+          ? "Faveur au maximum. Le prochain légendaire la remettra à zéro."
           : "Honorez un contrat pour augmenter ces chances : +1 pour un commun, +3 pour un rare."
       }</p>
       <button type="button" id="contract-new">Demander un contrat</button>
@@ -697,7 +697,7 @@ const updateContractDisplay = () => {
   const marqueurs = [];
   if (contrat.chaine) {
     marqueurs.push(
-      `<span class="contract__chain">Chaine ${contrat.chaine.rang}/${contrat.chaine.sur}</span>`,
+      `<span class="contract__chain">Chaîne ${contrat.chaine.rang}/${contrat.chaine.sur}</span>`,
     );
   }
   if (contrat.echeance > 0) {
@@ -746,8 +746,8 @@ const updateContractDisplay = () => {
       </div>
       ${
         contrat.expire
-          ? '<p class="contract__expired-note">Le delai est passe. La recompense est perdue : demandez-en un autre.</p>'
-          : `<p class="contract__reward">Recompense : ${echapperHtml(recompenses.join(" · ") || "aucune")}</p>`
+          ? '<p class="contract__expired-note">Le délai est passe. La récompense est perdue : demandez-en un autre.</p>'
+          : `<p class="contract__reward">Récompense : ${echapperHtml(recompenses.join(" · ") || "aucune")}</p>`
       }
       <div class="contract__actions">
         ${boutonDuContrat(contrat)}
@@ -762,7 +762,7 @@ const updateContractDisplay = () => {
 };
 
 /*
- * Panoplies enregistrees.
+ * Builds enregistres.
  *
  * Trois cartes. Une panoplie remplie montre son nom, ses pieces et deux
  * actions ; un emplacement vide ne montre qu'un bouton d'enregistrement, pour
@@ -802,18 +802,18 @@ const updateLoadoutsDisplay = () => {
       carte.innerHTML = `
         <div class="loadout__head">
           <strong class="loadout__name">${echapperHtml(panoplie.nom)}</strong>
-          ${active ? '<span class="loadout__badge">Equipee</span>' : ""}
+          ${active ? '<span class="loadout__badge">Équipée</span>' : ""}
         </div>
         <p class="loadout__pieces">${
           pieces.length
             ? echapperHtml(pieces.join(" · "))
-            : "<em>Aucune piece</em>"
+            : "<em>Aucune pièce</em>"
         }</p>
         <div class="loadout__actions">
           <button type="button" class="loadout__load" data-index="${index}" ${
             active ? "disabled" : ""
-          }>Equiper</button>
-          <button type="button" class="loadout__save" data-index="${index}" title="Remplacer par l'equipement actuel">Ecraser</button>
+          }>Équiper</button>
+          <button type="button" class="loadout__save" data-index="${index}" title="Remplacer par l'equipement actuel">Écraser</button>
           <button type="button" class="loadout__rename" data-index="${index}" title="Renommer">Renommer</button>
           <button type="button" class="loadout__clear" data-index="${index}" title="Effacer">Effacer</button>
         </div>
@@ -963,8 +963,8 @@ const explicationFerveur = () => {
 
   const lignes = [
     "Chaque cycle boucle sans repli fait monter la Ferveur d'un rang.",
-    `<br><strong>${formatNumber(reserve)} runes sont en jeu.</strong> La prime ne va pas au coffre : elle s'accumule a part, <strong>versee au repli volontaire</strong> et <strong>entierement perdue a la mort</strong>.`,
-    "<br><small>Les runes de base, elles, restent securisees a chaque cycle : la Ferveur n'enleve rien, elle ajoute une mise.</small>",
+    `<br><strong>${formatNumber(reserve)} runes sont en jeu.</strong> La prime ne va pas au coffre : elle s'accumule à part, <strong>versée au repli volontaire</strong> et <strong>entièrement perdue à la mort</strong>.`,
+    "<br><small>Les runes de base, elles, restent sécurisées à chaque cycle : la Ferveur n'enleve rien, elle ajoute une mise.</small>",
   ];
 
   if (auPlafond) {
@@ -986,7 +986,7 @@ const explicationFerveur = () => {
     paliers.push(`rang ${FERVEUR_RANG_RARETE} : butin plus rare`);
   }
   if (paliers.length) {
-    lignes.push(`<br><small>A venir — ${paliers.join(", ")}.</small>`);
+    lignes.push(`<br><small>À venir — ${paliers.join(", ")}.</small>`);
   }
 
   return { title: `Ferveur ${rang}`, text: lignes.join("") };
@@ -1046,7 +1046,7 @@ const formatSeconds = (s) => {
 const libelleChargesCendre = (ashData) => {
   const max = (ashData?.maxUses || 0) + getRebirthAshBonus();
   if (!gameState.world.isExploring) {
-    return `${max} charge${max > 1 ? "s" : ""} par expedition`;
+    return `${max} charge${max > 1 ? "s" : ""} par expédition`;
   }
   return `${runtimeState.ashUsesLeft}/${max} charges`;
 };
@@ -1056,7 +1056,7 @@ const PAS_DE_NIVEAU = [1, 5, 10];
 const NOM_DE_STAT = {
   vigor: "Vigueur",
   strength: "Force",
-  dexterity: "Dexterite",
+  dexterity: "Dextérité",
   intelligence: "Intelligence",
 };
 
@@ -1082,8 +1082,8 @@ export const updateOfflineDisplay = () => {
   const tenue = M > 1 ? banque / (M - 1) : banque;
   const note =
     banque <= 0
-      ? `Se remplit pendant que le jeu est ferme. Une fois depensee, l'expedition tourne ${M}x plus vite.`
-      : `Expedition ${M}x plus vite : ${formatSeconds(Math.round(tenue))} de jeu reel, ` +
+      ? `Se remplit pendant que le jeu est fermé. Une fois dépensée, l'expédition tourne ${M}x plus vite.`
+      : `Expédition ${M}x plus vite : ${formatSeconds(Math.round(tenue))} de jeu réel, ` +
         `soit ${formatSeconds(Math.round(tenue * M))} de progression.`;
   ["offline-note", "offline-note-b"].forEach((id) => {
     const el = document.getElementById(id);
@@ -1152,7 +1152,7 @@ const updateAutomationDisplay = () => {
     if (auto.stopAfterCycle > 0)
       actifs.push(`repli au cycle ${auto.stopAfterCycle}`);
     if (gameState.save?.useOfflineTime) actifs.push("vitesse x3");
-    etat.innerText = actifs.length ? actifs.join(" · ") : "desactivee";
+    etat.innerText = actifs.length ? actifs.join(" · ") : "désactivée";
     etat.classList.toggle("is-actif", actifs.length > 0);
   }
 };
@@ -1187,12 +1187,12 @@ const updateStatDisplay = () => {
     const nomProchain = prochain ? BIOMES[prochain]?.name || prochain : null;
     const commentLever = nomProchain
       ? ` Abattez le boss de ${nomProchain} pour gagner ${LEVEL_PER_MAIN_BOSS} niveaux.`
-      : " Montez une Renaissance ou investissez dans Volonte pour aller plus loin.";
+      : " Montez une Renaissance ou investissez dans Volonté pour aller plus loin.";
 
     levelCapBanner.innerText =
       remainingLevels === 0
         ? `Niveau maximum atteint (${currentLevel}/${maxLevel}).${commentLever}`
-        : `Niveau ${currentLevel}/${maxLevel} · ${remainingLevels} amelioration(s) restante(s) avant le cap.`;
+        : `Niveau ${currentLevel}/${maxLevel} · ${remainingLevels} amélioration(s) restante(s) avant le cap.`;
   }
 
   const statsList = ["vigor", "strength", "dexterity", "intelligence"];
@@ -1237,7 +1237,7 @@ const updateStatDisplay = () => {
       const description = plafonne
         ? "Niveau maximum atteint"
         : horsPlafond
-          ? `+${pas} niveaux depasserait le niveau maximum (${maxLevel})`
+          ? `+${pas} niveaux dépasserait le niveau maximum (${maxLevel})`
           : `+${pas} niveau${pas > 1 ? "x" : ""} pour ${formatNumber(cout)} runes`;
       btn.title = description;
       btn.setAttribute("aria-label", `${NOM_DE_STAT[s] || s} : ${description}`);
@@ -1288,7 +1288,7 @@ const updateStatDisplay = () => {
       btn.innerText = "+";
       btn.classList.toggle("is-maxed", !canSpend);
       btn.title = canSpend
-        ? "Investir un point de competence"
+        ? "Investir un point de compétence"
         : "Aucun point disponible : montez de niveau";
     }
   };
@@ -1328,8 +1328,8 @@ const updateStatDisplay = () => {
     const mult = getCritDamageMultiplier(eff);
     superEl.innerText =
       superChance > 0
-        ? `Super critique ${(superChance * 100).toFixed(1)}% des coups (x${(eff.critDamage * SUPER_CRIT_MULTIPLIER).toFixed(1)}) - degats moyens x${mult.toFixed(2)}`
-        : `Degats moyens x${mult.toFixed(2)}. Au-dela de 100% de chance, le surplus devient du super critique.`;
+        ? `Super critique ${(superChance * 100).toFixed(1)}% des coups (x${(eff.critDamage * SUPER_CRIT_MULTIPLIER).toFixed(1)}) - dégâts moyens x${mult.toFixed(2)}`
+        : `Dégâts moyens x${mult.toFixed(2)}. Au-delà de 100% de chance, le surplus devient du super critique.`;
     superEl.classList.toggle("is-active", superChance > 0);
   }
 };
@@ -1362,7 +1362,7 @@ const updateEquipmentDisplay = () => {
         renderSlotContent(
           slot,
           itemInInv.name,
-          `Niveau ${itemInInv.level} · Equipe`,
+          `Niveau ${itemInInv.level} · Équipé`,
           false,
           getItemIcon(itemId, itemInInv.level),
         );
@@ -1370,7 +1370,7 @@ const updateEquipmentDisplay = () => {
         return;
       }
     }
-    renderSlotContent(slot, "Emplacement vide", "Aucun objet equipe", true);
+    renderSlotContent(slot, "Emplacement vide", "Aucun objet équipé", true);
     detachTooltipEvents(slot);
   });
 
@@ -1389,8 +1389,8 @@ const updateEquipmentDisplay = () => {
   } else {
     renderSlotContent(
       ashSlot,
-      "Aucune cendre equipee",
-      "Selectionnez une ouverture",
+      "Aucune cendre équipée",
+      "Sélectionnez une ouverture",
       true,
     );
     detachTooltipEvents(ashSlot);
@@ -1402,14 +1402,14 @@ const updateInventoryEquippedDisplay = () => {
   if (!container) return;
 
   const equippedEntries = [
-    { key: "weapon", label: "Arme", emptyLabel: "Aucune arme equipee" },
-    { key: "armor", label: "Armure", emptyLabel: "Aucune armure equipee" },
+    { key: "weapon", label: "Arme", emptyLabel: "Aucune arme équipée" },
+    { key: "armor", label: "Armure", emptyLabel: "Aucune armure équipée" },
     {
       key: "accessory",
       label: "Accessoire",
-      emptyLabel: "Aucun accessoire equipe",
+      emptyLabel: "Aucun accessoire équipé",
     },
-    { key: "ash", label: "Cendre", emptyLabel: "Aucune cendre equipee" },
+    { key: "ash", label: "Cendre", emptyLabel: "Aucune cendre équipée" },
   ];
 
   container.innerHTML = "";
@@ -1435,7 +1435,7 @@ const updateInventoryEquippedDisplay = () => {
           ${iconMarkup(null, { scale: 3, frame: "item-icon" })}
           <span class="inventory-equipped-label">${label}</span>
           <strong class="inventory-equipped-name">${emptyLabel}</strong>
-          <span class="inventory-equipped-meta">A choisir ci-dessous</span>
+          <span class="inventory-equipped-meta">À choisir ci-dessous</span>
         `;
       }
     } else {
@@ -1449,7 +1449,7 @@ const updateInventoryEquippedDisplay = () => {
           ${iconMarkup(getItemIcon(itemId, itemInInv.level), { scale: 3, frame: "item-icon", label: itemInInv.name })}
           <span class="inventory-equipped-label">${label}</span>
           <strong class="inventory-equipped-name">${echapperHtml(itemInInv.name)}</strong>
-          <span class="inventory-equipped-meta">Niv.${itemInInv.level} · Equipe</span>
+          <span class="inventory-equipped-meta">Niv.${itemInInv.level} · Équipé</span>
         `;
         attachTooltipEvents(card, itemInInv);
       } else {
@@ -1458,7 +1458,7 @@ const updateInventoryEquippedDisplay = () => {
           ${iconMarkup(null, { scale: 3, frame: "item-icon" })}
           <span class="inventory-equipped-label">${label}</span>
           <strong class="inventory-equipped-name">${emptyLabel}</strong>
-          <span class="inventory-equipped-meta">A equiper depuis l'inventaire</span>
+          <span class="inventory-equipped-meta">À équiper depuis l'inventaire</span>
         `;
       }
     }
@@ -1815,7 +1815,7 @@ export const showEventBanner = ({ title, kind, text }) => {
   if (!banniere) return;
 
   document.getElementById("event-banner-title").innerText =
-    title || "Evenement";
+    title || "Événement";
   document.getElementById("event-banner-text").innerText = text || "";
   banniere.dataset.tone = TON_PAR_GENRE[kind] || "route";
 
@@ -2062,7 +2062,7 @@ const renderEndgamePanel = () => {
           type="button"
           onclick="startTrial('${trial.id}')"
           ${locked ? "disabled" : ""}
-          title="${locked ? "Terminez le biome final de ce cycle pour y acceder" : "Aucun butin, aucune rune : l'exploit seul"}"
+          title="${locked ? "Terminez la zone finale de ce cycle pour y accéder" : "Aucun butin, aucune rune : l'exploit seul"}"
         >${done ? "Recommencer" : "Affronter"}</button>
       </div>
     `;
@@ -2095,7 +2095,7 @@ const renderEndgamePanel = () => {
     <div class="section-head">
       <div>
         <h3>Fin de partie${ready ? ' <span class="endgame-ready-badge">Renaissance disponible</span>' : ""}</h3>
-        <p>Renaitre pour recommencer plus vite, ou rester pour les epreuves.</p>
+        <p>Renaître pour recommencer plus vite, ou rester pour les épreuves.</p>
       </div>
     </div>
 
@@ -2103,15 +2103,15 @@ const renderEndgamePanel = () => {
       <div><span>Renaissances</span><b>${count}</b></div>
       <div><span>Gain de runes</span><b>+${Math.round(getRebirthRuneBonus() * 100)}%</b></div>
       <div><span>Niveau maximum</span><b>${getMaxLevel()}</b></div>
-      <div><span>Epreuves</span><b>${cleared} / ${TRIALS.length}</b></div>
+      <div><span>Épreuves</span><b>${cleared} / ${TRIALS.length}</b></div>
     </div>
 
     <div class="endgame-rebirth">
       <p class="panel-copy">
         ${
           ready
-            ? `Renaitre remet le niveau, les statistiques, l'inventaire et les biomes a zero. Vous conservez le codex, les cendres de guerre et les deblocages de preparation. En echange : <strong>+${Math.round(REBIRTH_RUNE_BONUS * 100)}% de gain de runes</strong> et <strong>+${REBIRTH_LEVEL_BONUS} au niveau maximum</strong>, de facon permanente.`
-            : "Terminez le dernier biome de ce cycle pour rouvrir la Renaissance."
+            ? `Renaître remet le niveau, les statistiques, l'inventaire et les zones à zéro. Vous conservez le codex, les cendres de guerre et les déblocages de préparation. En échange : <strong>+${Math.round(REBIRTH_RUNE_BONUS * 100)}% de gain de runes</strong> et <strong>+${REBIRTH_LEVEL_BONUS} au niveau maximum</strong>, de façon permanente.`
+            : "Terminez la dernière zone de ce cycle pour rouvrir la Renaissance."
         }
       </p>
       <button
@@ -2119,7 +2119,7 @@ const renderEndgamePanel = () => {
         class="endgame-rebirth__btn"
         onclick="requestRebirth()"
         ${ready ? "" : "disabled"}
-      >Renaitre${ready ? ` (${count + 1})` : ""}</button>
+      >Renaître${ready ? ` (${count + 1})` : ""}</button>
     </div>
 
     ${
@@ -2130,7 +2130,7 @@ const renderEndgamePanel = () => {
         <h4>Arbre de renaissance</h4>
         <p>${getRebirthPointsAvailable()} / ${getRebirthPointsTotal()} point(s) disponible(s). ${POINTS_PER_REBIRTH} par renaissance.</p>
       </div>
-      <p class="rebirth-tree__final">Choix definitifs : l'arbre ne se reinitialise pas.</p>
+      <p class="rebirth-tree__final">Choix définitifs : l'arbre ne se réinitialise pas.</p>
     </div>
     <div class="rebirth-tree">${nodes}</div>`
         : ""
@@ -2138,7 +2138,7 @@ const renderEndgamePanel = () => {
 
     <div class="section-head section-head-tight">
       <div>
-        <h4>Epreuves</h4>
+        <h4>Épreuves</h4>
         <p>Des boss hors progression. Aucun butin, aucune rune : seulement l'exploit.</p>
       </div>
     </div>
@@ -2181,7 +2181,7 @@ const renderHeroPanel = () => {
       .sort((a, b) => b[1] - a[1])[0];
     noteEl.innerText =
       vientDeLEquipement && source && source[1] > 0 && source[0] !== dominante
-        ? `${archetype.note} Elle vient de votre equipement : vos points sont en ${STAT_META[source[0]]?.label || source[0]}.`
+        ? `${archetype.note} Elle vient de votre équipement : vos points sont en ${STAT_META[source[0]]?.label || source[0]}.`
         : archetype.note;
   }
 
@@ -2234,7 +2234,7 @@ const renderHeroPanel = () => {
         <strong>${Math.round(eff.armor)}</strong>
       </div>
       <div>
-        <span class="detail-label">Zones reperees</span>
+        <span class="detail-label">Zones repérées</span>
         <strong>${gameState.world.unlockedBiomes.length}</strong>
       </div>
     </div>
@@ -2270,10 +2270,10 @@ const renderHubFocus = () => {
   card.innerHTML = `
     <div class="hub-depart__info">
       <div class="panel-topline">
-        <span class="panel-kicker">Prochaine expedition</span>
+        <span class="panel-kicker">Prochaine expédition</span>
         <span class="panel-note">${guide?.chapter || "Campagne"} · ${guide?.region || "Inconnu"}</span>
       </div>
-      <h3 class="hub-focus-card__title">${biome?.name || "Biome inconnu"}</h3>
+      <h3 class="hub-focus-card__title">${biome?.name || "Zone inconnue"}</h3>
       <p class="screen-copy">${guide?.focus || "Aucune recommandation disponible."}</p>
       <div class="hub-depart__faits">
         <span class="hub-fait">
@@ -2300,7 +2300,7 @@ const renderHubFocus = () => {
     </div>
     <div class="hub-depart__actions">
       <button id="start-suggested-biome" class="hub-depart__go" ${gameState.world.isExploring ? "disabled" : ""}>
-        ${isUnlocked ? "Partir en expedition" : "Voir sur la carte"}
+        ${isUnlocked ? "Partir en expédition" : "Voir sur la carte"}
       </button>
       ${carteOuverte ? `<button type="button" onclick="navigateTo('map')">Choisir une autre zone</button>` : ""}
       ${
@@ -2358,8 +2358,8 @@ const renderHubTodo = () => {
   )) {
     taches.push({
       titre: ITEMS[id]?.name || id,
-      detail: `+${Math.round(ecarts.gain * 100)}% de puissance par rapport a l'objet porte`,
-      bouton: "Equiper",
+      detail: `+${Math.round(ecarts.gain * 100)}% de puissance par rapport à l'objet porté`,
+      bouton: "Équiper",
       action: () => equipItem(id),
     });
   }
@@ -2380,8 +2380,8 @@ const renderHubTodo = () => {
     );
     if (gameState.runes.banked >= cout) {
       taches.push({
-        titre: "Un niveau est a votre portee",
-        detail: `${formatNumber(cout)} runes sur vos ${formatNumber(gameState.runes.banked)} coffrees`,
+        titre: "Un niveau est à votre portée",
+        detail: `${formatNumber(cout)} runes sur vos ${formatNumber(gameState.runes.banked)} coffrées`,
         bouton: "Monter de niveau",
         action: () => navigateTo("build"),
       });
@@ -2391,7 +2391,7 @@ const renderHubTodo = () => {
   const critique = getCritPointsAvailable();
   if (critique > 0 && buildOuvert) {
     taches.push({
-      titre: "Points de critique a placer",
+      titre: "Points de critique à placer",
       detail: `${critique} point(s) disponible(s)`,
       bouton: "Les placer",
       action: () => navigateTo("build"),
@@ -2401,7 +2401,7 @@ const renderHubTodo = () => {
   racine.innerHTML = `
     <div class="section-head">
       <div>
-        <h3>A faire au camp</h3>
+        <h3>À faire au camp</h3>
       </div>
     </div>
     ${
@@ -2443,7 +2443,7 @@ const bindMapControls = () => {
     try {
       fn(graph);
     } catch (error) {
-      console.warn("Commande de carte ignoree :", error);
+      console.warn("Commande de carte ignorée :", error);
     }
   };
 
@@ -3225,7 +3225,7 @@ const renderBiomeDetail = (biomeId) => {
     <p class="biome-focus">${guide?.focus || "Aucune recommandation disponible."}</p>
     <div class="biome-detail-actions">
       <button id="start-selected-biome" ${!isUnlocked || gameState.world.isExploring ? "disabled" : ""}>
-        ${isUnlocked ? "Explorer cette zone" : "Zone pas encore debloquee"}
+        ${isUnlocked ? "Partir en expédition" : "Zone pas encore débloquée"}
       </button>
       <span class="detail-path-role">${guide?.pathRole || ""}</span>
     </div>
@@ -3235,7 +3235,7 @@ const renderBiomeDetail = (biomeId) => {
         butin
           ? `<div class="loot-builds">${butinParBuildMarkup(biomeId)}</div>
              <ul class="loot-list">${butin}</ul>`
-          : "<strong>Butin special inconnu</strong>"
+          : "<strong>Butin spécial inconnu</strong>"
       }
     </div>
     <div class="biome-detail-grid">
@@ -3253,14 +3253,14 @@ const renderBiomeDetail = (biomeId) => {
       </div>
       <div class="detail-block">
         <span class="detail-label">Rares</span>
-        <strong>${rares.join(", ") || "Aucun repere"}</strong>
+        <strong>${rares.join(", ") || "Aucun repère"}</strong>
       </div>
       <div class="detail-block">
         <span class="detail-label">Afflictions</span>
         <strong>${describeHazards(biomeId)}</strong>
       </div>
       <div class="detail-block">
-        <span class="detail-label">Apres la victoire</span>
+        <span class="detail-label">Après la victoire</span>
         <strong>${nextBiomes.join(", ") || "Cul-de-sac rentable"}</strong>
       </div>
     </div>
@@ -3268,7 +3268,7 @@ const renderBiomeDetail = (biomeId) => {
       .map(
         (t) => `
       <div class="biome-trait">
-        <span class="biome-trait__label">Regle de la zone</span>
+        <span class="biome-trait__label">Règle de la zone</span>
         <strong>${t.name}</strong>
         <p>${t.detail}</p>
       </div>`,
@@ -3343,8 +3343,8 @@ const renderPreparationDisplay = () => {
   consumablesRoot.appendChild(
     createEmptyPrepOption({
       title: "Aucun atout",
-      description: "Conserver ses outils et partir sans atout d'expedition.",
-      details: "Aucun modificateur de run n'est applique au depart.",
+      description: "Conserver ses outils et partir sans atout d'expédition.",
+      details: "Aucun modificateur d'expédition n'est applique au départ.",
       active: !gameState.preparation?.selectedConsumableId,
       onClick: () => selectPreparationConsumable(null),
     }),
@@ -3427,7 +3427,7 @@ const updateJournalDisplay = () => {
           `,
         )
         .join("")
-    : `<p class="journal-empty">Le journal s'ecrira au fil de la prochaine expedition.</p>`;
+    : `<p class="journal-empty">Le journal s'écrira au fil de la prochaine expédition.</p>`;
 };
 
 /*
@@ -3514,7 +3514,7 @@ const renderCodexBosses = (root) => {
             const vu = estVu(entree);
             const idVu = entree.ids.find((id) => vus[id]) || entree.id;
             const zone = vu
-              ? BIOMES[vus[idVu]?.biomeId]?.name || "Biome inconnu"
+              ? BIOMES[vus[idVu]?.biomeId]?.name || "Zone inconnue"
               : "Non rencontré";
             return `
               <article class="codex-boss ${vu ? "is-seen" : "is-unknown"}" data-boss="${entree.id}">
@@ -3595,10 +3595,10 @@ const updateCodexDisplay = () => {
       title: MONSTERS[monsterId]?.name || monsterId,
       meta:
         BIOMES[gameState.codex.monstersSeen[monsterId].biomeId]?.name ||
-        "Biome inconnu",
+        "Zone inconnue",
       copy: MONSTERS[monsterId]?.isRare
-        ? "Elite rencontre"
-        : "Menace repertoriee",
+        ? "Élite rencontre"
+        : "Menace répertoriée",
     })),
     "Aucun monstre consigne pour le moment.",
   );
@@ -3607,7 +3607,7 @@ const updateCodexDisplay = () => {
     setsRoot,
     Object.keys(gameState.codex?.setsSeen || {}).map((setId) => ({
       title: ITEM_SETS[setId]?.name || setId,
-      meta: "Set decouvert",
+      meta: "Set découvert",
       copy: Object.values(ITEMS)
         .filter((item) => item.set === setId)
         .map((item) => item.name)
@@ -3624,10 +3624,10 @@ const updateCodexDisplay = () => {
       return {
         title: info.biome?.name || biomeId,
         meta: info.guide ? getBiomePowerBand(info.id) : "",
-        copy: info.guide ? describeHazards(biomeId) : "Biome nettoye",
+        copy: info.guide ? describeHazards(biomeId) : "Zone nettoyée",
       };
     }),
-    "Aucun biome entierement nettoye pour le moment.",
+    "Aucune zone entièrement nettoyée pour le moment.",
   );
 
   renderList(
@@ -3636,9 +3636,9 @@ const updateCodexDisplay = () => {
       title: EVENT_DEFS[eventId]?.title || eventId,
       meta:
         BIOMES[gameState.codex.eventsSeen[eventId].biomeId]?.name || "Campagne",
-      copy: EVENT_DEFS[eventId]?.kind || "Evenement",
+      copy: EVENT_DEFS[eventId]?.kind || "Événement",
     })),
-    "Aucun evenement note pour le moment.",
+    "Aucun événement note pour le moment.",
   );
 };
 
@@ -3660,7 +3660,7 @@ const updateCombatPresentation = () => {
   const groupe = runtimeState.currentEnemyGroup || [];
   const currentEnemy = groupe.find((e) => e.hp > 0) || groupe[0];
 
-  playerName.innerText = "Sans-eclat";
+  playerName.innerText = "Sans-éclat";
   if (playerMeta) {
     playerMeta.innerText = `FOR ${eff.strength} · VIG ${eff.vigor} · ARM ${eff.armor}`;
   }
@@ -3762,7 +3762,7 @@ const updateEnemyIntentDisplay = () => {
     // Le pronostic d'abord : sur telephone la ligne est tronquee, et c'est
     // lui qui sert a decider.
     issue
-      ? `≈ ${issue.coupsAPorter} coup${issue.coupsAPorter > 1 ? "s" : ""} a porter`
+      ? `≈ ${issue.coupsAPorter} coup${issue.coupsAPorter > 1 ? "s" : ""} à porter`
       : null,
     ...libellesDePhase(enemy),
     intent.label,
@@ -3822,7 +3822,7 @@ const updateInventoryDisplay = () => {
   if (sortedInventory.length === 0) {
     invGrid.innerHTML = `<div style="color: grey; padding: 10px;">${
       currentInventorySearch.trim()
-        ? "Aucun objet ne correspond a cette recherche"
+        ? "Aucun objet ne correspond à cette recherche"
         : "Aucun objet de ce type"
     }</div>`;
     return;
@@ -3911,7 +3911,7 @@ const appliquerCendresRepliees = (repliees) => {
   const btn = document.getElementById("btn-collapse-ashes");
   if (!corps || !btn) return;
   corps.hidden = repliees;
-  btn.innerText = repliees ? "Deplier" : "Replier";
+  btn.innerText = repliees ? "Déplier" : "Replier";
   btn.setAttribute("aria-expanded", String(!repliees));
 };
 
@@ -3941,7 +3941,7 @@ window.toggleInventoryCollapse = () => {
   if (grid.style.display === "none") {
     grid.style.display = "block";
     filters.style.display = "flex";
-    btn.innerText = "Reduire l'inventaire";
+    btn.innerText = "Réduire l'inventaire";
   } else {
     grid.style.display = "none";
     filters.style.display = "none";
@@ -4079,7 +4079,7 @@ const peindreCendres = (container) => {
    * par accident au premier rendu, faux des qu'une cendre etait perdue.
    */
   if (gameState.ashesOfWarOwned.length === 0) {
-    container.textContent = "Aucune cendre de guerre possedee";
+    container.textContent = "Aucune cendre de guerre possédée";
     return;
   }
 
@@ -4161,35 +4161,35 @@ export const updateRealTimeStatsDisplay = () => {
   container.innerHTML = [
     groupe("Personnage", [
       ligne("Niveau", eff.level || 0),
-      ligne("Runes depensees", formatNumber(gameState.stats.runesSpent || 0)),
+      ligne("Runes dépensées", formatNumber(gameState.stats.runesSpent || 0)),
       ligne("Gain de runes", `+${pct(eff.runeGainMult || 0)}`),
     ]),
     groupe("Attributs", [
       ligne("Force", formatNumber(eff.strength)),
-      ligne("Dexterite", formatNumber(eff.dexterity)),
+      ligne("Dextérité", formatNumber(eff.dexterity)),
       ligne("Intelligence", formatNumber(eff.intelligence)),
       ligne("Vigueur", formatNumber(eff.vigor)),
     ]),
     groupe("Attaque", [
       ligne("Attaques / tour", `${eff.attacksPerTurn}${attaquesEnPlus}`),
       ligne("Chance critique", pct(eff.critChance || 0)),
-      ligne("Degats critiques", `x${(eff.critDamage || 0).toFixed(2)}`),
-      ligne("Penetration fixe", formatNumber(flatPen)),
-      ligne("Penetration", `${percentPen.toFixed(1)}%`),
-      ligne("Degats de zone", formatNumber(eff.splashDamage || 0)),
+      ligne("Dégâts critiques", `x${(eff.critDamage || 0).toFixed(2)}`),
+      ligne("Pénétration fixe", formatNumber(flatPen)),
+      ligne("Pénétration", `${percentPen.toFixed(1)}%`),
+      ligne("Dégâts de zone", formatNumber(eff.splashDamage || 0)),
     ]),
     groupe("Survie", [
       ligne("Points de vie max", formatNumber(maxHp)),
       ligne("Armure", formatNumber(eff.armor)),
       ligne("Esquive", `${dodgeChance.toFixed(1)}%`),
       ligne("Mitigation des boss", pct(eff.bossMitigation || 0)),
-      ligne("Degats min. des epines", Math.floor(eff.vigor / 2) || 0),
+      ligne("Dégâts min. des épines", Math.floor(eff.vigor / 2) || 0),
     ]),
-    groupe("Resistances", [
+    groupe("Résistances", [
       ligne("Poison", resistances.poison || 0),
       ligne("Gel", resistances.gel || 0),
       ligne("Folie", resistances.folie || 0),
-      ligne("Putrefaction", resistances.putrefaction || 0),
+      ligne("Putréfaction", resistances.putrefaction || 0),
     ]),
   ].join("");
 };
@@ -4319,7 +4319,7 @@ export const toggleView = (view) => {
    */
   if (view !== "biome" && repliInterdit()) {
     ActionLog(
-      "Il n'y a plus de route derriere vous : le repli sera possible une fois le boss vaincu.",
+      "Il n'y a plus de route derrière vous : le repli sera possible une fois le boss vaincu.",
       "log-event",
     );
     return;
@@ -4483,7 +4483,7 @@ export const updateStepper = () => {
     const graceMarker = document.createElement("div");
     graceMarker.className = "marker marker-grace";
     graceMarker.style.left = `${(midPoint / total) * 100}%`;
-    graceMarker.title = "Site de Grace";
+    graceMarker.title = "Site de Grâce";
     markersContainer.appendChild(graceMarker);
     const bossMarker = document.createElement("div");
     bossMarker.className = "marker marker-boss";

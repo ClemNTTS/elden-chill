@@ -1,8 +1,27 @@
 :root {
+  /*
+   * ECHELLE TYPOGRAPHIQUE. Toute taille de texte passe par l'un de ces
+   * crans ; un test refuse une valeur ecrite en dur dans la feuille.
+   *
+   * Il y en avait 34, dont 21 entre 10 et 16px : trois titres de carte du
+   * meme ecran avaient trois tailles, et l'oeil lisait du desordre sans
+   * pouvoir dire ou. Plancher a 12px : en dessous, une video compressee ne
+   * laisse rien.
+   */
+  --t-xs: 0.75rem; /* 12px  etiquettes, pastilles */
+  --t-sm: 0.875rem; /* 14px  texte secondaire */
+  --t-md: 1rem; /* 16px  texte courant */
+  --t-lg: 1.1875rem; /* 19px  titre de panneau */
+  --t-xl: 1.5rem; /* 24px  titre d'ecran, chiffre cle */
+  --t-titre: clamp(1.25rem, 3.4vw, 1.9rem); /* nom de zone, de combat */
+  --t-display: clamp(1.5rem, 3.4vw, 2.4rem); /* logo */
   /* Largeur au-dela de laquelle le contenu cesse de s'etirer. */
   --largeur-contenu: 1840px;
   --header-font: "Cinzel Decorative", serif;
   --body-font: "Spectral", serif;
+  /* Quatre rayons, pas un de plus : pastille (999px) et rond (50%) restent
+     ecrits tels quels, ce sont des formes et non des arrondis. */
+  --radius-xs: 6px;
   --radius-sm: 12px;
   --radius-md: 18px;
   --radius-lg: 26px;
@@ -10,34 +29,52 @@
   /* Palette unique. Le theme clair a ete retire : il empechait d'avoir un
      decor coherent et doublait la surface a verifier a chaque ecran.
      Fond souille, tres desature, pour que l'or ressorte sans crier. */
-  --bg: #0c0b09;
-  --bg-accent: #14120e;
-  --surface: rgba(24, 21, 16, 0.94);
-  --surface-strong: #1b1712;
-  --surface-muted: #211c15;
-  --text: #e8dcc0;
-  --text-soft: #b8a888;
-  --text-faint: #7f7259;
-  --border: rgba(198, 172, 116, 0.14);
-  --border-strong: rgba(198, 172, 116, 0.3);
+  /*
+   * TROIS NIVEAUX DE SURFACE, et ils doivent se distinguer sans bordure :
+   *
+   *   --bg              le fond de page            (niveau 0)
+   *   --surface-strong  un panneau                 (niveau 1)
+   *   --surface-muted   une carte dans un panneau  (niveau 2)
+   *
+   * Chaque niveau est a un contraste d'au moins 1,2 du precedent. Avant, les
+   * trois tenaient dans 1,07 et 1,02 : tout reposait sur des filets dores a
+   * 14% et l'ecran se lisait comme des boites dans des boites, toutes noires.
+   * Un test (tests/charte-visuelle.test.mjs) surveille ces ecarts et le
+   * contraste des textes.
+   */
+  --bg: #0f0d0a;
+  --bg-accent: #17130e;
+  --surface: rgba(39, 33, 25, 0.94);
+  --surface-strong: #272119;
+  --surface-muted: #3a3124;
+  /* Textes : meme le plus pale tient 4,5:1 sur une carte de niveau 2. Il
+     porte les etiquettes et les couts, pas de la decoration. */
+  --text: #ece1c6;
+  --text-soft: #c9bb9b;
+  --text-faint: #a99b7d;
+  --border: rgba(198, 172, 116, 0.2);
+  --border-strong: rgba(198, 172, 116, 0.36);
   /* Or terni : le seul accent chaud, reserve a ce qui compte. */
   --accent: #c6ac74;
   --accent-soft: rgba(198, 172, 116, 0.12);
   --accent-strong: #8f9a5c;
-  --danger: #b8543a;
-  --success: #7f9b61;
-  --info: #6d90b4;
-  --active-btn: #2a2318;
-  --hover-btn: #3a3122;
-  --pressed-btn: #4a3c26;
-  --disabled-btn: #423a2f;
-  --card-bg: #1a1611;
+  /* Eclaircis avec les surfaces : l'ancien rouge tombait a 2,7:1 sur une
+     carte, alors qu'il ecrit les runes en danger et les avertissements. */
+  --danger: #e58466;
+  --success: #93b572;
+  --info: #84a9cf;
+  /* Un controle se pose sur une carte : il lui faut son propre cran. */
+  --active-btn: #473c2a;
+  --hover-btn: #57492f;
+  --pressed-btn: #665535;
+  --disabled-btn: #3a332a;
+  --card-bg: #272119;
   --shadow-soft: 0 18px 40px rgba(0, 0, 0, 0.45);
   --shadow-card: 0 22px 54px rgba(0, 0, 0, 0.55);
   --glow-accent: 0 0 24px rgba(198, 172, 116, 0.18);
   /* Fonds translucides : le decor du camp doit teinter les panneaux sans
      jamais passer devant le texte. */
-  --panel-veil: rgba(24, 20, 15, 0.78);
+  --panel-veil: rgba(39, 33, 25, 0.8);
   --shell-veil: rgba(12, 11, 8, 0.28);
   /* Voile et flou volontairement tres faibles : un voile blanc a 32% lavait
      completement le decor du camp derriere la coque, et un flou de 12px le
@@ -48,7 +85,13 @@
   /* Etait utilise 7 fois dans la feuille sans avoir jamais ete defini :
      toutes ces declarations etaient invalides et silencieusement ignorees,
      ce qui expliquait des fonds de rarete inexistants. */
-  --surface-subtle: #191510;
+  --surface-subtle: #1f1a14;
+  /* Un PUITS : cadre d'icone, piste de jauge. Plus sombre que le panneau,
+     pour que le contenu qu'il porte ressorte. Jamais pour une carte. */
+  --surface-well: #1a1610;
+  /* Rouge PLEIN (barre de vie, sceau de mort). --danger a ete eclairci pour
+     rester lisible en texte ; en aplat il virait au saumon. */
+  --danger-fill: #b8543a;
 
   /* Rarete des objets. Une couleur par palier, assez distincte pour se lire
      au coup d'oeil dans une grille. */
@@ -143,6 +186,20 @@ h4 {
   margin: 0;
 }
 
+/* Les titres prennent leur cran ici, pas la taille par defaut du navigateur
+   (18,72px pour un h3, qui ne correspond a rien dans l'echelle). */
+h2 {
+  font-size: var(--t-xl);
+}
+
+h3 {
+  font-size: var(--t-lg);
+}
+
+h4 {
+  font-size: var(--t-md);
+}
+
 p {
   margin: 0;
 }
@@ -150,13 +207,15 @@ p {
 button {
   appearance: none;
   border: 1px solid var(--border-strong);
-  background: linear-gradient(
-    180deg,
-    var(--surface-strong),
-    var(--surface-muted)
-  );
+  /* Bouton SECONDAIRE, le cas general. Un aplat un cran au-dessus des
+     cartes : l'ancien degrade panneau -> carte le rendait invisible une fois
+     pose sur une carte. */
+  background: var(--active-btn);
   color: var(--text);
-  border-radius: 10px;
+  /* Sans cette ligne un bouton garde la taille par defaut du navigateur
+     (13,33px), qui n'est dans aucun cran. */
+  font-size: var(--t-sm);
+  border-radius: var(--radius-sm);
   padding: 0.8rem 1rem;
   font-weight: 700;
   cursor: pointer;
@@ -278,12 +337,12 @@ button:disabled {
 .detail-label {
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  font-size: 0.75rem;
+  font-size: var(--t-xs);
   color: var(--text-faint);
 }
 
 .brand-lockup h1 {
-  font-size: clamp(1.8rem, 3vw, 2.5rem);
+  font-size: var(--t-display);
 }
 
 .primary-nav {
@@ -295,7 +354,7 @@ button:disabled {
 
 .nav-btn {
   min-width: 92px;
-  border-radius: 8px;
+  border-radius: var(--radius-xs);
 }
 
 .nav-btn.is-active {
@@ -664,7 +723,7 @@ button:disabled {
 
 .hero-identity h3 {
   margin: 0;
-  font-size: 1.35rem;
+  font-size: var(--t-lg);
   line-height: 1.15;
   color: var(--accent);
 }
@@ -672,7 +731,7 @@ button:disabled {
 .hero-identity__note {
   margin: 0;
   color: var(--text-soft);
-  font-size: 0.9rem;
+  font-size: var(--t-sm);
   line-height: 1.45;
 }
 
@@ -708,7 +767,7 @@ button:disabled {
 
 .hero-stats__head strong {
   font-family: var(--header-font);
-  font-size: 1.2rem;
+  font-size: var(--t-lg);
 }
 
 .hero-stat {
@@ -724,7 +783,7 @@ button:disabled {
 }
 
 .hero-stat__label {
-  font-size: 0.86rem;
+  font-size: var(--t-sm);
   color: var(--text-soft);
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -747,14 +806,14 @@ button:disabled {
 
 .hero-stat__value {
   font-family: var(--header-font);
-  font-size: 1rem;
+  font-size: var(--t-md);
   text-align: right;
 }
 
 .hero-stat__value small {
   color: var(--success);
   font-family: var(--body-font);
-  font-size: 0.78rem;
+  font-size: var(--t-xs);
   margin-left: 3px;
 }
 
@@ -803,24 +862,14 @@ button:disabled {
   gap: 10px;
 }
 
-/* La seule action principale du Hub : elle doit se voir avant tout le reste. */
+/* La seule action principale du Hub : plus haute que les autres boutons. */
 .hub-depart__go {
   padding: 1.05rem 1.2rem;
-  font-size: 1.1rem;
-  color: var(--bg, #14110c);
-  background: linear-gradient(180deg, #f0d896, var(--accent));
-  border-color: var(--accent);
-}
-
-.hub-depart__go:hover:not(:disabled) {
-  filter: brightness(1.08);
+  font-size: var(--t-md);
 }
 
 .hub-depart__conseil {
-  font-size: 0.82rem;
-  color: var(--text-soft);
-  background: transparent;
-  border-style: dashed;
+  font-size: var(--t-sm);
 }
 
 .hub-todo__list {
@@ -846,7 +895,7 @@ button:disabled {
 .hub-todo__item p,
 .hub-todo__vide {
   margin: 2px 0 0;
-  font-size: 0.85rem;
+  font-size: var(--t-sm);
   color: var(--text-soft);
 }
 
@@ -863,7 +912,7 @@ button:disabled {
 }
 
 .hub-focus-card__title {
-  font-size: 1.55rem;
+  font-size: var(--t-xl);
   margin-bottom: 6px;
 }
 
@@ -891,7 +940,7 @@ button:disabled {
 }
 
 .combat-card__name {
-  font-size: 1.55rem;
+  font-size: var(--t-xl);
   line-height: 1.1;
 }
 
@@ -937,13 +986,13 @@ button:disabled {
 
 .slot-item-name {
   font-family: var(--header-font);
-  font-size: 0.95rem;
+  font-size: var(--t-md);
   line-height: 1.35;
 }
 
 .slot-item-meta {
   color: var(--text-soft);
-  font-size: 0.82rem;
+  font-size: var(--t-sm);
 }
 
 .slot-empty .slot-item-name,
@@ -992,11 +1041,11 @@ button:disabled {
   align-items: center;
   gap: 6px;
   padding: 0.4rem 0.75rem;
-  border-radius: 8px;
+  border-radius: var(--radius-xs);
   border: 1px solid var(--border);
   background: var(--surface-muted);
   color: var(--text-soft);
-  font-size: 0.78rem;
+  font-size: var(--t-xs);
 }
 
 .legend-chip.unlocked {
@@ -1039,11 +1088,11 @@ button:disabled {
   align-items: center;
   gap: 6px;
   padding: 0.35rem 0.7rem;
-  border-radius: 8px;
+  border-radius: var(--radius-xs);
   border: 1px solid var(--border);
   background: var(--surface-muted);
   color: var(--text-soft);
-  font-size: 0.8rem;
+  font-size: var(--t-sm);
   width: auto;
 }
 
@@ -1083,7 +1132,7 @@ button:disabled {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
   gap: 4px 16px;
-  font-size: 0.88rem;
+  font-size: var(--t-sm);
 }
 
 .loot-list__item {
@@ -1329,9 +1378,9 @@ button:disabled {
 
 .map-controls button {
   padding: 0.4rem 0.7rem;
-  font-size: 0.8rem;
+  font-size: var(--t-sm);
   font-weight: 700;
-  border-radius: 8px;
+  border-radius: var(--radius-xs);
   box-shadow: none;
 }
 
@@ -1361,7 +1410,7 @@ button:disabled {
 .chapter-group {
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
-  background-color: var(--surface-subtle);
+  background-color: var(--surface-muted);
   overflow: hidden;
 }
 
@@ -1386,11 +1435,11 @@ button:disabled {
 
 .chapter-group__name {
   font-family: var(--header-font);
-  font-size: 0.92rem;
+  font-size: var(--t-sm);
 }
 
 .chapter-group__count {
-  font-size: 0.76rem;
+  font-size: var(--t-xs);
   color: var(--text-soft);
   font-variant-numeric: tabular-nums;
 }
@@ -1433,7 +1482,7 @@ button:disabled {
 .biome-shortcut.is-wip .biome-shortcut__title::after {
   content: " · chantier";
   color: var(--text-faint);
-  font-size: 0.72rem;
+  font-size: var(--t-xs);
   letter-spacing: 0.04em;
 }
 
@@ -1451,13 +1500,13 @@ button:disabled {
 }
 
 .biome-detail-card h4 {
-  font-size: 1.5rem;
+  font-size: var(--t-xl);
 }
 
 .danger-badge {
   padding: 0.45rem 0.8rem;
-  border-radius: 8px;
-  font-size: 0.76rem;
+  border-radius: var(--radius-xs);
+  font-size: var(--t-xs);
   font-weight: 700;
   border: 1px solid var(--border);
   background: var(--surface-muted);
@@ -1567,12 +1616,12 @@ button:disabled {
 
 .biome-shortcut__title {
   font-family: var(--header-font);
-  font-size: 0.84rem;
+  font-size: var(--t-sm);
   line-height: 1.2;
 }
 
 .biome-shortcut__meta {
-  font-size: 0.72rem;
+  font-size: var(--t-xs);
   color: var(--text-soft);
 }
 
@@ -1639,12 +1688,12 @@ button:disabled {
   padding: 12px 14px;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm, 6px);
-  background: var(--surface-subtle);
+  background: var(--surface-muted);
 }
 
 .rt-group h5 {
   margin: 0 0 4px;
-  font-size: 0.72rem;
+  font-size: var(--t-xs);
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--accent);
@@ -1652,7 +1701,7 @@ button:disabled {
 
 .rt-group .rt-stat {
   align-items: baseline;
-  font-size: 0.9rem;
+  font-size: var(--t-sm);
 }
 
 .rt-group .rt-stat small {
@@ -1671,7 +1720,7 @@ button:disabled {
   display: none;
   margin-top: 12px;
   padding: 10px 12px;
-  border-radius: 8px;
+  border-radius: var(--radius-xs);
   border: 1px solid var(--border);
   background: linear-gradient(
     180deg,
@@ -1679,7 +1728,7 @@ button:disabled {
     rgba(236, 225, 201, 0.92)
   );
   color: var(--text-soft);
-  font-size: 0.92rem;
+  font-size: var(--t-sm);
 }
 
 .build-cap-status.is-visible {
@@ -1697,19 +1746,11 @@ button:disabled {
 }
 
 .build-cap-status {
-  background: linear-gradient(
-    180deg,
-    rgba(37, 31, 24, 0.96),
-    rgba(28, 23, 18, 0.95)
-  );
+  background: var(--surface-muted);
 }
 
 .build-cap-status.is-maxed {
-  background: linear-gradient(
-    180deg,
-    rgba(53, 40, 24, 0.96),
-    rgba(40, 29, 18, 0.95)
-  );
+  background: color-mix(in srgb, var(--accent) 16%, var(--surface-muted));
 }
 
 .stat-line {
@@ -1781,6 +1822,22 @@ button:disabled {
   line-height: 1.1;
 }
 
+/* Telephone : la statistique sur une ligne, ses trois pas sur la suivante,
+   en trois colonnes egales. Cote a cote, le troisieme bouton passait dessous
+   des que le cout depassait quatre chiffres. */
+@media (max-width: 640px) {
+  .stat-line:has(.upgrade-action) {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .stat-line .upgrade-action {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+}
+
 .mini-upgrade__pas {
   font-weight: 700;
 }
@@ -1788,7 +1845,7 @@ button:disabled {
 /* Le prix vit dans le bouton, avec son unite : un nombre nu a cote d'un « + »
    ne disait pas qu'il s'agissait d'un cout. */
 .mini-upgrade .cost-label {
-  font-size: 0.72rem;
+  font-size: var(--t-xs);
   font-weight: 400;
   white-space: nowrap;
 }
@@ -1809,7 +1866,7 @@ button:disabled {
 .cost-label,
 .bonus-val {
   color: var(--text-faint);
-  font-size: 0.8rem;
+  font-size: var(--t-sm);
 }
 
 .bonus-val {
@@ -1819,7 +1876,7 @@ button:disabled {
   border-radius: 999px;
   background: rgba(100, 122, 68, 0.1);
   border: 1px solid transparent;
-  font-size: 0.78rem;
+  font-size: var(--t-xs);
   font-weight: 700;
   letter-spacing: 0.02em;
 }
@@ -1935,7 +1992,7 @@ button:disabled {
 
 .inventory-equipped-label,
 .inventory-item-type {
-  font-size: 0.72rem;
+  font-size: var(--t-xs);
   text-transform: uppercase;
   letter-spacing: 0.12em;
   color: var(--text-soft);
@@ -1943,7 +2000,7 @@ button:disabled {
 
 .inventory-equipped-name,
 .inventory-item-name {
-  font-size: 1rem;
+  font-size: var(--t-md);
   line-height: 1.25;
 }
 
@@ -1951,7 +2008,7 @@ button:disabled {
 .inventory-item-meta,
 .inventory-item-progress {
   color: var(--text-soft);
-  font-size: 0.88rem;
+  font-size: var(--t-sm);
 }
 
 .inventory-equipped-empty {
@@ -1973,7 +2030,7 @@ button:disabled {
       circle at 50% 42%,
       var(--item-glow, transparent),
       transparent 68%
-    ), var(--surface-subtle);
+    ), var(--surface-well);
   border: 1px solid var(--border);
 }
 
@@ -2078,7 +2135,7 @@ button:disabled {
   align-items: center;
   padding: 2px 8px;
   border-radius: 999px;
-  font-size: 0.66rem;
+  font-size: var(--t-xs);
   text-transform: uppercase;
   letter-spacing: 0.12em;
   color: color-mix(in srgb, var(--rarity-color) 72%, var(--text));
@@ -2100,41 +2157,33 @@ button:disabled {
 
 .inventory-item.item-type-weapon,
 .inventory-equipped-card.item-type-weapon {
-  background: linear-gradient(
-    180deg,
-    rgba(60, 38, 31, 0.96),
-    rgba(44, 28, 23, 0.94)
-  );
-  border-color: rgba(181, 109, 83, 0.35);
+  /* Une carte de niveau 2 legerement teintee : le type se lit a la bordure
+     et a la nuance, sans creer une quatrieme famille de fonds. */
+  background: color-mix(in srgb, #c8704f 16%, var(--surface-muted));
+  border-color: color-mix(in srgb, #c8704f 50%, transparent);
 }
 
 .inventory-item.item-type-armor,
 .inventory-equipped-card.item-type-armor {
-  background: linear-gradient(
-    180deg,
-    rgba(31, 40, 55, 0.96),
-    rgba(22, 29, 41, 0.94)
-  );
-  border-color: rgba(120, 140, 185, 0.34);
+  /* Une carte de niveau 2 legerement teintee : le type se lit a la bordure
+     et a la nuance, sans creer une quatrieme famille de fonds. */
+  background: color-mix(in srgb, #6f8fd0 16%, var(--surface-muted));
+  border-color: color-mix(in srgb, #6f8fd0 50%, transparent);
 }
 
 .inventory-item.item-type-accessory,
 .inventory-equipped-card.item-type-accessory {
-  background: linear-gradient(
-    180deg,
-    rgba(39, 46, 28, 0.96),
-    rgba(29, 34, 21, 0.94)
-  );
-  border-color: rgba(132, 155, 82, 0.34);
+  /* Une carte de niveau 2 legerement teintee : le type se lit a la bordure
+     et a la nuance, sans creer une quatrieme famille de fonds. */
+  background: color-mix(in srgb, #8aa84f 16%, var(--surface-muted));
+  border-color: color-mix(in srgb, #8aa84f 50%, transparent);
 }
 
 .inventory-equipped-card.item-type-ash {
-  background: linear-gradient(
-    180deg,
-    rgba(53, 40, 24, 0.96),
-    rgba(40, 29, 18, 0.94)
-  );
-  border-color: rgba(184, 141, 76, 0.34);
+  /* Une carte de niveau 2 legerement teintee : le type se lit a la bordure
+     et a la nuance, sans creer une quatrieme famille de fonds. */
+  background: color-mix(in srgb, #c9973f 16%, var(--surface-muted));
+  border-color: color-mix(in srgb, #c9973f 50%, transparent);
 }
 
 .ashes-container {
@@ -2290,15 +2339,11 @@ button:disabled {
   background: var(--hover-btn);
 }
 
-.dialogue__bouton--principal {
-  border-color: var(--accent);
-  color: var(--accent);
-  font-weight: 700;
-}
-
+/* Action destructrice : meme poids que le principal, mais en rouge plein. */
 .dialogue--danger .dialogue__bouton--principal {
   border-color: var(--danger);
-  color: var(--danger);
+  background: var(--danger-fill);
+  color: var(--text);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -2331,7 +2376,7 @@ button:disabled {
 
 .artwork-card img {
   width: 100%;
-  border-radius: 8px;
+  border-radius: var(--radius-xs);
   object-fit: cover;
 }
 
@@ -2345,7 +2390,7 @@ button:disabled {
     var(--surface-muted)
   );
   color: var(--text);
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   padding: 0.8rem 1rem;
   font-weight: 700;
   cursor: pointer;
@@ -2454,7 +2499,7 @@ button:disabled {
  */
 .bank-note {
   margin: 4px 0 8px;
-  font-size: 0.74rem;
+  font-size: var(--t-xs);
   line-height: 1.4;
   color: var(--text-faint);
 }
@@ -2503,7 +2548,7 @@ button:disabled {
 }
 
 .marker-boss {
-  background: var(--danger);
+  background: var(--danger-fill);
 }
 
 .combat-card {
@@ -2597,7 +2642,7 @@ button:disabled {
   max-width: 92%;
   margin: 0;
   padding: 13px 14px;
-  border-radius: 12px;
+  border-radius: var(--radius-sm);
   border: 1px solid var(--border);
   line-height: 1.5;
   background: var(--surface-muted);
@@ -2650,7 +2695,7 @@ button:disabled {
   border-radius: 999px;
   background: var(--accent-soft);
   color: var(--text);
-  font-size: 0.75rem;
+  font-size: var(--t-xs);
 }
 
 .log-kind-boss {
@@ -2698,7 +2743,7 @@ button:disabled {
 .hp-container > span {
   font-family: var(--header-font);
   letter-spacing: 0.03em;
-  font-size: 0.95rem;
+  font-size: var(--t-md);
   color: var(--text);
 }
 
@@ -2721,7 +2766,7 @@ button:disabled {
   position: absolute;
   inset: 0 auto 0 0;
   width: 100%;
-  background: linear-gradient(90deg, var(--danger), #d98c67);
+  background: linear-gradient(90deg, var(--danger-fill), #d98c67);
 }
 
 .hp-text {
@@ -2730,7 +2775,7 @@ button:disabled {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.82rem;
+  font-size: var(--t-sm);
   font-weight: 700;
   color: #fff;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
@@ -2849,7 +2894,7 @@ button:disabled {
   place-items: center;
   padding: 4px;
   border-radius: var(--radius-sm);
-  background-color: var(--surface-subtle);
+  background-color: var(--surface-well);
   border: 1px solid var(--border);
   opacity: 0.92;
 }
@@ -2885,8 +2930,8 @@ button:disabled {
   display: inline-grid;
   place-items: center;
   padding: 5px;
-  border-radius: 10px;
-  background: var(--surface-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--surface-well);
   border: 1px solid var(--border);
 }
 
@@ -2900,7 +2945,7 @@ button:disabled {
   background: var(--surface-strong);
   border: 1px solid var(--border-strong);
   color: var(--text);
-  font-size: 0.64rem;
+  font-size: var(--t-xs);
   font-weight: 700;
   line-height: 1.5;
   text-align: center;
@@ -2940,7 +2985,7 @@ button:disabled {
   z-index: 60;
   max-width: 340px;
   padding: 14px 16px;
-  border-radius: 8px;
+  border-radius: var(--radius-xs);
   border: 1px solid rgba(122, 101, 64, 0.28);
   background: linear-gradient(
       180deg,
@@ -2969,7 +3014,7 @@ button:disabled {
   display: block;
   margin-bottom: 4px;
   color: var(--accent);
-  font-size: 1rem;
+  font-size: var(--t-md);
 }
 
 #tooltip strong {
@@ -2979,7 +3024,7 @@ button:disabled {
 #tooltip small {
   display: block;
   color: var(--text-soft) !important;
-  font-size: 0.9rem;
+  font-size: var(--t-sm);
   line-height: 1.45;
 }
 
@@ -3022,7 +3067,7 @@ button:disabled {
 .tooltip-subtitle {
   display: block;
   color: var(--text-soft);
-  font-size: 0.9rem;
+  font-size: var(--t-sm);
   font-style: italic;
 }
 
@@ -3056,7 +3101,7 @@ button:disabled {
 
 .tooltip-set-bonus {
   color: var(--text-faint);
-  font-size: 0.9rem;
+  font-size: var(--t-sm);
 }
 
 .tooltip-set-bonus.is-active {
@@ -3080,7 +3125,7 @@ button:disabled {
   align-items: center;
   padding: 0.24rem 0;
   border-bottom: 1px dashed rgba(128, 107, 72, 0.18);
-  font-size: 0.86rem;
+  font-size: var(--t-sm);
 }
 
 .tooltip-compare-row.compact {
@@ -3143,7 +3188,7 @@ button:disabled {
 
 .prep-label {
   margin: 0 0 10px;
-  font-size: 0.78rem;
+  font-size: var(--t-xs);
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--text-soft);
@@ -3159,7 +3204,7 @@ button:disabled {
   text-align: left;
   padding: 14px;
   border: 1px solid var(--border);
-  background: var(--surface-subtle);
+  background: var(--surface-muted);
 }
 
 .prep-option strong,
@@ -3170,7 +3215,7 @@ button:disabled {
 .prep-option span {
   margin-top: 6px;
   color: var(--text-soft);
-  font-size: 0.92rem;
+  font-size: var(--t-sm);
 }
 
 .prep-option small {
@@ -3178,13 +3223,13 @@ button:disabled {
   margin-top: 8px;
   color: var(--text-soft);
   line-height: 1.45;
-  font-size: 0.82rem;
+  font-size: var(--t-sm);
 }
 
 .prep-option.is-active {
   border-color: var(--accent);
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent);
-  background: color-mix(in srgb, var(--surface-subtle) 82%, var(--accent) 18%);
+  background: color-mix(in srgb, var(--surface-muted) 82%, var(--accent) 18%);
 }
 
 /* Les regles du panneau d'intention supprime vivaient ici. La severite se
@@ -3218,7 +3263,7 @@ button:disabled {
   );
   color: var(--text);
   padding: 0.75rem 2.4rem 0.75rem 0.9rem;
-  border-radius: 8px;
+  border-radius: var(--radius-xs);
   box-shadow: 0 10px 20px rgba(58, 43, 20, 0.08);
   background-image: linear-gradient(
       180deg,
@@ -3250,7 +3295,7 @@ button:disabled {
 .codex-entry {
   padding: 12px 14px;
   border: 1px solid var(--border);
-  background: var(--surface-subtle);
+  background: var(--surface-muted);
 }
 
 .journal-entry-head {
@@ -3299,7 +3344,7 @@ button:disabled {
   margin-top: 4px;
   margin-bottom: 6px;
   color: var(--text-soft);
-  font-size: 0.88rem;
+  font-size: var(--t-sm);
 }
 
 @keyframes screenShake {
@@ -3514,7 +3559,7 @@ button:disabled {
   padding: 14px;
   border: 1px solid color-mix(in srgb, var(--accent) 22%, var(--border));
   border-radius: var(--radius-md);
-  background: var(--surface-subtle);
+  background: var(--surface-muted);
 }
 
 .crit-points__head {
@@ -3529,25 +3574,25 @@ button:disabled {
   font-family: var(--header-font);
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  font-size: 0.82rem;
+  font-size: var(--t-sm);
   color: var(--text-soft);
 }
 
 #crit-points-available {
   font-family: var(--header-font);
-  font-size: 1.15rem;
+  font-size: var(--t-lg);
   color: var(--accent);
 }
 
 .crit-points__hint {
-  font-size: 0.78rem;
+  font-size: var(--t-xs);
   color: var(--text-soft);
 }
 
 .crit-points__reset {
   margin-left: auto;
   padding: 4px 10px;
-  font-size: 0.76rem;
+  font-size: var(--t-xs);
   border-radius: 999px;
 }
 
@@ -3566,7 +3611,7 @@ button:disabled {
 
 .crit-points__super {
   margin: 10px 0 0;
-  font-size: 0.8rem;
+  font-size: var(--t-sm);
   line-height: 1.45;
   color: var(--text-soft);
 }
@@ -3615,7 +3660,7 @@ button:disabled {
   border-radius: 999px;
   background: var(--accent);
   color: #1a1408;
-  font-size: 0.7rem;
+  font-size: var(--t-xs);
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -3659,11 +3704,11 @@ button:disabled {
   padding: 10px 12px;
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
-  background: var(--surface-subtle);
+  background: var(--surface-muted);
 }
 
 .endgame-stats span {
-  font-size: 0.72rem;
+  font-size: var(--t-xs);
   letter-spacing: 0.05em;
   text-transform: uppercase;
   color: var(--text-soft);
@@ -3671,7 +3716,7 @@ button:disabled {
 
 .endgame-stats b {
   font-family: var(--header-font);
-  font-size: 1.25rem;
+  font-size: var(--t-lg);
   color: var(--accent);
 }
 
@@ -3684,7 +3729,7 @@ button:disabled {
   margin-bottom: 16px;
   border: 1px solid color-mix(in srgb, var(--accent) 26%, var(--border));
   border-radius: var(--radius-md);
-  background: var(--surface-subtle);
+  background: var(--surface-muted);
 }
 
 .endgame-rebirth .panel-copy {
@@ -3718,7 +3763,7 @@ button:disabled {
   padding: 12px 14px;
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
-  background: var(--surface-subtle);
+  background: var(--surface-muted);
 }
 
 /* Une epreuve accomplie le reste pour toujours, renaissances comprises. */
@@ -3735,7 +3780,7 @@ button:disabled {
 
 .trial-card__badge {
   flex: 0 0 auto;
-  font-size: 0.7rem;
+  font-size: var(--t-xs);
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--text-soft);
@@ -3747,7 +3792,7 @@ button:disabled {
 
 .trial-card__lore {
   margin: 0;
-  font-size: 0.82rem;
+  font-size: var(--t-sm);
   line-height: 1.45;
   color: var(--text-soft);
 }
@@ -3755,7 +3800,7 @@ button:disabled {
 .trial-card button {
   align-self: flex-start;
   padding: 7px 14px;
-  font-size: 0.82rem;
+  font-size: var(--t-sm);
   border-radius: 999px;
 }
 
@@ -3782,7 +3827,7 @@ button:disabled {
   border-radius: 0;
   background: color-mix(in srgb, var(--surface-strong) 70%, var(--border));
   color: var(--text-soft);
-  font-size: 0.9rem;
+  font-size: var(--t-sm);
   line-height: 1;
   cursor: pointer;
   transition: background 0.12s ease, color 0.12s ease;
@@ -3815,7 +3860,7 @@ button:disabled {
 
 .rebirth-tree__final {
   margin: 0;
-  font-size: 0.78rem;
+  font-size: var(--t-xs);
   color: var(--text-soft);
 }
 
@@ -3826,7 +3871,7 @@ button:disabled {
   padding: 11px 13px;
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
-  background: var(--surface-subtle);
+  background: var(--surface-muted);
 }
 
 .tree-node.is-full {
@@ -3842,13 +3887,13 @@ button:disabled {
 
 .tree-node__rank {
   font-family: var(--header-font);
-  font-size: 0.9rem;
+  font-size: var(--t-sm);
   color: var(--accent);
 }
 
 .tree-node__detail {
   margin: 0;
-  font-size: 0.8rem;
+  font-size: var(--t-sm);
   line-height: 1.4;
   color: var(--text-soft);
 }
@@ -3857,7 +3902,7 @@ button:disabled {
   align-self: flex-start;
   min-width: 46px;
   padding: 5px 12px;
-  font-size: 0.82rem;
+  font-size: var(--t-sm);
   border-radius: 999px;
 }
 
@@ -3875,12 +3920,12 @@ button:disabled {
   border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--border));
   border-left-width: 3px;
   border-radius: var(--radius-md);
-  background: var(--surface-subtle);
+  background: var(--surface-muted);
 }
 
 .biome-trait__label {
   display: block;
-  font-size: 0.7rem;
+  font-size: var(--t-xs);
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--accent);
@@ -3889,12 +3934,12 @@ button:disabled {
 
 .biome-trait strong {
   font-family: var(--header-font);
-  font-size: 1.05rem;
+  font-size: var(--t-md);
 }
 
 .biome-trait p {
   margin: 4px 0 0;
-  font-size: 0.82rem;
+  font-size: var(--t-sm);
   line-height: 1.45;
   color: var(--text-soft);
 }
@@ -3969,14 +4014,14 @@ button:disabled {
 .event-banner__title {
   margin: 0 0 2px;
   font-family: var(--header-font);
-  font-size: 0.92rem;
+  font-size: var(--t-sm);
   letter-spacing: 0.03em;
   color: var(--text);
 }
 
 .event-banner__text {
   margin: 0;
-  font-size: 0.78rem;
+  font-size: var(--t-xs);
   line-height: 1.35;
   color: var(--text-soft);
 }
@@ -3987,10 +4032,10 @@ button:disabled {
     padding: 8px 10px;
   }
   .event-banner__title {
-    font-size: 0.84rem;
+    font-size: var(--t-sm);
   }
   .event-banner__text {
-    font-size: 0.72rem;
+    font-size: var(--t-xs);
   }
 }
 
@@ -4008,7 +4053,7 @@ button:disabled {
 .combat-lane__name {
   margin: 0;
   font-family: var(--header-font);
-  font-size: 1rem;
+  font-size: var(--t-md);
   letter-spacing: 0.03em;
   line-height: 1.2;
   color: var(--text);
@@ -4020,7 +4065,7 @@ button:disabled {
 
 .combat-lane__meta {
   margin: 2px 0 0;
-  font-size: 0.76rem;
+  font-size: var(--t-xs);
   letter-spacing: 0.02em;
   color: var(--text-soft);
   overflow: hidden;
@@ -4035,10 +4080,10 @@ button:disabled {
 
 @media (max-width: 640px) {
   .combat-lane__name {
-    font-size: 0.9rem;
+    font-size: var(--t-sm);
   }
   .combat-lane__meta {
-    font-size: 0.7rem;
+    font-size: var(--t-xs);
   }
 }
 
@@ -4058,7 +4103,7 @@ button:disabled {
   height: 1.2rem;
   line-height: 1.2rem;
   font-family: var(--header-font);
-  font-size: 0.84rem;
+  font-size: var(--t-sm);
   letter-spacing: 0.02em;
   color: var(--accent);
   overflow: hidden;
@@ -4079,7 +4124,7 @@ button:disabled {
 
 @media (max-width: 640px) {
   .combat-lane__intent {
-    font-size: 0.78rem;
+    font-size: var(--t-xs);
   }
 }
 
@@ -4140,7 +4185,7 @@ button:disabled {
   border: 1px solid var(--border);
   border-radius: 999px;
   font-family: var(--header-font);
-  font-size: 0.68rem;
+  font-size: var(--t-xs);
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--text-soft);
@@ -4163,13 +4208,13 @@ button:disabled {
 }
 
 .contract.is-expired .contract__progress-fill {
-  background: var(--danger);
+  background: var(--danger-fill);
 }
 
 .contract__expired-note {
   margin: 6px 0 0;
   color: var(--danger);
-  font-size: 0.8rem;
+  font-size: var(--t-sm);
 }
 
 .ferveur-banner.is-hidden {
@@ -4185,14 +4230,14 @@ button:disabled {
 .ferveur-banner__rank {
   flex: 0 0 auto;
   font-family: var(--header-font);
-  font-size: 0.82rem;
+  font-size: var(--t-sm);
   letter-spacing: 0.03em;
   color: var(--accent);
 }
 
 .ferveur-banner__bank {
   flex: 0 0 auto;
-  font-size: 1.15rem;
+  font-size: var(--t-lg);
   font-weight: 700;
   color: var(--text);
   font-variant-numeric: tabular-nums;
@@ -4201,7 +4246,7 @@ button:disabled {
 .ferveur-banner__hint {
   flex: 1 1 auto;
   min-width: 0;
-  font-size: 0.72rem;
+  font-size: var(--t-xs);
   color: var(--text-soft);
 }
 
@@ -4235,16 +4280,16 @@ button:disabled {
   }
 
   .ferveur-banner__rank {
-    font-size: 0.74rem;
+    font-size: var(--t-xs);
   }
 
   .ferveur-banner__bank {
-    font-size: 1rem;
+    font-size: var(--t-md);
   }
 
   .ferveur-banner__hint {
     flex: 1 0 100%;
-    font-size: 0.68rem;
+    font-size: var(--t-xs);
   }
 }
 
@@ -4268,13 +4313,13 @@ button:disabled {
 
 .loadouts__title {
   font-family: var(--header-font);
-  font-size: 0.95rem;
+  font-size: var(--t-md);
   letter-spacing: 0.03em;
   color: var(--text);
 }
 
 .loadouts__hint {
-  font-size: 0.74rem;
+  font-size: var(--t-xs);
   color: var(--text-soft);
 }
 
@@ -4332,7 +4377,7 @@ button:disabled {
   background: none;
   color: var(--text-soft);
   font-family: var(--body-font);
-  font-size: 0.82rem;
+  font-size: var(--t-sm);
   cursor: pointer;
 }
 
@@ -4352,7 +4397,7 @@ button:disabled {
   flex: 1 1 auto;
   min-width: 0;
   font-family: var(--header-font);
-  font-size: 0.92rem;
+  font-size: var(--t-sm);
   color: var(--text);
   /* Un nom long ne doit pas pousser le badge hors de la carte. */
   overflow: hidden;
@@ -4366,14 +4411,14 @@ button:disabled {
   border-radius: 999px;
   background: var(--accent);
   color: var(--surface-strong);
-  font-size: 0.66rem;
+  font-size: var(--t-xs);
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
 
 .loadout__pieces {
   margin: 0;
-  font-size: 0.76rem;
+  font-size: var(--t-xs);
   line-height: 1.4;
   color: var(--text-soft);
   /* Deux lignes au plus : quatre pieces ne doivent pas doubler la carte. */
@@ -4393,7 +4438,7 @@ button:disabled {
   flex: 1 1 auto;
   min-width: 0;
   padding: 8px 10px;
-  font-size: 0.76rem;
+  font-size: var(--t-xs);
   border-radius: var(--radius-sm);
   white-space: nowrap;
 }
@@ -4436,12 +4481,12 @@ button:disabled {
     /* 44px de haut : en dessous, une cible tactile devient peu fiable. */
     min-height: 44px;
     padding: 10px 6px;
-    font-size: 0.72rem;
+    font-size: var(--t-xs);
   }
 
   .loadout__actions .loadout__load {
     flex: 1 1 100%;
-    font-size: 0.8rem;
+    font-size: var(--t-sm);
   }
 }
 
@@ -4452,7 +4497,7 @@ button:disabled {
 .contract-empty {
   margin: 0 0 10px;
   color: var(--text-soft);
-  font-size: 0.82rem;
+  font-size: var(--t-sm);
 }
 
 /*
@@ -4463,18 +4508,18 @@ button:disabled {
  */
 .contract-faveur {
   margin: 0 0 4px;
-  font-size: 0.86rem;
+  font-size: var(--t-sm);
   color: var(--text-soft);
 }
 
 .contract-faveur strong {
   color: var(--accent-strong, var(--accent));
-  font-size: 0.95rem;
+  font-size: var(--t-md);
 }
 
 .contract-faveur__aide {
   margin: 0 0 12px;
-  font-size: 0.76rem;
+  font-size: var(--t-xs);
   line-height: 1.4;
   color: var(--text-faint, var(--text-soft));
   opacity: 0.85;
@@ -4503,7 +4548,7 @@ button:disabled {
   padding: 2px 9px;
   border-radius: 999px;
   border: 1px solid currentColor;
-  font-size: 0.66rem;
+  font-size: var(--t-xs);
   letter-spacing: 0.05em;
   text-transform: uppercase;
 }
@@ -4524,13 +4569,13 @@ button:disabled {
   flex: 1 1 auto;
   min-width: 0;
   font-family: var(--header-font);
-  font-size: 1rem;
+  font-size: var(--t-md);
   color: var(--text);
 }
 
 .contract__text {
   margin: 0;
-  font-size: 0.82rem;
+  font-size: var(--t-sm);
   line-height: 1.45;
   color: var(--text-soft);
 }
@@ -4556,7 +4601,7 @@ button:disabled {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.74rem;
+  font-size: var(--t-xs);
   font-variant-numeric: tabular-nums;
   color: var(--text);
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.65);
@@ -4564,7 +4609,7 @@ button:disabled {
 
 .contract__reward {
   margin: 0;
-  font-size: 0.78rem;
+  font-size: var(--t-xs);
   color: var(--text);
 }
 
@@ -4627,7 +4672,7 @@ button:disabled {
 /* Relancer ne doit pas attirer l'oeil autant que reclamer. */
 .contract__abandon {
   opacity: 0.8;
-  font-size: 0.8rem;
+  font-size: var(--t-sm);
 }
 
 /*
@@ -4681,11 +4726,11 @@ button:disabled {
 
 @media (max-width: 640px) {
   .contract__title {
-    font-size: 0.92rem;
+    font-size: var(--t-sm);
   }
 
   .contract__text {
-    font-size: 0.78rem;
+    font-size: var(--t-xs);
   }
 
   /*
@@ -4738,7 +4783,7 @@ button:disabled {
   order: -1;
   margin-bottom: 4px;
   font-family: var(--header-font);
-  font-size: 0.68rem;
+  font-size: var(--t-xs);
   letter-spacing: 0.3em;
   text-transform: uppercase;
   color: var(--accent);
@@ -4746,7 +4791,7 @@ button:disabled {
 
 .event-banner[data-tone="boss"] .event-banner__title {
   margin: 0;
-  font-size: clamp(1.25rem, 3.4vw, 1.9rem);
+  font-size: var(--t-titre);
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -4967,7 +5012,7 @@ button:disabled {
   top: 12%;
   z-index: 4;
   font-family: var(--header-font);
-  font-size: 1.15rem;
+  font-size: var(--t-lg);
   font-weight: 700;
   line-height: 1;
   white-space: nowrap;
@@ -4978,7 +5023,7 @@ button:disabled {
 }
 
 .floating-number--critique {
-  font-size: 1.5rem;
+  font-size: var(--t-xl);
   color: #ffd66e;
   text-shadow: 0 2px 0 rgb(40 20 0 / 90%), 0 0 12px rgb(255 170 40 / 85%);
 }
@@ -4988,13 +5033,13 @@ button:disabled {
 }
 
 .floating-number--esquive {
-  font-size: 0.95rem;
+  font-size: var(--t-md);
   letter-spacing: 0.08em;
   color: #9fc4e8;
 }
 
 .floating-number--affliction {
-  font-size: 0.95rem;
+  font-size: var(--t-md);
 }
 
 /* Le survol d'une affliction ouvre son explication. */
@@ -5101,7 +5146,7 @@ button:disabled {
 
 .level-toast__kicker {
   font-family: var(--header-font);
-  font-size: 0.68rem;
+  font-size: var(--t-xs);
   letter-spacing: 0.3em;
   text-transform: uppercase;
   color: var(--accent);
@@ -5109,7 +5154,7 @@ button:disabled {
 
 .level-toast__value {
   font-family: var(--header-font);
-  font-size: clamp(1.5rem, 4vw, 2.2rem);
+  font-size: var(--t-display);
   font-weight: 700;
   letter-spacing: 0.06em;
   background: linear-gradient(
@@ -5181,7 +5226,7 @@ button:disabled {
 
 .codex-boss-count {
   margin: 0 0 4px;
-  font-size: 0.85rem;
+  font-size: var(--t-sm);
   color: var(--text-soft);
 }
 
@@ -5220,13 +5265,13 @@ button:disabled {
 
 .codex-boss__name {
   font-family: var(--header-font);
-  font-size: 0.72rem;
+  font-size: var(--t-xs);
   line-height: 1.2;
   color: var(--text);
 }
 
 .codex-boss__zone {
-  font-size: 0.68rem;
+  font-size: var(--t-xs);
   color: var(--text-faint);
 }
 
@@ -5356,7 +5401,7 @@ body.bilan-ouvert {
 }
 
 .bilan--mort .bilan__carte::before {
-  background: var(--danger);
+  background: var(--danger-fill);
 }
 
 .bilan--mort .bilan__carte {
@@ -5404,18 +5449,18 @@ body.bilan-ouvert {
 }
 
 .bilan--mort .bilan__sceau::before {
-  background: var(--danger);
+  background: var(--danger-fill);
   transform: translate(-50%, -50%) rotate(45deg);
 }
 
 .bilan--mort .bilan__sceau::after {
-  background: var(--danger);
+  background: var(--danger-fill);
   transform: translate(-50%, -50%) rotate(-45deg);
 }
 
 .bilan__kicker {
   margin: 0 0 4px;
-  font-size: 0.72rem;
+  font-size: var(--t-xs);
   letter-spacing: 0.22em;
   text-transform: uppercase;
   color: var(--text-faint);
@@ -5424,7 +5469,7 @@ body.bilan-ouvert {
 .bilan__titre {
   margin: 0;
   font-family: var(--header-font);
-  font-size: clamp(1.4rem, 5vw, 1.9rem);
+  font-size: var(--t-titre);
   letter-spacing: 0.04em;
   color: var(--accent);
 }
@@ -5435,7 +5480,7 @@ body.bilan-ouvert {
 
 .bilan__cause {
   margin: 10px 0 0;
-  font-size: 0.98rem;
+  font-size: var(--t-md);
   line-height: 1.45;
   color: var(--text-soft);
 }
@@ -5481,13 +5526,13 @@ body.bilan-ouvert {
 }
 
 .bilan__ligne--total dd {
-  font-size: 1.15rem;
+  font-size: var(--t-lg);
   color: var(--accent);
 }
 
 .bilan__note {
   margin: 10px 0 0;
-  font-size: 0.86rem;
+  font-size: var(--t-sm);
   line-height: 1.45;
   color: var(--text-faint);
 }
@@ -5495,7 +5540,7 @@ body.bilan-ouvert {
 .bilan__sous-titre {
   margin: 18px 0 8px;
   font-family: var(--body-font);
-  font-size: 0.74rem;
+  font-size: var(--t-xs);
   font-weight: 700;
   letter-spacing: 0.2em;
   text-transform: uppercase;
@@ -5530,7 +5575,7 @@ body.bilan-ouvert {
 }
 
 .bilan__objet-statut {
-  font-size: 0.76rem;
+  font-size: var(--t-xs);
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--text-faint);
@@ -5566,7 +5611,7 @@ body.bilan-ouvert {
   background: var(--active-btn);
   color: var(--text);
   font-family: var(--body-font);
-  font-size: 1rem;
+  font-size: var(--t-md);
   font-weight: 700;
   cursor: pointer;
 }
@@ -5582,13 +5627,6 @@ body.bilan-ouvert {
 
 .bilan__bouton--principal {
   flex-basis: 100%;
-  border-color: var(--accent);
-  background: linear-gradient(180deg, #d9be83, #a98c52);
-  color: #17120a;
-}
-
-.bilan__bouton--principal:hover {
-  background: linear-gradient(180deg, #e6cd95, #b5985c);
 }
 
 @keyframes bilan-voile {
@@ -5677,7 +5715,7 @@ body.bilan-ouvert {
   gap: 4px 10px;
   min-width: 0;
   margin: 0;
-  font-size: clamp(1.15rem, 3.4vw, 1.9rem);
+  font-size: var(--t-titre);
   line-height: 1.15;
 }
 
@@ -5839,14 +5877,14 @@ body.bilan-ouvert {
 }
 
 .combat-barre__libelle {
-  font-size: 1rem;
+  font-size: var(--t-md);
   font-weight: 700;
 }
 
 .combat-barre__detail {
   max-width: 100%;
   overflow: hidden;
-  font-size: 0.78rem;
+  font-size: var(--t-xs);
   font-weight: 400;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -5854,15 +5892,11 @@ body.bilan-ouvert {
 }
 
 /* La cendre est le geste actif du combat : seul bouton plein de la barre. */
+/* La cendre est un geste de combat, pas la decision de l'ecran : bouton
+   secondaire, que son lisere dore distingue des utilitaires. La decision,
+   c'est le repli (voir les trois boutons en tete de feuille). */
 .combat-barre__cendre {
   border-color: var(--accent);
-  background: linear-gradient(180deg, #d9be83, #a98c52);
-  color: #17120a;
-}
-
-.combat-barre__cendre:hover:not(:disabled) {
-  background: linear-gradient(180deg, #e6cd95, #b5985c);
-  color: #17120a;
 }
 
 .combat-barre__cendre:disabled {
@@ -5884,8 +5918,6 @@ body.bilan-ouvert {
 
 /* Debut de partie : assez de runes pour un niveau, le repli se signale. */
 .combat-barre__repli.is-conseille {
-  border-color: var(--accent);
-  color: var(--accent);
   animation: cendre-appel 1.6s ease-in-out infinite;
 }
 
@@ -5960,7 +5992,7 @@ body.bilan-ouvert {
 }
 
 .combat-reglages__etat {
-  font-size: 0.78rem;
+  font-size: var(--t-xs);
   font-weight: 400;
   color: var(--text-faint);
 }
@@ -5998,7 +6030,7 @@ body.bilan-ouvert {
 .combat-reglage__note {
   flex: 1 1 100%;
   margin: 0;
-  font-size: 0.76rem;
+  font-size: var(--t-xs);
   line-height: 1.4;
   color: var(--text-faint);
 }
@@ -6053,7 +6085,7 @@ body.bilan-ouvert {
   min-width: 0;
   overflow: hidden;
   font-family: var(--body-font);
-  font-size: 0.86rem;
+  font-size: var(--t-sm);
   letter-spacing: 0;
   text-align: right;
   text-overflow: ellipsis;
@@ -6106,7 +6138,7 @@ body.bilan-ouvert {
     display: flex;
     justify-content: space-between;
     gap: 12px;
-    font-size: 0.9rem;
+    font-size: var(--t-sm);
   }
 
   body.en-expedition #currency-panel p {
@@ -6132,12 +6164,12 @@ body.bilan-ouvert {
   /* « FOR 5 · VIG 0 · ARM 100 » doit tenir en entier dans une demi-largeur
      de 320 px. */
   .combat-lane__meta {
-    font-size: 0.66rem;
+    font-size: var(--t-xs);
     letter-spacing: 0;
   }
 
   .combat-lane__name {
-    font-size: 0.84rem;
+    font-size: var(--t-sm);
     letter-spacing: 0;
   }
 
@@ -6190,7 +6222,7 @@ body.bilan-ouvert {
     width: 64px;
     height: 100%;
     padding: 6px 4px;
-    font-size: 0.78rem;
+    font-size: var(--t-xs);
   }
 
   /* Le libelle long devient « Auto » : la place manque, le sens reste. */
@@ -6200,7 +6232,7 @@ body.bilan-ouvert {
 
   .combat-reglages > summary > span:first-child::before {
     content: "Auto";
-    font-size: 0.86rem;
+    font-size: var(--t-sm);
   }
 
   .combat-reglages > summary::after {
@@ -6208,7 +6240,7 @@ body.bilan-ouvert {
   }
 
   .combat-reglages__etat {
-    font-size: 0.68rem;
+    font-size: var(--t-xs);
   }
 
   /* Un point plutot qu'une phrase : actif ou non. */
@@ -6272,4 +6304,66 @@ body.bilan-ouvert {
   border-radius: 50%;
   background: var(--accent);
   box-shadow: 0 0 0 3px rgb(198 172 116 / 25%);
+}
+
+/*
+ * TROIS BOUTONS, pas dix-sept.
+ *
+ *   principal   dore plein. UN SEUL par ecran : l'action que l'ecran attend.
+ *               Hub : partir. Carte : explorer. Combat : se replier.
+ *               Bilan et dialogue : la reponse attendue.
+ *   secondaire  la regle `button` ci-dessus.
+ *   discret     sans fond : un retour, une remise a zero, un lien.
+ *
+ * Ce bloc est EN FIN DE FEUILLE, et il doit y rester : .bilan__bouton et
+ * .dialogue__bouton posent leur propre fond plus haut, a specificite egale.
+ * Place avant eux, le dore etait ecrase et le bouton principal du bilan
+ * sortait en secondaire.
+ *
+ * Les selecteurs sont regroupes ici plutot que recopies : l'action principale
+ * avait une forme differente sur chaque ecran, et c'est ce qui faisait dire
+ * que le jeu manquait de coherence sans qu'on sache montrer ou.
+ */
+.btn-principal,
+.hub-depart__go,
+#start-selected-biome,
+.combat-barre__repli,
+.bilan__bouton--principal,
+.dialogue__bouton--principal {
+  border-color: var(--accent);
+  background: linear-gradient(180deg, #ecd392, var(--accent));
+  color: #17120a;
+}
+
+.btn-principal:hover:not(:disabled),
+.hub-depart__go:hover:not(:disabled),
+#start-selected-biome:hover:not(:disabled),
+.combat-barre__repli:hover:not(:disabled),
+.bilan__bouton--principal:hover:not(:disabled),
+.dialogue__bouton--principal:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.btn-principal:disabled,
+.hub-depart__go:disabled,
+#start-selected-biome:disabled,
+.combat-barre__repli:disabled {
+  border-color: var(--border);
+  background: var(--disabled-btn);
+  color: var(--text-faint);
+  filter: none;
+}
+
+.btn-discret,
+.hub-depart__conseil {
+  background: transparent;
+  border-color: var(--border);
+  color: var(--text-soft);
+  box-shadow: none;
+}
+
+.btn-discret:hover:not(:disabled),
+.hub-depart__conseil:hover:not(:disabled) {
+  color: var(--text);
+  border-color: var(--border-strong);
 }

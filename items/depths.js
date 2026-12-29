@@ -5,7 +5,7 @@ import { ActionLog } from "../ui-action-log.js";
 
 export const DEPTHS = {
   ainsel_shard_spear: {
-    name: "Lance d'Eclat d'Ainsel",
+    name: "Lance d'Éclat d'Ainsel",
     type: ITEM_TYPES.WEAPON,
     rarity: ITEM_RARITIES.RARE,
     set: "AINSEL_ASTRAL",
@@ -121,7 +121,7 @@ export const DEPTHS = {
   },
 
   prince_bark_talisman: {
-    name: "Talisman d'Ecorce Princière",
+    name: "Talisman d'Écorce Princière",
     type: ITEM_TYPES.ACCESSORY,
     rarity: ITEM_RARITIES.RARE,
     set: "ROOTBOUND",

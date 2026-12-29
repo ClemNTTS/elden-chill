@@ -42,14 +42,14 @@ export const POINTS_PER_REBIRTH = 2;
 export const REBIRTH_NODES = [
   {
     id: "runes",
-    name: "Heritage de runes",
+    name: "Héritage de runes",
     detail: "+10% de gain de runes par rang.",
     maxRank: 5,
     perRank: 0.1,
   },
   {
     id: "will",
-    name: "Volonte",
+    name: "Volonté",
     detail: "+5 au niveau maximum par rang.",
     maxRank: 5,
     perRank: 5,
@@ -69,7 +69,7 @@ export const REBIRTH_NODES = [
    */
   {
     id: "grace",
-    name: "Grace persistante",
+    name: "Grâce persistante",
     detail: "+1 charge de cendre de guerre par rang.",
     maxRank: 2,
     perRank: 1,
@@ -87,8 +87,8 @@ export const REBIRTH_NODES = [
    */
   {
     id: "edge",
-    name: "Tranchant du Sans-Eclat",
-    detail: "+4% de degats infliges par rang, sorts compris.",
+    name: "Tranchant du Sans-Éclat",
+    detail: "+4% de dégâts infligés par rang, sorts compris.",
     maxRank: 5,
     perRank: 0.04,
   },
@@ -101,7 +101,7 @@ export const REBIRTH_NODES = [
   },
   {
     id: "bark",
-    name: "Ecorce de l'Arbre",
+    name: "Écorce de l'Arbre",
     detail: "+5% d'armure effective par rang.",
     maxRank: 5,
     perRank: 0.05,
@@ -113,15 +113,15 @@ export const REBIRTH_NODES = [
    */
   {
     id: "storm",
-    name: "Peau de tempete",
-    detail: "+1 a toutes les resistances par rang.",
+    name: "Peau de tempête",
+    detail: "+1 à toutes les résistances par rang.",
     maxRank: 5,
     perRank: 1,
   },
   {
     id: "breaker",
     name: "Brise-Armure",
-    detail: "+3% de penetration d'armure par rang.",
+    detail: "+3% de pénétration d'armure par rang.",
     maxRank: 5,
     perRank: 0.03,
   },
@@ -318,28 +318,28 @@ export const TRIALS = [
     id: "trial_watcher",
     biomeId: "trial_watcher",
     name: "Le Veilleur sans Nom",
-    lore: "Il attend au bout de la route depuis avant l'Arbre. Il n'a rien a donner.",
+    lore: "Il attend au bout de la route depuis avant l'Arbre. Il n'a rien à donner.",
     suggestedRebirth: 1,
   },
   {
     id: "trial_twin",
     biomeId: "trial_twin",
     name: "Les Jumeaux d'Ombre",
-    lore: "Deux silhouettes qui frappent au meme instant, et ne se fatiguent pas.",
+    lore: "Deux silhouettes qui frappent au même instant, et ne se fatiguent pas.",
     suggestedRebirth: 3,
   },
   {
     id: "trial_hollow",
     biomeId: "trial_hollow",
     name: "La Couronne Creuse",
-    lore: "Ce qui reste d'un souverain qui a refuse de finir.",
+    lore: "Ce qui reste d'un souverain qui a refusé de finir.",
     suggestedRebirth: 6,
   },
   {
     id: "trial_first",
     biomeId: "trial_first",
-    name: "Le Premier Sans-Eclat",
-    lore: "Celui qui a tente avant vous, et qui n'est jamais reparti.",
+    name: "Le Premier Sans-Éclat",
+    lore: "Celui qui a tenté avant vous, et qui n'est jamais réparti.",
     suggestedRebirth: 10,
   },
 ];

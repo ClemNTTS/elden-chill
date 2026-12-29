@@ -27,7 +27,7 @@ export const BIOME_TRAITS = {
   festival: {
     name: "Festival sanglant",
     detail:
-      "Les habitants s'excitent : chaque ennemi gagne 8% d'attaque a chaque tour, sans plafond. Les combats longs deviennent mortels.",
+      "Les habitants s'excitent : chaque ennemi gagne 8% d'attaque à chaque tour, sans plafond. Les combats longs deviennent mortels.",
     onTurn: ({ enemies }) => {
       let escalated = false;
       enemies.forEach((enemy) => {
@@ -37,7 +37,7 @@ export const BIOME_TRAITS = {
         escalated = true;
       });
       return escalated && enemies[0]?._festival % 3 === 0
-        ? ["Les tambours accelerent. La foule hurle plus fort."]
+        ? ["Les tambours accélèrent. La foule hurle plus fort."]
         : [];
     },
   },
@@ -45,7 +45,7 @@ export const BIOME_TRAITS = {
   toxic_mist: {
     name: "Brume toxique",
     detail:
-      "L'air lui-meme est empoisonne : 2 cumuls de Poison par tour, attenues par la resistance au poison.",
+      "L'air lui-même est empoisonné : 2 cumuls de Poison par tour, atténués par la résistance au poison.",
     onTurn: () => {
       applyEffect(gameState.playerEffects, "POISON", 2);
       return [];
@@ -55,14 +55,14 @@ export const BIOME_TRAITS = {
   blood_contract: {
     name: "Contrat de sang",
     detail:
-      "Le Manoir paie ses tueurs : +80% de runes. En echange, aucun soin n'est possible tant que vous etes dedans.",
+      "Le Manoir paie ses tueurs : +80% de runes. En échange, aucun soin n'est possible tant que vous êtes dedans.",
     runBuff: { runeGainMult: 0.8, noHeal: 1 },
   },
 
   serpent_blood: {
     name: "Sang du serpent",
     detail:
-      "Tout ce qui vit ici se recompose : les ennemis regagnent 3% de leur vie maximale par tour. Il faut frapper plus vite que ca.",
+      "Tout ce qui vit ici se recompose : les ennemis regagnent 3% de leur vie maximale par tour. Il faut frapper plus vite que ça.",
     onTurn: ({ enemies }) => {
       const msgs = [];
       enemies.forEach((enemy) => {
@@ -76,22 +76,22 @@ export const BIOME_TRAITS = {
   },
 
   sealed_grace: {
-    name: "Grace scellee",
+    name: "Grâce scellée",
     detail:
-      "La Tour coupe le lien : aucun soin, d'aucune source. Votre barre de vie ne remontera pas avant la sortie.",
+      "La Tour coupe le lien : aucun soin, d'aucune source. Votre barre de vie ne remontera pas avant la fin de l'expédition.",
     runBuff: { noHeal: 1 },
   },
 
   eternal_night: {
-    name: "Nuit eternelle",
+    name: "Nuit éternelle",
     detail:
-      "On ne voit pas venir les coups : votre chance d'esquive est divisee par deux.",
+      "On ne voit pas venir les coups : votre chance d'esquive est divisée par deux.",
     runBuff: { dodgeMult: 0.5 },
   },
 
   ember_field: {
     name: "Braises anciennes",
-    detail: "Le sol couve encore : 2 tours de Brulure appliques a chaque tour.",
+    detail: "Le sol couve encore : 2 tours de Brûlure appliqués à chaque tour.",
     onTurn: () => {
       applyEffect(gameState.playerEffects, "BURN", 2);
       return [];
@@ -99,9 +99,9 @@ export const BIOME_TRAITS = {
   },
 
   scarlet_bloom: {
-    name: "Floraison ecarlate",
+    name: "Floraison écarlate",
     detail:
-      "Les spores tombent en continu : 2 tours de Putrefaction par tour. La resistance a la putrefaction n'est plus optionnelle.",
+      "Les spores tombent en continu : 2 tours de Putréfaction par tour. La résistance à la putréfaction n'est plus optionnelle.",
     onTurn: () => {
       applyEffect(gameState.playerEffects, "SCARLET_ROT", 2);
       return [];
@@ -109,27 +109,27 @@ export const BIOME_TRAITS = {
   },
 
   tempest: {
-    name: "Tempete perpetuelle",
+    name: "Tempête perpétuelle",
     detail:
-      "La foudre frappe au hasard : 1,5% de vos points de vie maximum par tour, et ca ignore l'armure.",
+      "La foudre frappe au hasard : 1,5% de vos points de vie maximum par tour, et ça ignore l'armure.",
     onTurn: ({ playerMaxHp }) => {
       const damage = Math.max(1, Math.floor(playerMaxHp * 0.015));
       runtimeState.playerCurrentHp -= damage;
-      return [`La tempete vous cingle (-${damage} PV).`];
+      return [`La tempête vous cingle (-${damage} PV).`];
     },
   },
 
   ashen_veil: {
     name: "Voile de cendre",
     detail:
-      "La cendre ronge les plaques : votre armure effective est reduite de 20%.",
+      "La cendre ronge les plaques : votre armure effective est réduite de 20%.",
     runBuff: { armorMult: 0.8 },
   },
 
   no_retreat: {
     name: "Nulle part ou fuir",
     detail:
-      "Au pied du Trone, il n'y a plus de route derriere. Le repli est impossible tant que la Bete d'Elden n'est pas tombee, et le Fleau mortel s'accumule d'un cumul par tour.",
+      "Au pied du Trône, il n'y a plus de route derrière. Le repli est impossible tant que la Bête d'Elden n'est pas tombée, et le Fléau mortel s'accumule d'un cumul par tour.",
     runBuff: { noRetreat: 1 },
     onTurn: () => {
       applyEffect(gameState.playerEffects, "DEATH_BLIGHT", 1);
@@ -140,7 +140,7 @@ export const BIOME_TRAITS = {
   beast_offering: {
     name: "Offrande bestiale",
     detail:
-      "Gurranq ne recoit pas d'elites, mais il paie : aucune rencontre rare, et +120% de chance de butin.",
+      "Gurranq ne reçoit pas d'élites, mais il paie : aucune rencontre rare, et +120% de chance de butin.",
     runBuff: { rareChanceMult: 0, lootChanceMult: 2.2 },
   },
 
@@ -158,7 +158,7 @@ export const BIOME_TRAITS = {
   gauntlet: {
     name: "Gantelet des champions",
     detail:
-      "Quatre champions s'enchainent sans repos : aucun soin entre les combats, et chaque palier est un boss.",
+      "Quatre champions s'enchaînent sans repos : aucun soin entre les combats, et chaque palier est un boss.",
     runBuff: { noHeal: 1 },
   },
 };
@@ -215,7 +215,7 @@ export const tickBiomeTraits = (playerMaxHp) => {
     const affliction = AFFLICTION_DU_DANGER[danger];
     if (affliction && Math.random() < Math.min(0.3, pression * 0.08)) {
       applyEffect(gameState.playerEffects, affliction, 1);
-      messages.push("La route d'avidite vous expose : le danger vous gagne.");
+      messages.push("La route d'avidité vous expose : le danger vous gagne.");
     }
   }
 

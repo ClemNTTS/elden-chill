@@ -108,7 +108,7 @@ export const CONTRACT_ITEMS = {
     set: "OATHBOUND",
     isAlwaysMax: true,
     description:
-      "Exclusif aux contrats. Force +18%. Serment : tant qu'un contrat est en cours, Force +8% (commune), +18% (rare) ou +30% (legendaire).",
+      "Exclusif aux contrats. Force +18%. Serment : tant qu'un contrat est en cours, Force +8% (commune), +18% (rare) ou +30% (légendaire).",
     applyMult: (stats) => {
       stats.strength *= 1.18;
       /*
@@ -141,7 +141,7 @@ export const CONTRACT_ITEMS = {
     rarity: ITEM_RARITIES.RARE,
     set: "OATHBOUND",
     isAlwaysMax: true,
-    description: "Exclusif aux contrats. Force +12%. Penetration d'armure +42.",
+    description: "Exclusif aux contrats. Force +12%. Pénétration d'armure +42.",
     applyFlat: (stats) => {
       stats.flatDamagePenetration += 42;
     },
@@ -161,7 +161,7 @@ export const CONTRACT_ITEMS = {
     rarity: ITEM_RARITIES.RARE,
     set: "BOUNTY_HUNTER",
     isAlwaysMax: true,
-    description: "Exclusif aux contrats. Dexterite +20%. Chance critique +17%.",
+    description: "Exclusif aux contrats. Dextérité +20%. Chance critique +17%.",
     applyFlat: (stats) => {
       stats.critChance += 0.17;
     },
@@ -177,7 +177,7 @@ export const CONTRACT_ITEMS = {
     set: "BOUNTY_HUNTER",
     isAlwaysMax: true,
     description:
-      "Exclusif aux contrats. Dexterite +15%. Esquive +10% et +12 Armure.",
+      "Exclusif aux contrats. Dextérité +15%. Esquive +10% et +12 Armure.",
     applyFlat: (stats) => {
       stats.armor += 12;
       stats.dodgeChance += 0.1;
@@ -194,7 +194,7 @@ export const CONTRACT_ITEMS = {
     set: "BOUNTY_HUNTER",
     isAlwaysMax: true,
     description:
-      "Exclusif aux contrats. +43% de gain de runes. Dette exigee : votre armure est reduite de 8%.",
+      "Exclusif aux contrats. +43% de gain de runes. Dette exigée : votre armure est réduite de 8%.",
     applyFlat: (stats) => {
       stats.runeGainMult += 0.43;
     },
@@ -216,7 +216,7 @@ export const CONTRACT_ITEMS = {
     set: "ARCHIVIST",
     isAlwaysMax: true,
     description:
-      "Exclusif aux contrats. Intelligence +20%. Sentence : chaque coup a 43% de chance d'appliquer 3 cumuls de Fleau mortel.",
+      "Exclusif aux contrats. Intelligence +20%. Sentence : chaque coup a 43% de chance d'appliquer 3 cumuls de Fléau mortel.",
     applyMult: (stats) => {
       stats.intelligence *= 1.2;
     },
@@ -235,7 +235,7 @@ export const CONTRACT_ITEMS = {
     set: "ARCHIVIST",
     isAlwaysMax: true,
     description:
-      "Exclusif aux contrats. Intelligence +15%. Degats de zone +84 et +18 Armure.",
+      "Exclusif aux contrats. Intelligence +15%. Dégâts de zone +84 et +18 Armure.",
     applyFlat: (stats) => {
       stats.splashDamage += 84;
       stats.armor += 18;
@@ -246,13 +246,13 @@ export const CONTRACT_ITEMS = {
   },
 
   unsigned_clause: {
-    name: "Clause non Signee",
+    name: "Clause non Signée",
     type: ITEM_TYPES.ACCESSORY,
     rarity: ITEM_RARITIES.RARE,
     set: "ARCHIVIST",
     isAlwaysMax: true,
     description:
-      "Exclusif aux contrats. Convertit 48% de votre Intelligence en degats de zone.",
+      "Exclusif aux contrats. Convertit 48% de votre Intelligence en dégâts de zone.",
     applyMult: (stats) => {
       stats.splashDamage += Math.floor(stats.intelligence * 0.48);
     },
@@ -292,13 +292,13 @@ export const CONTRACT_ITEMS = {
   },
 
   mourners_veil: {
-    name: "Voile des Endeuilles",
+    name: "Voile des Endeuillés",
     type: ITEM_TYPES.ARMOR,
     rarity: ITEM_RARITIES.RARE,
     set: "MOURNER",
     isAlwaysMax: true,
     description:
-      "Exclusif aux contrats. +57 Armure. Veille : la premiere fois que vous tombez sous 30% de vos PV dans un combat, vous etes soigne de 29% de vos PV maximum.",
+      "Exclusif aux contrats. +57 Armure. Veille : la première fois que vous tombez sous 30% de vos PV dans un combat, vous êtes soigné de 29% de vos PV maximum.",
     applyFlat: (stats) => {
       stats.armor += 57;
     },
@@ -325,7 +325,7 @@ export const CONTRACT_ITEMS = {
       const rendu = healPlayer(Math.floor(maxHp * 0.29), maxHp);
       if (rendu > 0) {
         ActionLog(
-          `Voile des Endeuilles : la veille vous releve (+${Math.floor(rendu)} PV).`,
+          `Voile des Endeuillés : la veille vous relève (+${Math.floor(rendu)} PV).`,
           "log-heal",
         );
       }
@@ -338,7 +338,7 @@ export const CONTRACT_ITEMS = {
     rarity: ITEM_RARITIES.RARE,
     set: "MOURNER",
     isAlwaysMax: true,
-    description: "Exclusif aux contrats. Vigueur +12%. Soins recus +52%.",
+    description: "Exclusif aux contrats. Vigueur +12%. Soins reçus +52%.",
     applyFlat: (stats) => {
       stats.healReceivedMult += 0.52;
     },
@@ -359,7 +359,7 @@ export const CONTRACT_ITEMS = {
     set: "SENTENCE",
     isAlwaysMax: true,
     description:
-      "Exclusif aux contrats. Force +10%. Chaque coup applique 2 Saignements et a 38% de chance d'ajouter la Putrefaction.",
+      "Exclusif aux contrats. Force +10%. Chaque coup applique 2 Saignements et a 38% de chance d'ajouter la Putréfaction.",
     applyMult: (stats) => {
       stats.strength *= 1.1;
     },
@@ -379,7 +379,7 @@ export const CONTRACT_ITEMS = {
     set: "SENTENCE",
     isAlwaysMax: true,
     description:
-      "Exclusif aux contrats. +25 Armure. +13 a toutes les resistances : porter la peste demande d'y survivre.",
+      "Exclusif aux contrats. +25 Armure. +13 à toutes les résistances : porter la peste demande d'y survivre.",
     applyFlat: (stats) => {
       stats.armor += 25;
       const gain = 13;
@@ -397,14 +397,14 @@ export const CONTRACT_ITEMS = {
     set: "SENTENCE",
     isAlwaysMax: true,
     description:
-      "Exclusif aux contrats. Penetration d'armure +28. Chaque coup a 43% de chance d'appliquer 2 cumuls de Folie.",
+      "Exclusif aux contrats. Pénétration d'armure +28. Chaque coup a 43% de chance d'appliquer 2 cumuls de Folie.",
     applyFlat: (stats) => {
       stats.flatDamagePenetration += 28;
     },
     funcOnHit: (stats, targetEffects) => {
       if (Math.random() < 0.43) {
         applyEffect(targetEffects, "MADNESS", 2);
-        ActionLog("Marque de l'Huissier : la sommation resonne.", "log-status");
+        ActionLog("Marque de l'Huissier : la sommation résonne.", "log-status");
       }
     },
   },
@@ -421,7 +421,7 @@ export const CONTRACT_ITEMS = {
     set: "ECONOME",
     isAlwaysMax: true,
     description:
-      "Exclusif aux contrats. Convertit vos runes portees en Force : +1 par tranche de 4 000 runes portees, jusqu'a 30 tranches (+120 Force max).",
+      "Exclusif aux contrats. Convertit vos runes portées en Force : +1 par tranche de 4 000 runes portées, jusqu'à 30 tranches (+120 Force max).",
     applyMult: (stats) => {
       stats.strength += tranchesRunes(4000, 30);
     },
@@ -434,21 +434,21 @@ export const CONTRACT_ITEMS = {
     set: "ECONOME",
     isAlwaysMax: true,
     description:
-      "Exclusif aux contrats. Convertit vos runes portees en Armure : +3 par tranche de 3 000 runes portees, jusqu'a 25 tranches (+75 Armure max).",
+      "Exclusif aux contrats. Convertit vos runes portées en Armure : +3 par tranche de 3 000 runes portées, jusqu'à 25 tranches (+75 Armure max).",
     applyMult: (stats) => {
       stats.armor += 3 * tranchesRunes(3000, 25);
     },
   },
 
   leaded_purse: {
-    name: "Bourse plombee",
+    name: "Bourse plombée",
     type: ITEM_TYPES.ACCESSORY,
     rarity: ITEM_RARITIES.RARE,
     set: "ECONOME",
     isAlwaysMax: true,
     description:
-      "Exclusif aux contrats. Amplifie Force et Armure de 2% par tranche de 5 000 runes portees, jusqu'a 20 tranches (+40% max). " +
-      "Absolution du Grippe-sou (panoplie complete) : une fois par expedition, si vous alliez mourir, la moitie de vos runes portees vous sauve la vie a la place.",
+      "Exclusif aux contrats. Amplifie Force et Armure de 2% par tranche de 5 000 runes portées, jusqu'à 20 tranches (+40% max). " +
+      "Absolution du Grippe-sou (panoplie complète) : une fois par expédition, si vous alliez mourir, la moitié de vos runes portées vous sauve la vie à la place.",
     applyMult: (stats) => {
       const mult = 1 + tranchesRunes(5000, 20) * 0.02;
       stats.strength *= mult;
@@ -470,7 +470,7 @@ export const CONTRACT_ITEMS = {
       gameState.runes.carried -= rachat;
       runtimeState.playerCurrentHp = Math.floor(maxHp * 0.25);
       ActionLog(
-        `Absolution du Grippe-sou : ${rachat} runes se consument pour vous ramener a la vie.`,
+        `Absolution du Grippe-sou : ${rachat} runes se consument pour vous ramener à la vie.`,
         "log-heal",
       );
     },

@@ -75,7 +75,7 @@ export const LIBELLE_FILTRE = {
   [FILTRES.LEGENDAIRE]: "legendaires",
   [FILTRES.AFFLICTION]: "porteuses d'affliction",
   [FILTRES.MEUTE]: "en meute",
-  [FILTRES.RAPIDE]: "a attaques multiples",
+  [FILTRES.RAPIDE]: "à attaques multiples",
   [FILTRES.SANS_CENDRE]: "sans cendre",
 };
 
@@ -150,7 +150,7 @@ export const REGLAGES_RARETE = {
     donneNiveau: false,
   },
   [RARETES.LEGENDAIRE]: {
-    libelle: "Legendaire",
+    libelle: "Légendaire",
     facteurObjectif: 5,
     runesParNiveauJoueur: 600,
     donneObjet: true,
@@ -175,8 +175,8 @@ export const MODELES = [
     evenement: "monstre",
     base: 12,
     minRarete: RARETES.COMMUNE,
-    titre: (n, zone) => `Eclaircir ${zone}`,
-    texte: (n, zone) => `Abattez ${n} creatures dans ${zone}.`,
+    titre: (n, zone) => `Éclaircir ${zone}`,
+    texte: (n, zone) => `Abattez ${n} créatures dans ${zone}.`,
   },
   {
     id: "traque_rare",
@@ -184,7 +184,7 @@ export const MODELES = [
     base: 2,
     minRarete: RARETES.COMMUNE,
     titre: (n, zone) => `Traque dans ${zone}`,
-    texte: (n, zone) => `Abattez ${n} creatures d'elite dans ${zone}.`,
+    texte: (n, zone) => `Abattez ${n} créatures d'élite dans ${zone}.`,
   },
   {
     id: "cycles",
@@ -199,7 +199,7 @@ export const MODELES = [
     evenement: "boss",
     base: 1,
     minRarete: RARETES.RARE,
-    titre: (n, zone) => `Tete mise a prix : ${zone}`,
+    titre: (n, zone) => `Tête mise à prix : ${zone}`,
     texte: (n, zone) =>
       n > 1
         ? `Abattez ${n} fois le seigneur de ${zone}.`
@@ -223,7 +223,7 @@ export const MODELES = [
      * difference entre rare et legendaire : 5 contre 10, au lieu de 8 contre 10.
      */
     plafond: FERVEUR_RANG_MAX,
-    titre: (n, zone) => `Ferveur tenue a ${zone}`,
+    titre: (n, zone) => `Ferveur tenue à ${zone}`,
     texte: (n, zone) =>
       `Atteignez le rang de Ferveur ${n} sans quitter ${zone}.`,
   },
@@ -250,7 +250,7 @@ export const MODELES = [
     minRarete: RARETES.RARE,
     titre: (n, zone) => `Sans y laisser de plumes : ${zone}`,
     texte: (n, zone) =>
-      `Bouclez ${n} cycles d'affilee dans ${zone} sans mourir. Une seule mort remet le compte a zero.`,
+      `Bouclez ${n} cycles d'affilée dans ${zone} sans mourir. Une seule mort remet le compte à zéro.`,
   },
   {
     /*
@@ -262,7 +262,7 @@ export const MODELES = [
     filtre: FILTRES.SANS_CENDRE,
     base: 2,
     minRarete: RARETES.COMMUNE,
-    titre: (n, zone) => `Discipline a ${zone}`,
+    titre: (n, zone) => `Discipline à ${zone}`,
     texte: (n, zone) =>
       `Bouclez ${n} cycles dans ${zone} sans activer une seule cendre de guerre.`,
   },
@@ -272,7 +272,7 @@ export const MODELES = [
     filtres: [FILTRES.RARE, FILTRES.LEGENDAIRE],
     base: 3,
     minRarete: RARETES.COMMUNE,
-    titre: (n, zone) => `Depecage a ${zone}`,
+    titre: (n, zone) => `Dépeçage à ${zone}`,
     texte: (n, zone, filtre) =>
       `Faites tomber ${n} objets ${LIBELLE_FILTRE[filtre]} dans ${zone}.`,
   },
@@ -284,7 +284,7 @@ export const MODELES = [
     minRarete: RARETES.COMMUNE,
     titre: (n, zone) => `Purge de ${zone}`,
     texte: (n, zone, filtre) =>
-      `Abattez ${n} creatures ${LIBELLE_FILTRE[filtre]} dans ${zone}.`,
+      `Abattez ${n} créatures ${LIBELLE_FILTRE[filtre]} dans ${zone}.`,
   },
 ];
 

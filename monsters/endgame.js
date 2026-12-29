@@ -27,7 +27,7 @@ export const ENDGAME_MONSTERS = {
 
   /* ================= LEYNDELL, CITE ROYALE ================= */
   leyndell_gilded_knight: {
-    name: "Chevalier dore de Leyndell",
+    name: "Chevalier doré de Leyndell",
     hp: 1800,
     atk: 98,
     armor: 240,
@@ -114,7 +114,7 @@ export const ENDGAME_MONSTERS = {
     onHitEffect: { id: "BLEED", duration: 3, chance: 0.3 },
   },
   forbidden_grave_bird: {
-    name: "Corbeau des sepultures",
+    name: "Corbeau des sépultures",
     hp: 1953,
     atk: 104,
     armor: 140,
@@ -208,7 +208,7 @@ export const ENDGAME_MONSTERS = {
       enemy._charge = (enemy._charge || 0) + 1;
       if (enemy._charge % 3 === 1) {
         return {
-          msg: "La cavalerie nocturne prend son elan dans la neige.",
+          msg: "La cavalerie nocturne prend son élan dans la neige.",
           skipAttack: true,
         };
       }
@@ -227,7 +227,7 @@ export const ENDGAME_MONSTERS = {
     hasSecondPhase: true,
     thresholdForPhase2: 0.5,
     flavorTextPhase2:
-      "Le dragon replie ses ailes et le froid cesse d'etre du vent.",
+      "Le dragon replie ses ailes et le froid cesse d'être du vent.",
     effectsPhase2: { id: "FROSTBITE", duration: 4, chance: 0.6 },
     onTurnAction: (enemy) => {
       enemy._pattern = (enemy._pattern || 0) + 1;
@@ -240,7 +240,7 @@ export const ENDGAME_MONSTERS = {
       if (enemy._pattern % 3 === 2) {
         return {
           dmgMult: 2.0,
-          msg: "Un souffle de givre balaie la plaine consacree.",
+          msg: "Un souffle de givre balaie la plaine consacrée.",
         };
       }
       return { msg: "Le dragon frappe du poitrail." };
@@ -292,7 +292,7 @@ export const ENDGAME_MONSTERS = {
     },
   },
   mohgwyn_blood_lord_echo: {
-    name: "Echo du seigneur du sang",
+    name: "Écho du seigneur du sang",
     hp: 23616,
     atk: 214,
     armor: 245,
@@ -303,7 +303,7 @@ export const ENDGAME_MONSTERS = {
     hasSecondPhase: true,
     thresholdForPhase2: 0.4,
     flavorTextPhase2:
-      "L'echo leve son trident : le palais entier se met a saigner.",
+      "L'écho lève son trident : le palais entier se met à saigner.",
     effectsPhase2: { id: "BLEED", duration: 4, chance: 0.62 },
     onTurnAction: (enemy) => {
       enemy._pattern = (enemy._pattern || 0) + 1;
@@ -313,7 +313,7 @@ export const ENDGAME_MONSTERS = {
           msg: "Le sang accumule retombe en une seule vague.",
         };
       }
-      return { msg: "L'echo tourne autour de vous, trident bas." };
+      return { msg: "L'écho tourne autour de vous, trident bas." };
     },
   },
 
@@ -337,7 +337,7 @@ export const ENDGAME_MONSTERS = {
     onHitEffect: { id: "SCARLET_ROT", duration: 3, chance: 0.34 },
   },
   haligtree_oracle_envoy: {
-    name: "Envoye oracle",
+    name: "Envoyé oracle",
     hp: 9978,
     atk: 415,
     armor: 270,
@@ -353,14 +353,14 @@ export const ENDGAME_MONSTERS = {
       if (enemy._horn % 2 === 0) {
         return {
           dmgMult: 1.8,
-          msg: "L'envoye souffle dans sa trompe : l'onde ratisse large.",
+          msg: "L'envoyé souffle dans sa trompe : l'onde ratisse large.",
         };
       }
-      return { msg: "L'envoye reprend son souffle." };
+      return { msg: "L'envoyé reprend son souffle." };
     },
   },
   haligtree_rot_knight: {
-    name: "Chevalier de la putrefaction",
+    name: "Chevalier de la putréfaction",
     hp: 10595,
     atk: 94,
     armor: 265,
@@ -371,7 +371,7 @@ export const ENDGAME_MONSTERS = {
     hasSecondPhase: true,
     thresholdForPhase2: 0.5,
     flavorTextPhase2:
-      "L'armure cede ; ce qui sort n'est plus soigne par personne.",
+      "L'armure cède ; ce qui sort n'est plus soigne par personne.",
     effectsPhase2: { id: "SCARLET_ROT", duration: 4, chance: 0.6 },
     onTurnAction: (enemy) => {
       enemy._pattern = (enemy._pattern || 0) + 1;
@@ -384,10 +384,10 @@ export const ENDGAME_MONSTERS = {
       if (enemy._pattern % 3 === 2) {
         return {
           dmgMult: 2.0,
-          msg: "Une gerbe de spores ecarlates jaillit de la lame.",
+          msg: "Une gerbe de spores écarlates jaillit de la lame.",
         };
       }
-      return { msg: "Le chevalier enchaine deux estocs." };
+      return { msg: "Le chevalier enchaîne deux estocs." };
     },
   },
 };
@@ -412,7 +412,7 @@ export const TRIAL_MONSTERS = {
     onHitEffect: { id: "STUN", duration: 1, chance: 0.28 },
     hasSecondPhase: true,
     thresholdForPhase2: 0.5,
-    flavorTextPhase2: "Le Veilleur ouvre les yeux pour la premiere fois.",
+    flavorTextPhase2: "Le Veilleur ouvre les yeux pour la première fois.",
     effectsPhase2: { id: "STUN", duration: 2, chance: 0.4 },
     onTurnAction: (enemy) => {
       enemy._p = (enemy._p || 0) + 1;
@@ -443,9 +443,9 @@ export const TRIAL_MONSTERS = {
     onTurnAction: (enemy) => {
       enemy._p = (enemy._p || 0) + 1;
       if (enemy._p % 3 === 0) {
-        return { dmgMult: 1.9, msg: "Les jumeaux frappent au meme instant." };
+        return { dmgMult: 1.9, msg: "Les jumeaux frappent au même instant." };
       }
-      return { msg: "Les jumeaux se separent et vous encerclent." };
+      return { msg: "Les jumeaux se séparent et vous encerclent." };
     },
   },
   trial_hollow_boss: {
@@ -475,12 +475,12 @@ export const TRIAL_MONSTERS = {
       }
       return {
         dmgMult: 1.4,
-        msg: "La couronne tourne lentement sur elle-meme.",
+        msg: "La couronne tourne lentement sur elle-même.",
       };
     },
   },
   trial_first_boss: {
-    name: "Le Premier Sans-Eclat",
+    name: "Le Premier Sans-Éclat",
     hp: 4500000,
     atk: 1900,
     armor: 400,
@@ -490,14 +490,14 @@ export const TRIAL_MONSTERS = {
     onHitEffect: { id: "BLEED", duration: 3, chance: 0.45 },
     hasSecondPhase: true,
     thresholdForPhase2: 0.5,
-    flavorTextPhase2: "Il vous rend votre garde. Il connait deja la suite.",
+    flavorTextPhase2: "Il vous rend votre garde. Il connaît déjà la suite.",
     effectsPhase2: { id: "STUN", duration: 2, chance: 0.35 },
     onTurnAction: (enemy) => {
       enemy._p = (enemy._p || 0) + 1;
       if (enemy._p % 4 === 1) {
         enemy.armor += 60;
         return {
-          msg: "Le Premier Sans-Eclat adopte votre propre garde.",
+          msg: "Le Premier Sans-Éclat adopte votre propre garde.",
           skipAttack: true,
         };
       }
@@ -505,7 +505,7 @@ export const TRIAL_MONSTERS = {
         enemy.armor = Math.max(400, enemy.armor - 60);
         return {
           dmgMult: 2.6,
-          msg: "Il enchaine la riposte que vous auriez faite.",
+          msg: "Il enchaîne la riposte que vous auriez faite.",
         };
       }
       return { msg: "Il avance d'un pas, exactement comme vous." };

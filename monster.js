@@ -176,7 +176,7 @@ export const MONSTERS = {
      */
     phase2: {
       seuil: 0.5,
-      texte: "Margit degaine sa dague de lumiere. Le rythme change.",
+      texte: "Margit dégaine sa dague de lumière. Le rythme change.",
       multDegats: 1.2,
       comportements: ["frenesie"],
     },
@@ -766,7 +766,7 @@ export const MONSTERS = {
     armor: 90,
     hasSecondPhase: true,
     thresholdForPhase2: 0.45,
-    flavorTextPhase2: "La charogne se souleve et grouille de vermine.",
+    flavorTextPhase2: "La charogne se soulève et grouille de vermine.",
     effectsPhase2: { id: "POISON", duration: 4, chance: 0.3 },
     specificStats: { attacksPerTurn: 1 },
     onHitEffect: { id: "POISON", duration: 3, chance: 0.3 },
@@ -1191,7 +1191,7 @@ export const MONSTERS = {
   },
 
   malformed_starling: {
-    name: "Astre Déchu Juvenile",
+    name: "Astre Déchu Juvénile",
     hp: 2100,
     atk: 118,
     runes: 8600,
@@ -1322,7 +1322,7 @@ export const MONSTERS = {
   },
 
   scarlet_monk: {
-    name: "Moine Ecarlate",
+    name: "Moine Écarlate",
     hp: 963,
     atk: 63,
     runes: 2500,

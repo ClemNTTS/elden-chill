@@ -124,7 +124,7 @@ export const BLESSINGS = {
     id: "grace_of_mire",
     name: "Bénédiction des Marais",
     description:
-      "Réduit le poison et la putréfaction du biome. Idéal pour les terres corrompues.",
+      "Réduit le poison et la putréfaction de la zone. Idéal pour les terres corrompues.",
     detailedDescription:
       "+3 Résistance Poison, +4 Résistance Putréfaction, +20 Armure effective pendant l'expédition.",
     applyToStats: (stats) => {
@@ -175,10 +175,10 @@ export const BLESSINGS = {
 
   grace_of_lucidity: {
     id: "grace_of_lucidity",
-    name: "Benediction de Lucidite",
+    name: "Bénédiction de Lucidité",
     description: "Contre la Folie du Village et de la Tour.",
     detailedDescription:
-      "+8 Resistance Folie et +6% Armure effective pendant l'expedition.",
+      "+8 Résistance Folie et +6% Armure effective pendant l'expédition.",
     applyToStats: (stats) => {
       stats.resistances.folie += 8;
       stats.armor *= 1.06;
@@ -186,10 +186,10 @@ export const BLESSINGS = {
   },
   grace_of_embers: {
     id: "grace_of_embers",
-    name: "Benediction des Braises",
-    description: "Pour les zones qui brulent en permanence.",
+    name: "Bénédiction des Braises",
+    description: "Pour les zones qui brûlent en permanence.",
     detailedDescription:
-      "+30 Armure effective et +4 Vigueur effective pendant l'expedition.",
+      "+30 Armure effective et +4 Vigueur effective pendant l'expédition.",
     applyToStats: (stats) => {
       stats.armor += 30;
       stats.vigor += 4;
@@ -197,10 +197,10 @@ export const BLESSINGS = {
   },
   grace_of_purge: {
     id: "grace_of_purge",
-    name: "Benediction de la Purge",
-    description: "La seule reponse serieuse a la floraison ecarlate d'Elphael.",
+    name: "Bénédiction de la Purge",
+    description: "La seule réponse sérieuse à la floraison écarlate d'Elphael.",
     detailedDescription:
-      "+10 Resistance Putrefaction et +6 Resistance Poison pendant l'expedition.",
+      "+10 Résistance Putréfaction et +6 Résistance Poison pendant l'expédition.",
     applyToStats: (stats) => {
       stats.resistances.putrefaction += 10;
       stats.resistances.poison += 6;
@@ -208,10 +208,10 @@ export const BLESSINGS = {
   },
   grace_of_vigil: {
     id: "grace_of_vigil",
-    name: "Benediction de la Veille",
-    description: "Compense la nuit eternelle du Chateau Sol.",
+    name: "Bénédiction de la Veille",
+    description: "Compense la nuit éternelle du Château Sol.",
     detailedDescription:
-      "+8 Dexterite effective et +4% Chance de critique pendant l'expedition.",
+      "+8 Dextérité effective et +4% Chance de critique pendant l'expédition.",
     applyToStats: (stats) => {
       stats.dexterity += 8;
       stats.critChance += 0.04;
@@ -219,10 +219,10 @@ export const BLESSINGS = {
   },
   grace_of_sovereign: {
     id: "grace_of_sovereign",
-    name: "Benediction du Souverain",
-    description: "Le dernier souffle avant le Trone.",
+    name: "Bénédiction du Souverain",
+    description: "Le dernier souffle avant le Trône.",
     detailedDescription:
-      "+10% Vigueur effective et +10% Force effective pendant l'expedition.",
+      "+10% Vigueur effective et +10% Force effective pendant l'expédition.",
     applyToStats: (stats) => {
       stats.vigor *= 1.1;
       stats.strength *= 1.1;
@@ -230,10 +230,10 @@ export const BLESSINGS = {
   },
   grace_of_avarice: {
     id: "grace_of_avarice",
-    name: "Benediction de l'Avarice",
-    description: "Pour recolter, pas pour survivre.",
+    name: "Bénédiction de l'Avarice",
+    description: "Pour récolter, pas pour survivre.",
     detailedDescription:
-      "+35% de gain de runes, mais -15% d'Armure effective pendant l'expedition.",
+      "+35% de gain de runes, mais -15% d'Armure effective pendant l'expédition.",
     applyToStats: (stats) => {
       stats.runeGainMult += 0.35;
       stats.armor *= 0.85;
@@ -287,9 +287,9 @@ export const PREP_CONSUMABLES = {
   ember_ward: {
     id: "ember_ward",
     name: "Onguent anti-braise",
-    description: "Etouffe les braises et les flammes du biome.",
+    description: "Étouffe les braises et les flammes de la zone.",
     detailedDescription:
-      "Reduit de 10% les degats recus des boss pendant la prochaine expedition et donne +20 d'armure.",
+      "Réduit de 10% les dégâts reçus des boss pendant la prochaine expédition et donne +20 d'armure.",
     onRunStart: () =>
       registerRunBuff({
         id: "ember_ward",
@@ -301,28 +301,28 @@ export const PREP_CONSUMABLES = {
   },
   rune_censer: {
     id: "rune_censer",
-    name: "Encensoir a runes",
+    name: "Encensoir à runes",
     description: "Fait fumer les runes hors des cadavres.",
     detailedDescription:
-      "+45% de gain de runes pendant la prochaine expedition.",
+      "+45% de gain de runes pendant la prochaine expédition.",
     onRunStart: () =>
       registerRunBuff({
         id: "rune_censer",
-        label: "Encensoir a runes",
+        label: "Encensoir à runes",
         kind: "utility",
         runeGainMult: 0.45,
       }),
   },
   purge_draught: {
     id: "purge_draught",
-    name: "Decoction de la Purge",
-    description: "Contre les zones ou l'air lui-meme est une affliction.",
+    name: "Décoction de la Purge",
+    description: "Contre les zones ou l'air lui-même est une affliction.",
     detailedDescription:
-      "+6 a toutes les resistances pendant la prochaine expedition.",
+      "+6 à toutes les résistances pendant la prochaine expédition.",
     onRunStart: () =>
       registerRunBuff({
         id: "purge_draught",
-        label: "Decoction de la Purge",
+        label: "Décoction de la Purge",
         kind: "defense",
         resistBonus: 6,
       }),
@@ -512,7 +512,7 @@ export const EVENT_DEFS = {
       addJournalEntry(
         "event",
         "Autel oublié",
-        "Un autel de fortune dissipe vos maux et laisse une grâce protectrice active pour cette sortie.",
+        "Un autel de fortune dissipe vos maux et laisse une grâce protectrice active pour cette expédition.",
         biomeId,
       );
       let unlockText = "";
@@ -549,7 +549,7 @@ export const EVENT_DEFS = {
       return {
         applyHazard: dominant,
         hazardValue: dominant === "gel" ? 5 : 2,
-        log: `Un piège du biome vous entaille et diffuse ${HAZARD_LABELS[dominant] || dominant}. (-${damage} PV)`,
+        log: `Un piège de la zone vous entaille et diffuse ${HAZARD_LABELS[dominant] || dominant}. (-${damage} PV)`,
       };
     },
   },
@@ -634,11 +634,11 @@ Object.assign(EVENT_DEFS, {
       addJournalEntry(
         "event",
         "Marchand errant",
-        "Un colporteur rachete ce que vous ne portiez plus et vous indique les bonnes poches.",
+        "Un colporteur rachète ce que vous ne portiez plus et vous indique les bonnes poches.",
         biomeId,
       );
       return {
-        log: `Un marchand errant vous achete votre surplus : +${runes} runes, et +15% de runes pour la sortie.`,
+        log: `Un marchand errant vous achete votre surplus : +${runes} runes, et +15% de runes pour l'expédition.`,
       };
     },
   },
@@ -663,7 +663,7 @@ Object.assign(EVENT_DEFS, {
 
   echo_de_grace: {
     id: "echo_de_grace",
-    title: "Echo de grace",
+    title: "Écho de grâce",
     kind: "heal",
     weight: 3,
     resolve: (biomeId) => {
@@ -673,8 +673,8 @@ Object.assign(EVENT_DEFS, {
       gameState.playerEffects = [];
       addJournalEntry(
         "event",
-        "Echo de grace",
-        "Une grace eteinte garde assez de chaleur pour recoudre une plaie.",
+        "Écho de grâce",
+        "Une grâce éteinte garde assez de chaleur pour recoudre une plaie.",
         biomeId,
       );
       // healPlayer renvoie 0 quand le soin est scelle par un trait de biome :
@@ -682,21 +682,21 @@ Object.assign(EVENT_DEFS, {
       return {
         log:
           soigne > 0
-            ? `Un echo de grace vous rend ${soigne} PV et dissipe vos maux.`
-            : "Un echo de grace dissipe vos maux, mais la zone refuse les soins.",
+            ? `Un écho de grâce vous rend ${soigne} PV et dissipe vos maux.`
+            : "Un écho de grâce dissipe vos maux, mais la zone refuse les soins.",
       };
     },
   },
 
   brume_epaisse: {
     id: "brume_epaisse",
-    title: "Brume epaisse",
+    title: "Brume épaisse",
     kind: "brume",
     weight: 3,
     resolve: (biomeId) => {
       registerRunBuff({
         id: "brume_epaisse",
-        label: "Brume epaisse",
+        label: "Brume épaisse",
         kind: "route",
         dodgeMult: 0.6,
         lootRarityBoost: 0.25,
@@ -704,12 +704,12 @@ Object.assign(EVENT_DEFS, {
       });
       addJournalEntry(
         "event",
-        "Brume epaisse",
-        "On ne voit plus arriver les coups, mais on trebuche sur ce que les autres ont laisse.",
+        "Brume épaisse",
+        "On ne voit plus arriver les coups, mais on trébuche sur ce que les autres ont laisse.",
         biomeId,
       );
       return {
-        log: "Une brume epaisse tombe : esquive reduite de 40%, mais butin plus rare et plus riche.",
+        log: "Une brume épaisse tombe : esquive réduite de 40%, mais butin plus rare et plus riche.",
       };
     },
   },
@@ -722,7 +722,7 @@ Object.assign(EVENT_DEFS, {
     resolve: (biomeId) => {
       registerRunBuff({
         id: "carcasse_de_dragon",
-        label: "Ecailles arrachees",
+        label: "Écailles arrachées",
         kind: "defense",
         armorBonus: 35,
         resistBonus: 3,
@@ -731,11 +731,11 @@ Object.assign(EVENT_DEFS, {
       addJournalEntry(
         "event",
         "Carcasse de dragon",
-        "Assez d'ecailles tiennent encore pour s'en faire un plastron de fortune.",
+        "Assez d'écailles tiennent encore pour s'en faire un plastron de fortune.",
         biomeId,
       );
       return {
-        log: "Vous arrachez des ecailles a une carcasse : +35 armure, +3 resistances, -6% de degats de boss.",
+        log: "Vous arrachez des écailles à une carcasse : +35 armure, +3 résistances, -6% de dégâts de boss.",
       };
     },
   },
@@ -1048,7 +1048,7 @@ export const buildEnemyIntent = (enemy) => {
     label,
     severity,
     hazard: getHazardForStatus(onHitEffect),
-    targetHint: enemy.isBoss ? "Boss" : enemy.isRare ? "Elite" : "Escarmouche",
+    targetHint: enemy.isBoss ? "Boss" : enemy.isRare ? "Élite" : "Escarmouche",
   };
 
   return runtimeState.enemyIntent;

@@ -31,11 +31,11 @@ export async function checkForUpdate() {
     const data = await response.json();
 
     if (data.version !== CURRENT_VERSION) {
-      console.log("MAJ detectee, rechargement en cours...");
+      console.log("MAJ detectée, rechargement en cours...");
       saveGame();
       window.location.reload(true);
     }
   } catch (err) {
-    console.error("Impossible de verifier les mises a jour", err);
+    console.error("Impossible de verifier les mises à jour", err);
   }
 }

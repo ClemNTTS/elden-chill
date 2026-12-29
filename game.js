@@ -127,7 +127,7 @@ const dev = {
     gameState.runes.carried = 0;
     // Switch view and save
     toggleView("camp");
-    console.log("Reset complete. You are back at the camp.");
+    console.log("Reset complète. You are back at the camp.");
   },
   giveAllItems: () => {
     Object.keys(ITEMS).forEach((itemId) => {
@@ -308,9 +308,9 @@ const handleAutoRefresh = () => {
 
 const SAVE_WARNING_MESSAGES = {
   TAMPERED:
-    "Votre sauvegarde a ete refusee : son sceau ne correspond pas. Elle a ete mise de cote.",
-  MALFORMED: "Votre sauvegarde etait illisible et a ete mise de cote.",
-  CORRUPT_PAYLOAD: "Votre sauvegarde etait corrompue et a ete mise de cote.",
+    "Votre sauvegarde a été refusée : son sceau ne correspond pas. Elle a été mise de côté.",
+  MALFORMED: "Votre sauvegarde était illisible et a été mise de côté.",
+  CORRUPT_PAYLOAD: "Votre sauvegarde était corrompue et a été mise de côté.",
   INCOMPATIBLE_VERSION:
     "Votre sauvegarde provient d'une version incompatible du jeu.",
   UNSUPPORTED_VERSION:
@@ -333,7 +333,7 @@ const reportSaveLoad = (report) => {
 
   if (report.status === "recovered-quarantine") {
     showBootNotice(
-      "Votre progression avait ete mise de cote a tort par une precedente mise a jour du jeu. Elle vient d'etre rendue : verifiez votre niveau et votre inventaire.",
+      "Votre progression avait été mise de côté à tort par une précédente mise à jour du jeu. Elle vient d'être rendue : vérifiez votre niveau et votre inventaire.",
     );
     return;
   }
@@ -342,14 +342,14 @@ const reportSaveLoad = (report) => {
 
   if (report.status === "restored-backup") {
     showBootNotice(
-      `Sauvegarde principale illisible. Votre progression a ete restauree depuis la copie de secours. ${detail}`,
+      `Sauvegarde principale illisible. Votre progression a été restaurée depuis la copie de secours. ${detail}`,
     );
     return;
   }
 
   if (report.status === "blocked-version") {
     showBootNotice(
-      "Votre sauvegarde vient d'une autre version du jeu : cette page n'est pas a jour. Votre progression est intacte et rien ne sera enregistre ici. Rechargez la page (Ctrl + F5) pour la retrouver.",
+      "Votre sauvegarde vient d'une autre version du jeu : cette page n'est pas à jour. Votre progression est intacte et rien ne sera enregistre ici. Rechargez la page (Ctrl + F5) pour la retrouver.",
       "danger",
     );
     return;
@@ -357,7 +357,7 @@ const reportSaveLoad = (report) => {
 
   if (report.status === "rejected") {
     showBootNotice(
-      `${detail} Une nouvelle partie a ete demarree. L'ancienne sauvegarde reste inspectable dans le stockage local sous la cle "eldenChillSaveRejected".`,
+      `${detail} Une nouvelle partie a été démarrée. L'ancienne sauvegarde reste inspectable dans le stockage local sous la clé "eldenChillSaveRejected".`,
       "danger",
     );
   }
@@ -482,13 +482,13 @@ const direTransfert = (message, ok) => {
  */
 const RAISONS_IMPORT = {
   EMPTY: "Ce fichier est vide.",
-  TOO_BIG: "Ce fichier est bien trop gros pour etre une sauvegarde du jeu.",
+  TOO_BIG: "Ce fichier est bien trop gros pour être une sauvegarde du jeu.",
   UNREADABLE: "Impossible de lire ce fichier.",
   MALFORMED:
     "Ce fichier ne contient pas une sauvegarde valide. Choisissez le .txt exporte par le jeu.",
   UNSUPPORTED_VERSION:
-    "Ce code vient d'une version du jeu trop ancienne pour etre relue.",
-  TAMPERED: "Le sceau ne correspond pas : le fichier a ete modifie ou abime.",
+    "Ce code vient d'une version du jeu trop ancienne pour être relue.",
+  TAMPERED: "Le sceau ne correspond pas : le fichier a été modifié ou abîme.",
   CORRUPT_PAYLOAD: "Le contenu du fichier est illisible.",
   INCOMPATIBLE_VERSION:
     "Cette sauvegarde vient d'une version incompatible du jeu.",
@@ -508,7 +508,7 @@ const exportSave = () => {
   // Laisse au navigateur le temps de lancer le telechargement.
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   direTransfert(
-    `Sauvegarde exportee dans ${lien.download}. Gardez ce fichier en lieu sur.`,
+    `Sauvegarde exportée dans ${lien.download}. Gardez ce fichier en lieu sur.`,
     true,
   );
 };
@@ -546,7 +546,7 @@ const importSaveFile = async (entree) => {
   // reinitialisation.
   if (
     !(await dialogue.demander(
-      `Importer ${fichier.name} remplacera definitivement votre partie en cours. Continuer ?`,
+      `Importer ${fichier.name} remplacera définitivement votre partie en cours. Continuer ?`,
       { valider: "Importer", danger: true },
     ))
   ) {
@@ -573,7 +573,7 @@ const importSaveFile = async (entree) => {
    * importSaveString a deja ecrit la nouvelle sauvegarde, donc le
    * beforeunload qui suit reecrit le meme etat : rien a suspendre ici.
    */
-  direTransfert("Sauvegarde importee. Rechargement...", true);
+  direTransfert("Sauvegarde importée. Rechargement...", true);
   window.setTimeout(() => window.location.reload(), 600);
 };
 
