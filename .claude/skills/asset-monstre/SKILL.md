@@ -26,6 +26,12 @@ Les sprites ne peuvent pas etre produits par Claude : le dessin geometrique par
 code convient a des icones 16x16, pas a des creatures animees. Il faut une IA
 generatrice d'images, ou un pack achete, ou un artiste.
 
+Depuis decembre 2026, une generation locale existe (skill `pixel-asset`,
+ComfyUI dans `D:\ComfyUI`, voir `docs/pipeline-assets-comfyui.md`). Elle
+produit la pose `idle_01` d'un archetype 64x64 aux bonnes conventions ; les 17
+autres frames se derivent avec `tools/generate_remaining_animations.py`. La
+qualite reste inferieure aux planches livrees : comparer avant d'integrer.
+
 **Ne jamais integrer d'asset extrait d'Elden Ring.** Les noms et l'ambiance
 relevent de l'hommage ; redistribuer des fichiers de FromSoftware est ce qui
 fait tomber les projets de fans.
