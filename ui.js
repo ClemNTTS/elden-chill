@@ -450,6 +450,7 @@ import {
   getTintedSheet,
   MONSTER_ROWS,
   mountMonster,
+  videSousPieds,
   playEffectOnce,
   playMonsterAnimation,
 } from "./sprites.js";
@@ -1551,6 +1552,19 @@ const mountCombatHero = () => {
   }
   combatHeroAnimator.play(sheet.file, sheet.rows.idle, { fps: sheet.fps });
   combatHeroId = heroId;
+  poserAuSol(canvas, combatHeroAnimator);
+};
+
+/**
+ * Dit au socle combien de vide le sprite porte sous ses pieds : le CSS en
+ * deduit ou poser le canvas pour que les pieds tombent sur la ligne de sol,
+ * quelle que soit la taille de la cellule.
+ */
+const poserAuSol = (canvas, animator) => {
+  canvas?.parentElement?.style?.setProperty?.(
+    "--vide-pied",
+    `${videSousPieds(animator)}px`,
+  );
 };
 
 /**
@@ -1677,6 +1691,7 @@ const mountCombatEnemyFor = async (canvas, enemy) => {
   }
 
   enemyAnimator = animator;
+  poserAuSol(canvas, animator);
   ennemiATerre = false;
   canvas.closest(".fighter-stage")?.classList.remove("is-vide");
   renderEnemyEmblem(visual.emblem);

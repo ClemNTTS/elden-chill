@@ -2550,9 +2550,15 @@ button:disabled {
   align-self: end;
   display: flex;
   width: fit-content;
-  /* Les pieds sur la ligne de sol du decor (voir PART_DU_SOL, scene-combat.js),
-     un peu en dessous de l'arete pour que la creature ne flotte pas. */
-  margin-bottom: calc(var(--hauteur-scene) * 0.125);
+  /* Les PIEDS sur la ligne de sol du decor (a un sixieme de la hauteur, voir
+     PART_DU_SOL dans scene-combat.js), 4 px sous l'arete. On retranche le vide
+     que la cellule porte sous les pieds (--vide-pied, pose par ui.js) : il
+     va de 8 px pour le heros a 23 px pour un boss, qui flottait d'autant
+     quand on posait le bas de la cellule. */
+  margin-bottom: calc(
+    var(--hauteur-scene) / 6 -
+    (var(--vide-pied, 16px) + 4px) * var(--zoom-scene, 1)
+  );
 }
 
 .fighter-stage.is-vide::after,
@@ -2580,7 +2586,8 @@ button:disabled {
   content: "";
   position: absolute;
   left: 50%;
-  bottom: -3px;
+  /* Sous les pieds, pas sous la cellule. */
+  bottom: calc(var(--vide-pied, 16px) * var(--zoom-scene, 1) - 5px);
   width: 46%;
   height: 10px;
   border-radius: 50%;
