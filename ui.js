@@ -932,6 +932,15 @@ const updateRuneDisplay = () => {
   document.getElementById("carried-runes").innerText = formatNumber(
     gameState.runes.carried,
   );
+  // Ce que le repli rapporte, sur le bouton meme : la decision se prend la.
+  const repli = document.getElementById("repli-detail");
+  if (repli) {
+    const enJeu = gameState.runes.carried + (runtimeState.ferveurBank || 0);
+    repli.innerText =
+      enJeu > 0
+        ? `met ${formatNumber(enJeu)} runes au coffre`
+        : "retour au camp";
+  }
 };
 
 const formatSeconds = (s) => {
@@ -1009,7 +1018,9 @@ export const updateOfflineDisplay = () => {
     const enabled = !!gameState.save?.useOfflineTime;
     btn.innerText = enabled ? "Utiliser : ON" : "Utiliser : OFF";
     btn.classList.toggle("active-offline", enabled);
+    btn.setAttribute("aria-pressed", enabled ? "true" : "false");
   });
+  updateAutomationDisplay();
 };
 
 /*
@@ -1049,9 +1060,22 @@ const updateAutomationDisplay = () => {
     btn.innerText = `Relance auto : ${auto.autoRestart ? "ON" : "OFF"}`;
     btn.classList.toggle("is-active", !!auto.autoRestart);
   }
+  if (btn)
+    btn.setAttribute("aria-pressed", auto.autoRestart ? "true" : "false");
   const input = document.getElementById("input-stop-cycle");
   if (input && document.activeElement !== input) {
     input.value = auto.stopAfterCycle || 0;
+  }
+  // Le resume se lit bloc replie : on sait ce qui tourne sans l'ouvrir.
+  const etat = document.getElementById("combat-reglages-etat");
+  if (etat) {
+    const actifs = [];
+    if (auto.autoRestart) actifs.push("relance auto");
+    if (auto.stopAfterCycle > 0)
+      actifs.push(`repli au cycle ${auto.stopAfterCycle}`);
+    if (gameState.save?.useOfflineTime) actifs.push("vitesse x3");
+    etat.innerText = actifs.length ? actifs.join(" · ") : "desactivee";
+    etat.classList.toggle("is-actif", actifs.length > 0);
   }
 };
 
@@ -1615,45 +1639,38 @@ const renderEnemyEmblem = (emblem) => {
  * Le bouton de cendre s'y cale : sa position etait une valeur en dur, que
  * l'ajout des sprites a rendue fausse.
  */
-let combatZoneObserver = null;
+/*
+ * Largeur a partir de laquelle le journal de combat tient a cote du reste
+ * sans repousser les combattants : il s'ouvre alors de lui-meme.
+ */
+const LARGEUR_JOURNAL_OUVERT = "(min-width: 1024px)";
+/** Sous cette part de points de vie, la cendre de soin est mise en avant. */
+export const SEUIL_CONSEIL_CENDRE = 0.5;
+
+let plisPrepares = false;
 
 /*
- * DEUX elements sont epingles en bas de l'ecran de combat : la barre
- * d'actions, qui fait plancher, et la zone de combat juste au-dessus. Cette
- * derniere a besoin de la hauteur de la premiere, mesuree ici plutot que fixee
- * en dur — le repli sur petite largeur la fait varier.
- *
- * Il y en avait trois : le bouton de cendre formait un etage supplementaire,
- * cale sur --combat-zone-height. Chaque etage dependant du precedent, un
- * changement de gabarit d'ennemi decalait toute la pile et le bouton retombait
- * sur les combattants. La cendre est passee dans la barre d'actions, et
- * --combat-zone-height n'a plus de lecteur.
+ * Journal et reglages sont des blocs depliables. Leur etat de depart depend de
+ * la place disponible et de ce que le joueur utilise deja ; ensuite c'est lui
+ * qui decide, on n'y touche plus.
  */
-const STICKY_HEIGHTS = [["combat-actions", "--combat-actions-height"]];
+const preparerPlisDeCombat = () => {
+  if (plisPrepares) return;
+  const journal = document.getElementById("combat-journal");
+  const reglages = document.getElementById("combat-reglages");
+  if (!journal || !reglages) return;
+  plisPrepares = true;
 
-const watchCombatZoneHeight = () => {
-  if (combatZoneObserver) return;
+  const large =
+    typeof window.matchMedia === "function" &&
+    window.matchMedia(LARGEUR_JOURNAL_OUVERT).matches;
+  journal.open = large;
 
-  const nodes = STICKY_HEIGHTS.map(([id, prop]) => [
-    document.getElementById(id),
-    prop,
-  ]).filter(([node]) => node);
-  if (!nodes.length) return;
-
-  const publish = () => {
-    nodes.forEach(([node, prop]) => {
-      document.documentElement.style.setProperty(
-        prop,
-        `${Math.round(node.getBoundingClientRect().height)}px`,
-      );
-    });
-  };
-
-  if (typeof ResizeObserver === "function") {
-    combatZoneObserver = new ResizeObserver(publish);
-    nodes.forEach(([node]) => combatZoneObserver.observe(node));
-  }
-  publish();
+  // Un joueur qui automatise deja ses expeditions garde ses reglages sous les
+  // yeux ; un debutant n'a pas a les lire avant d'en avoir l'usage.
+  const auto = gameState.automation || {};
+  reglages.open =
+    large && (!!auto.autoRestart || (auto.stopAfterCycle || 0) > 0);
 };
 
 /*
@@ -1771,7 +1788,7 @@ export const clearEventBanner = () => {
 
 /** Appele a chaque rafraichissement des barres de vie. */
 export const syncCombatSprites = () => {
-  watchCombatZoneHeight();
+  preparerPlisDeCombat();
   mountCombatHero();
   mountCombatEnemy();
 };
@@ -3190,30 +3207,12 @@ const updateCodexDisplay = () => {
   );
 };
 
-const ensureBattleIntelStrip = () => {
-  let strip = document.getElementById("battle-intel-strip");
-  if (strip) return strip;
-
-  // Ancre sur la barre de progression : le HUD sur lequel ce bandeau se posait
-  // a ete fusionne dans le bloc de combat.
-  const ancre = document.getElementById("dungeon-stepper-container");
-  if (!ancre) return null;
-
-  strip = document.createElement("div");
-  strip.id = "battle-intel-strip";
-  strip.className = "battle-intel-strip";
-  ancre.insertAdjacentElement("afterend", strip);
-  return strip;
-};
-
 const updateCombatPresentation = () => {
   const playerName = document.getElementById("player-lane-name");
   const playerMeta = document.getElementById("player-lane-meta");
   const enemyName = document.getElementById("enemy-name");
   const enemyMeta = document.getElementById("enemy-lane-meta");
-  const battleMeta = document.getElementById("battle-meta");
-  const battleHint = document.getElementById("battle-hint");
-  if (!playerName || !enemyName || !battleMeta || !battleHint) return;
+  if (!playerName || !enemyName) return;
 
   const eff = getEffectiveStats();
   const currentBiome = BIOMES[gameState.world.currentBiome];
@@ -3225,9 +3224,6 @@ const updateCombatPresentation = () => {
    */
   const groupe = runtimeState.currentEnemyGroup || [];
   const currentEnemy = groupe.find((e) => e.hp > 0) || groupe[0];
-  const intelStrip = ensureBattleIntelStrip();
-  const progress = gameState.world.progress || 0;
-  const total = currentBiome?.length || 0;
 
   playerName.innerText = "Sans-eclat";
   if (playerMeta) {
@@ -3237,25 +3233,6 @@ const updateCombatPresentation = () => {
   if (!currentEnemy) {
     enemyName.innerText = "Aucune menace";
     if (enemyMeta) enemyMeta.innerText = "Le champ de bataille se calme.";
-    battleMeta.innerText = currentBiome?.name || "Camp";
-    battleHint.innerText =
-      "Le prochain affrontement commencera a la rencontre suivante.";
-    if (intelStrip) {
-      intelStrip.innerHTML = `
-        <div class="battle-intel-chip">
-          <span>Biome</span>
-          <strong>${currentBiome?.name || "Camp"}</strong>
-        </div>
-        <div class="battle-intel-chip">
-          <span>Rythme</span>
-          <strong>Accalmie</strong>
-        </div>
-        <div class="battle-intel-chip">
-          <span>Cendre</span>
-          <strong>${gameState.equippedAsh ? ASHES_OF_WAR[gameState.equippedAsh].name : "Aucune equipee"}</strong>
-        </div>
-      `;
-    }
     return;
   }
 
@@ -3271,35 +3248,6 @@ const updateCombatPresentation = () => {
   enemyName.innerText = currentEnemy.name;
   if (enemyMeta) {
     enemyMeta.innerText = `${prefix} · ATK ${currentEnemy.atk}${currentEnemy.armor ? ` · ARM ${currentEnemy.armor}` : ""}`;
-  }
-  battleMeta.innerText = `${currentBiome?.name || "Expedition"} · ${runtimeState.currentLoopCount > 0 ? `Cycle ${runtimeState.currentLoopCount + 1}` : "Premier passage"}`;
-
-  if (currentEnemy.isBoss) {
-    battleHint.innerText =
-      "Boss en vue: cadence, mitigation et statuts doivent deja etre prets.";
-  } else if (currentEnemy.isRare) {
-    battleHint.innerText =
-      "Elite reperee: gros rendement, mais pression nettement superieure au pack standard.";
-  } else {
-    battleHint.innerText =
-      "Pack en cours: lisez les statuts et preparez le prochain palier avant le boss.";
-  }
-
-  if (intelStrip) {
-    intelStrip.innerHTML = `
-      <div class="battle-intel-chip">
-        <span>Biome</span>
-        <strong>${currentBiome?.name || "Expedition"}</strong>
-      </div>
-      <div class="battle-intel-chip">
-        <span>Progression</span>
-        <strong>${progress} / ${total || "?"} · ${prefix}</strong>
-      </div>
-      <div class="battle-intel-chip">
-        <span>Cendre</span>
-        <strong>${gameState.equippedAsh ? `${ASHES_OF_WAR[gameState.equippedAsh].name} · ${runtimeState.ashUsesLeft} charge(s)` : "Aucune equipee"}</strong>
-      </div>
-    `;
   }
 };
 
@@ -3627,11 +3575,24 @@ export const updateAshButton = () => {
     } else {
       ashBtn.classList.remove("ash-primed");
     }
+    /*
+     * Le bouton s'allume quand le soin sert vraiment : cendre de soin,
+     * charge disponible, points de vie sous la moitie. Un debutant ne sait
+     * pas quand appuyer ; le bouton le lui dit au moment utile et se tait le
+     * reste du temps.
+     */
+    const pvMax = getHealth(getEffectiveStats().vigor);
+    const conseille =
+      !ashBtn.disabled &&
+      /heal/i.test(gameState.equippedAsh) &&
+      runtimeState.playerCurrentHp > 0 &&
+      runtimeState.playerCurrentHp / pvMax < SEUIL_CONSEIL_CENDRE;
+    ashBtn.classList.toggle("is-conseille", conseille);
     return;
   }
 
   ashBtn.classList.add("is-hidden");
-  ashBtn.classList.remove("ash-primed");
+  ashBtn.classList.remove("ash-primed", "is-conseille");
 };
 
 /*
@@ -3890,6 +3851,7 @@ export const toggleView = (view) => {
     gameState.world.isExploring = true;
     ensureUiState().currentScreen = "combat";
     if (nav) nav.style.display = "none";
+    document.body.classList.add("en-expedition");
     if (particles) particles.classList.add("hidden");
     if (scene) scene.classList.add("hidden");
     playDungeonMusic();
@@ -3915,6 +3877,7 @@ export const toggleView = (view) => {
     biome.style.display = "none";
     gameState.world.isExploring = false;
     if (nav) nav.style.display = "flex";
+    document.body.classList.remove("en-expedition");
     navigateTo("hub");
     if (particles) particles.classList.remove("hidden");
     if (scene) scene.classList.remove("hidden");
@@ -3966,6 +3929,9 @@ export const updateHealthBars = () => {
     enemyBar.style.width = "0%";
     enemyText.innerText = "0 / 0";
   }
+  // La mise en avant de la cendre suit les points de vie, pas le rythme des
+  // rafraichissements complets de l'interface.
+  updateAshButton();
 };
 
 export const triggerShake = () => {
@@ -4016,8 +3982,13 @@ export const updateStepper = () => {
     100,
     percent,
   )}%`;
-  document.getElementById("stepper-text").innerText =
-    `Ennemis vaincus : ${progress} / ${total}`;
+  const compteur = document.getElementById("stepper-text");
+  compteur.innerText = `${progress} / ${total}`;
+  compteur.setAttribute(
+    "aria-label",
+    `${progress} ennemis vaincus sur ${total}`,
+  );
+  compteur.title = "Ennemis vaincus avant le boss";
   const markersContainer = document.getElementById("stepper-markers");
   if (progress === 0) {
     markersContainer.innerHTML = "";

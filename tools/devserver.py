@@ -34,9 +34,16 @@ class NoCacheHandler(SimpleHTTPRequestHandler):
             super().log_message(fmt, *args)
 
 
+class Serveur(ThreadingHTTPServer):
+    # Le jeu ouvre plus de cent requetes au chargement. La file d'attente par
+    # defaut (5) en refusait parfois une : un module manquait et la page
+    # restait vide, sans erreur lisible.
+    request_queue_size = 256
+
+
 def main():
     port = int(sys.argv[1]) if len(sys.argv) > 1 else 8123
-    server = ThreadingHTTPServer(("127.0.0.1", port), NoCacheHandler)
+    server = Serveur(("127.0.0.1", port), NoCacheHandler)
     print(f"Elden Chill sur http://localhost:{port} (sans cache)")
     try:
         server.serve_forever()

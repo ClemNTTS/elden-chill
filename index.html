@@ -684,24 +684,31 @@
 
       <section id="biome-view" class="combat-view" style="display: none">
         <div class="screen-shell combat-shell">
-          <div id="battle-header-panel" class="battle-panel">
-            <div class="battle-heading">
-              <div>
-                <p id="battle-meta">Expedition</p>
-              </div>
-              <p id="battle-hint">Preparez vos ressources avant le mur suivant.</p>
+          <!--
+            En-tete d'expedition, sur deux lignes au plus : ou l'on est, ou
+            l'on en est. Tout ce qui suit doit tenir dans le premier ecran,
+            telephone compris : les combattants et leurs points de vie sont la
+            raison d'etre de cette vue.
+          -->
+          <header class="combat-entete">
+            <div class="combat-entete__ligne">
+              <h2 id="current-biome-header">
+                <span id="current-biome-text">Necrolimbe</span>
+                <span id="cycle-count"></span>
+              </h2>
+              <p id="stepper-text">0 / 10</p>
             </div>
-          </div>
-
-          <h2 id="current-biome-header">
-            <span id="current-biome-text">Necrolimbe</span>
-            <span id="cycle-count"></span>
-          </h2>
+            <div id="dungeon-stepper-container">
+              <div id="stepper-track">
+                <div id="stepper-fill"></div>
+                <div id="stepper-markers"></div>
+              </div>
+            </div>
+          </header>
 
           <!--
             Bandeau de Ferveur. Masque au rang 0 : tant que rien n'est en jeu,
-            il n'a rien a dire et ne doit pas manger de hauteur, surtout sur
-            telephone ou l'ecran de combat est deja dense.
+            il n'a rien a dire et ne doit pas manger de hauteur.
           -->
           <div id="ferveur-banner" class="ferveur-banner is-hidden">
             <span class="ferveur-banner__rank" id="ferveur-rank">Ferveur 0</span>
@@ -709,18 +716,6 @@
             <span class="ferveur-banner__hint" id="ferveur-hint">
               en jeu — perdu a la mort, encaisse au repli
             </span>
-          </div>
-
-          <div id="dungeon-stepper-container">
-            <div id="stepper-track">
-              <div id="stepper-fill"></div>
-              <div id="stepper-markers"></div>
-            </div>
-            <p id="stepper-text">Progression : 0 / 10</p>
-          </div>
-
-          <div class="battle-log-frame battle-panel">
-            <div id="action-log"></div>
           </div>
 
           <div id="combat-zone" class="battle-panel">
@@ -781,62 +776,92 @@
             </div>
           </div>
 
-          <div id="combat-actions" class="biome-actions-bottom">
-            <div class="biome-bottom-left">
-              <button class="safe-btn" onclick="toggleView('camp')">Se replier au camp</button>
-              <!-- La cendre avait sa propre couche collante, calee sur la
-                   hauteur de la zone de combat. Elle retombait sur les
-                   combattants des que cette hauteur changeait. Elle est
-                   maintenant un utilitaire parmi les autres. -->
-              <button id="ash-button" onclick="primeAsh()">
-                Cendre : <span id="ash-name">---</span> (<span id="ash-uses">0</span>)
+          <!--
+            Barre d'actions. Deux gestes comptent en combat : la cendre et le
+            repli. Ils sont seuls au premier plan, a portee de pouce. Les
+            reglages d'automatisation se deplient a la demande.
+          -->
+          <div id="combat-actions" class="combat-barre">
+            <div class="combat-barre__gestes">
+              <button id="ash-button" class="combat-barre__cendre" type="button" onclick="primeAsh()">
+                <!-- Les charges dans le libelle, pas dans le detail : sur
+                     telephone le nom de la cendre est tronque, le nombre de
+                     charges ne doit jamais l'etre. -->
+                <span class="combat-barre__libelle">Cendre &times;<span id="ash-uses">0</span></span>
+                <span class="combat-barre__detail" id="ash-name">---</span>
+              </button>
+              <button class="safe-btn combat-barre__repli" type="button" onclick="toggleView('camp')">
+                <span class="combat-barre__libelle">Se replier</span>
+                <span class="combat-barre__detail" id="repli-detail">met vos runes au coffre</span>
               </button>
             </div>
-            <div class="automation-controls">
-              <button id="btn-auto-restart" onclick="toggleAutoRestart()" title="Relance l'expedition dans le meme biome apres une mort">
-                Relance auto : OFF
-              </button>
-              <div class="automation-cycle">
-                <label for="input-stop-cycle">Replier au cycle</label>
-                <span class="cycle-stepper">
-                  <button type="button" class="cycle-stepper__btn" onclick="nudgeStopCycle(-1)" aria-label="Un cycle de moins">&minus;</button>
-                  <input
-                    id="input-stop-cycle"
-                    type="number"
-                    min="0"
-                    max="999"
-                    step="1"
-                    onchange="setStopAfterCycle(this.value)"
-                  />
-                  <button type="button" class="cycle-stepper__btn" onclick="nudgeStopCycle(1)" aria-label="Un cycle de plus">+</button>
-                </span>
+            <details id="combat-reglages" class="combat-reglages">
+              <summary>
+                <span>Automatisation</span>
+                <span id="combat-reglages-etat" class="combat-reglages__etat"></span>
+              </summary>
+              <div class="combat-reglages__corps">
+                <div class="combat-reglage">
+                  <button id="btn-auto-restart" type="button" onclick="toggleAutoRestart()">
+                    Relance auto : OFF
+                  </button>
+                  <p class="combat-reglage__note">Repart dans la meme zone apres une mort.</p>
+                </div>
+                <div class="combat-reglage">
+                  <label for="input-stop-cycle">Replier au cycle</label>
+                  <span class="cycle-stepper">
+                    <button type="button" class="cycle-stepper__btn" onclick="nudgeStopCycle(-1)" aria-label="Un cycle de moins">&minus;</button>
+                    <input
+                      id="input-stop-cycle"
+                      type="number"
+                      inputmode="numeric"
+                      min="0"
+                      max="999"
+                      step="1"
+                      onchange="setStopAfterCycle(this.value)"
+                    />
+                    <button type="button" class="cycle-stepper__btn" onclick="nudgeStopCycle(1)" aria-label="Un cycle de plus">+</button>
+                  </span>
+                  <p class="combat-reglage__note">0 : ne jamais se replier seul.</p>
+                </div>
+                <div id="offline-controls-b" class="combat-reglage">
+                  <div class="bank-text">Temps sauvegarde <span id="offline-bank-b">0s</span></div>
+                  <button id="btn-use-offline-b" type="button" onclick="toggleUseOfflineTime()">Utiliser : OFF</button>
+                  <p class="combat-reglage__note" id="offline-note-b"></p>
+                </div>
               </div>
-            </div>
-            <div id="offline-controls-b" class="offline-controls-b">
-              <div class="bank-text">Temps sauvegarde <span id="offline-bank-b">0s</span></div>
-              <p class="bank-note" id="offline-note-b"></p>
-              <button id="btn-use-offline-b" onclick="toggleUseOfflineTime()">Utiliser : OFF</button>
-            </div>
+            </details>
           </div>
 
-          <div id="journal-panel" class="battle-panel journal-panel">
-            <div class="section-head section-head-tight">
-              <div>
-                <h3>Journal d'exploration</h3>
-                <p>Evenements, choix de route et grands marqueurs de run.</p>
-              </div>
-              <div class="journal-filters">
-                <select id="journal-filter-kind" onchange="setJournalFilter(this.value)">
-                  <option value="all">Tout</option>
-                  <option value="event">Evenements</option>
-                  <option value="route">Routes</option>
-                  <option value="loot">Butin</option>
-                  <option value="checkpoint">Checkpoints</option>
-                </select>
-              </div>
+          <!-- Journal de combat : secondaire. Ferme par defaut sur petit
+               ecran, ou il repoussait les combattants deux ecrans plus bas. -->
+          <details id="combat-journal" class="battle-panel combat-pli">
+            <summary>
+              <span>Journal de combat</span>
+              <span id="combat-journal-dernier" class="combat-pli__apercu"></span>
+            </summary>
+            <div class="battle-log-frame">
+              <div id="action-log"></div>
+            </div>
+          </details>
+
+          <details id="journal-panel" class="battle-panel combat-pli journal-panel">
+            <summary>
+              <span>Journal d'exploration</span>
+              <span class="combat-pli__apercu">evenements, routes, butin</span>
+            </summary>
+            <div class="journal-filters">
+              <label class="visually-hidden" for="journal-filter-kind">Filtrer le journal</label>
+              <select id="journal-filter-kind" onchange="setJournalFilter(this.value)">
+                <option value="all">Tout</option>
+                <option value="event">Evenements</option>
+                <option value="route">Routes</option>
+                <option value="loot">Butin</option>
+                <option value="checkpoint">Checkpoints</option>
+              </select>
             </div>
             <div id="journal-entries" class="journal-entries"></div>
-          </div>
+          </details>
         </div>
       </section>
     </div>

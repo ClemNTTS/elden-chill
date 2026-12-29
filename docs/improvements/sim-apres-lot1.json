@@ -1,0 +1,314 @@
+{
+  "zone": "limgrave_west",
+  "parties": 200,
+  "graine": 1,
+  "dureeMaxMin": 45,
+  "resume": {
+    "naif": {
+      "libelle": "Debutant (ne se replie pas, n'equipe rien)",
+      "parties": 200,
+      "premierEnnemi": {
+        "p50": 12750,
+        "p90": 17750
+      },
+      "premierButin": {
+        "p50": 12750,
+        "p90": 17750
+      },
+      "premierNiveau": {
+        "p50": 161950,
+        "p90": 180450,
+        "sous60s": 0
+      },
+      "niveau5": {
+        "p50": 170450,
+        "p90": 315400
+      },
+      "premierBossVu": {
+        "p50": 127750,
+        "p90": 146500
+      },
+      "premierBossVaincu": {
+        "p10": 622550,
+        "p50": 786750,
+        "p90": 1013150,
+        "taux": 1
+      },
+      "mortsAvantBoss": {
+        "p50": 5,
+        "p90": 7
+      },
+      "tentativesBoss": {
+        "p50": 6,
+        "p90": 8,
+        "enTroisMax": 0
+      },
+      "niveauAuBoss": {
+        "p50": 0
+      },
+      "niveauALaVictoire": {
+        "p50": 11
+      },
+      "eliteAvantNiveau1": 0,
+      "soinCendre": {
+        "p50": null,
+        "mesures": 0
+      }
+    },
+    "guide": {
+      "libelle": "Debutant guide (suit les conseils affiches)",
+      "parties": 200,
+      "premierEnnemi": {
+        "p50": 12750,
+        "p90": 17750
+      },
+      "premierButin": {
+        "p50": 12750,
+        "p90": 17750
+      },
+      "premierNiveau": {
+        "p50": 26000,
+        "p90": 39500,
+        "sous60s": 1
+      },
+      "niveau5": {
+        "p50": 114500,
+        "p90": 133500
+      },
+      "premierBossVu": {
+        "p50": 192000,
+        "p90": 215000
+      },
+      "premierBossVaincu": {
+        "p10": 204000,
+        "p50": 304950,
+        "p90": 332450,
+        "taux": 1
+      },
+      "mortsAvantBoss": {
+        "p50": 1,
+        "p90": 1
+      },
+      "tentativesBoss": {
+        "p50": 2,
+        "p90": 2,
+        "enTroisMax": 1
+      },
+      "niveauAuBoss": {
+        "p50": 5
+      },
+      "niveauALaVictoire": {
+        "p50": 8
+      },
+      "eliteAvantNiveau1": 0,
+      "soinCendre": {
+        "p50": 37,
+        "mesures": 200
+      }
+    },
+    "repli": {
+      "libelle": "Se replie sous 35% des PV",
+      "parties": 200,
+      "premierEnnemi": {
+        "p50": 12750,
+        "p90": 17750
+      },
+      "premierButin": {
+        "p50": 12750,
+        "p90": 17750
+      },
+      "premierNiveau": {
+        "p50": 154950,
+        "p90": 176450,
+        "sous60s": 0.01
+      },
+      "niveau5": {
+        "p50": 166200,
+        "p90": 282900
+      },
+      "premierBossVu": {
+        "p50": 128500,
+        "p90": 235750
+      },
+      "premierBossVaincu": {
+        "p10": 547900,
+        "p50": 725050,
+        "p90": 951400,
+        "taux": 1
+      },
+      "mortsAvantBoss": {
+        "p50": 4,
+        "p90": 7
+      },
+      "tentativesBoss": {
+        "p50": 5,
+        "p90": 8,
+        "enTroisMax": 0.125
+      },
+      "niveauAuBoss": {
+        "p50": 0
+      },
+      "niveauALaVictoire": {
+        "p50": 13
+      },
+      "eliteAvantNiveau1": 0,
+      "soinCendre": {
+        "p50": null,
+        "mesures": 0
+      }
+    },
+    "optimiseur": {
+      "libelle": "Repli + meilleur equipement + cendre",
+      "parties": 200,
+      "premierEnnemi": {
+        "p50": 12750,
+        "p90": 17750
+      },
+      "premierButin": {
+        "p50": 12750,
+        "p90": 17750
+      },
+      "premierNiveau": {
+        "p50": 163700,
+        "p90": 180700,
+        "sous60s": 0
+      },
+      "niveau5": {
+        "p50": 170450,
+        "p90": 285650
+      },
+      "premierBossVu": {
+        "p50": 127750,
+        "p90": 149000
+      },
+      "premierBossVaincu": {
+        "p10": 263950,
+        "p50": 363400,
+        "p90": 475350,
+        "taux": 1
+      },
+      "mortsAvantBoss": {
+        "p50": 2,
+        "p90": 3
+      },
+      "tentativesBoss": {
+        "p50": 3,
+        "p90": 4,
+        "enTroisMax": 0.86
+      },
+      "niveauAuBoss": {
+        "p50": 0
+      },
+      "niveauALaVictoire": {
+        "p50": 10
+      },
+      "eliteAvantNiveau1": 0,
+      "soinCendre": {
+        "p50": 48,
+        "mesures": 200
+      }
+    },
+    "passif": {
+      "libelle": "Passif (relance auto, visite toutes les 3 min)",
+      "parties": 200,
+      "premierEnnemi": {
+        "p50": 12750,
+        "p90": 17750
+      },
+      "premierButin": {
+        "p50": 12750,
+        "p90": 17750
+      },
+      "premierNiveau": {
+        "p50": 186000,
+        "p90": 186000,
+        "sous60s": 0
+      },
+      "niveau5": {
+        "p50": 186000,
+        "p90": 187750
+      },
+      "premierBossVu": {
+        "p50": 127750,
+        "p90": 146500
+      },
+      "premierBossVaincu": {
+        "p10": 287750,
+        "p50": 453000,
+        "p90": 619750,
+        "taux": 1
+      },
+      "mortsAvantBoss": {
+        "p50": 2,
+        "p90": 3
+      },
+      "tentativesBoss": {
+        "p50": 3,
+        "p90": 5,
+        "enTroisMax": 0.565
+      },
+      "niveauAuBoss": {
+        "p50": 0
+      },
+      "niveauALaVictoire": {
+        "p50": 10
+      },
+      "eliteAvantNiveau1": 0,
+      "soinCendre": {
+        "p50": null,
+        "mesures": 0
+      }
+    },
+    "actif": {
+      "libelle": "Actif (repli fin, cendre, encaisse avant le boss)",
+      "parties": 200,
+      "premierEnnemi": {
+        "p50": 12750,
+        "p90": 17750
+      },
+      "premierButin": {
+        "p50": 12750,
+        "p90": 17750
+      },
+      "premierNiveau": {
+        "p50": 117750,
+        "p90": 135500,
+        "sous60s": 0
+      },
+      "niveau5": {
+        "p50": 138000,
+        "p90": 209250
+      },
+      "premierBossVu": {
+        "p50": 339750,
+        "p90": 433750
+      },
+      "premierBossVaincu": {
+        "p10": 271250,
+        "p50": 362500,
+        "p90": 450750,
+        "taux": 1
+      },
+      "mortsAvantBoss": {
+        "p50": 0,
+        "p90": 0
+      },
+      "tentativesBoss": {
+        "p50": 1,
+        "p90": 1,
+        "enTroisMax": 1
+      },
+      "niveauAuBoss": {
+        "p50": 11
+      },
+      "niveauALaVictoire": {
+        "p50": 12
+      },
+      "eliteAvantNiveau1": 0,
+      "soinCendre": {
+        "p50": 59,
+        "mesures": 197
+      }
+    }
+  }
+}
