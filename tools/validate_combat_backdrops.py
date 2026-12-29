@@ -38,16 +38,18 @@ def controler(famille, calque, chemin):
     """Renvoie la liste des defauts d'un fichier (vide = conforme)."""
     defauts = []
     image = Image.open(chemin)
-    if image.size != (LARGEUR, HAUTEUR):
+    # Une tuile peut etre doublee (640) quand elle est livree avec son miroir.
+    if image.size not in ((LARGEUR, HAUTEUR), (LARGEUR * 2, HAUTEUR)):
         return [f"taille {image.size[0]}x{image.size[1]}, attendu {LARGEUR}x{HAUTEUR}"]
     image = image.convert("RGBA")
     px = image.load()
+    LARGEUR_IMAGE = image.size[0]
 
-    alphas = {px[x, y][3] for x in range(LARGEUR) for y in range(HAUTEUR)}
+    alphas = {px[x, y][3] for x in range(LARGEUR_IMAGE) for y in range(HAUTEUR)}
     if alphas - {0, 255}:
         defauts.append("transparence partielle : chaque pixel doit etre plein ou vide")
 
-    couleurs = {px[x, y][:3] for x in range(LARGEUR) for y in range(HAUTEUR) if px[x, y][3]}
+    couleurs = {px[x, y][:3] for x in range(LARGEUR_IMAGE) for y in range(HAUTEUR) if px[x, y][3]}
     if len(couleurs) > COULEURS_MAX:
         defauts.append(f"{len(couleurs)} couleurs, maximum {COULEURS_MAX}")
 
@@ -62,7 +64,7 @@ def controler(famille, calque, chemin):
     # Couture : la colonne de droite doit se prolonger dans celle de gauche.
     ecart, compte = 0, 0
     for y in range(HAUTEUR):
-        g, d = px[0, y], px[LARGEUR - 1, y]
+        g, d = px[0, y], px[LARGEUR_IMAGE - 1, y]
         if (g[3] > 0) != (d[3] > 0):
             ecart += 255
         elif g[3]:
@@ -71,20 +73,26 @@ def controler(famille, calque, chemin):
     if ecart / compte > ECART_COUTURE_MAX:
         defauts.append("couture visible : le bord droit ne se raccorde pas au bord gauche")
 
-    if calque in ("fond", "lointain", "moyen"):
-        # Plein jusqu'en bas : sinon on verrait le calque de derriere a travers.
-        trous = sum(1 for x in range(LARGEUR) if not opaque(px, x, HAUTEUR - 1))
-        if trous:
-            defauts.append(f"{trous} colonnes vides en bas : le relief doit descendre jusqu'au bord")
+    if calque in ("lointain", "moyen"):
+        # Le calque doit toucher le sol : un relief ou des ruines qui
+        # s'arretent au-dessus flottent, coupes net. (Il n'a pas a etre plein
+        # sur toute la largeur : des ruines isolees laissent voir le plan de
+        # derriere, c'est voulu. Le fond, lui, peut porter des blocs en l'air.)
+        bas = max(
+            (y for y in range(HAUTEUR) for x in range(LARGEUR_IMAGE) if opaque(px, x, y)),
+            default=0,
+        )
+        if bas < SOL:
+            defauts.append(f"le calque s'arrete a y={bas}, au-dessus du sol (y={SOL}) : il flotte")
 
     if calque == "sol":
         vides = sum(
-            1 for x in range(LARGEUR) for y in range(SOL, HAUTEUR) if not opaque(px, x, y)
+            1 for x in range(LARGEUR_IMAGE) for y in range(SOL, HAUTEUR) if not opaque(px, x, y)
         )
         if vides:
             defauts.append(f"{vides} pixels vides sous la ligne de sol (y={SOL})")
         haut = min(
-            (y for y in range(HAUTEUR) for x in range(LARGEUR) if opaque(px, x, y)),
+            (y for y in range(HAUTEUR) for x in range(LARGEUR_IMAGE) if opaque(px, x, y)),
             default=SOL,
         )
         if SOL - haut > SOL_DEPASSEMENT_MAX:
@@ -94,7 +102,7 @@ def controler(famille, calque, chemin):
 
     if calque == "avant":
         haut = min(
-            (y for y in range(HAUTEUR) for x in range(LARGEUR) if opaque(px, x, y)),
+            (y for y in range(HAUTEUR) for x in range(LARGEUR_IMAGE) if opaque(px, x, y)),
             default=HAUTEUR,
         )
         if HAUTEUR - haut > AVANT_HAUT_MAX:
@@ -102,11 +110,11 @@ def controler(famille, calque, chemin):
                 f"premier plan haut de {HAUTEUR - haut} px, maximum {AVANT_HAUT_MAX} : il cacherait les combattants"
             )
         colonnes = sum(
-            1 for x in range(LARGEUR) if any(opaque(px, x, y) for y in range(HAUTEUR))
+            1 for x in range(LARGEUR_IMAGE) if any(opaque(px, x, y) for y in range(HAUTEUR))
         )
-        if colonnes / LARGEUR > AVANT_COUVERTURE_MAX:
+        if colonnes / LARGEUR_IMAGE > AVANT_COUVERTURE_MAX:
             defauts.append(
-                f"premier plan present sur {colonnes * 100 // LARGEUR} % de la largeur, maximum {int(AVANT_COUVERTURE_MAX * 100)} %"
+                f"premier plan present sur {colonnes * 100 // LARGEUR_IMAGE} % de la largeur, maximum {int(AVANT_COUVERTURE_MAX * 100)} %"
             )
     return defauts
 

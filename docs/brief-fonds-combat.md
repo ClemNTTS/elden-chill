@@ -208,7 +208,7 @@ LIVRAISON
 | 320 × 120 exactement | La tuile est affichée agrandie environ trois fois, pixels nets. C'est la densité de pixels des monstres : un fond plus fin paraîtrait venir d'un autre jeu |
 | Ligne de sol à y=100 | Les combattants sont posés à cette hauteur par le CSS. Un sol plus haut les enterre, plus bas ils flottent |
 | Répétition sans couture | Le décor défile à chaque combat : une couture passe à l'écran toutes les dix secondes |
-| Calques pleins jusqu'en bas | Un relief qui s'arrête laisse voir le plan de derrière à travers |
+| Lointain et moyen touchent le sol | Un relief ou une ruine qui s'arrête au-dessus flotte, coupé net |
 | Premier plan bas et clairsemé | Il passe devant les sprites |
 | Pas de transparence partielle | Elle se transforme en halo gris une fois l'image agrandie |
 | 16 couleurs par calque | Au-delà, ce n'est plus lisible comme du pixel art à cette taille |

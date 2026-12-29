@@ -33,6 +33,9 @@ HAUT = {"fond": 62, "lointain": 72, "moyen": 46, "sol": 100, "avant": 106}
 ECHELLE = {"avant": 0.62}
 # Part de la hauteur du ciel ou doit tomber l'astre (juste au-dessus du relief).
 ASTRE_Y = 0.42
+# Pied des objets poses : quelques lignes sous la ligne de sol.
+ENFOUI = 2
+COUTURE_MAX = 28  # meme seuil que le validateur
 
 
 def charger(chemin):
@@ -112,6 +115,12 @@ def calque(image, nom):
     resultat = Image.new("RGBA", (L, H), (0, 0, 0, 0))
     sortie = resultat.load()
     decalage = HAUT[nom] - boite[1]
+    # Calque fait d'objets poses (ruines, arbres) et non d'un relief plein :
+    # c'est leur PIED qui compte. On le pose juste sous la ligne de sol,
+    # sinon ils flottent ou s'enfoncent selon leur hauteur.
+    plein = boite[3] >= petit.height - 1
+    if nom in ("lointain", "moyen") and not plein:
+        decalage = HAUT["sol"] + ENFOUI - boite[3]
     for x in range(L):
         glisse = decalage - round(ecart * (x / (L - 1) - 0.5))
         dernier = None
@@ -120,15 +129,40 @@ def calque(image, nom):
             if 0 <= source < petit.height and px[x, source][3] >= 128:
                 sortie[x, y] = px[x, source]
                 dernier = px[x, source]
-            elif dernier and nom != "avant" and source >= petit.height:
-                sortie[x, y] = dernier  # plein jusqu'en bas
+            elif dernier and plein and nom != "avant" and source >= petit.height:
+                # Relief plein : on le prolonge jusqu'en bas, avec la teinte
+                # d'un peu plus haut (la derniere ligne est souvent un lisere).
+                sortie[x, y] = px[x, max(0, petit.height - 4)]
     if nom == "sol":
         # Aucun trou sous la ligne de sol, quoi qu'ait livre le generateur.
         for x in range(L):
             for y in range(HAUT["sol"], H):
                 if not sortie[x, y][3]:
-                    sortie[x, y] = sortie[x, y - 1] if sortie[x, y - 1][3] else sortie[max(0, x - 1), y]
-    return durcir(resultat)
+                    haut = sortie[x, max(HAUT["sol"], y - 4)]
+                    sortie[x, y] = haut if haut[3] else sortie[max(0, x - 1), y]
+    resultat = durcir(resultat)
+    if nom == "moyen" and couture(resultat) > COUTURE_MAX:
+        # Bords irreconciliables (un batiment coupe par le bord) : on livre la
+        # tuile suivie de son miroir. Deux fois plus large, raccord parfait.
+        double = Image.new("RGBA", (L * 2, H), (0, 0, 0, 0))
+        double.paste(resultat, (0, 0))
+        double.paste(resultat.transpose(Image.Transpose.FLIP_LEFT_RIGHT), (L, 0))
+        print(f"       {nom} : bords non raccordables, tuile doublee en miroir")
+        return double
+    return resultat
+
+
+def couture(image):
+    """Ecart moyen entre les deux bords, comme le mesure le validateur."""
+    px = image.load()
+    total = 0
+    for y in range(image.height):
+        g, d = px[0, y], px[image.width - 1, y]
+        if (g[3] > 0) != (d[3] > 0):
+            total += 255
+        elif g[3]:
+            total += sum(abs(g[c] - d[c]) for c in range(3)) / 3
+    return total / image.height
 
 
 def main():
