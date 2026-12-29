@@ -149,7 +149,7 @@ export const ITEM_SETS = {
   },
 
   FROST_ASSASSIN: {
-    name: "Set de l'Assassin de Givre",
+    name: "Panoplie de l'Assassin de Givre",
     bonuses: {
       2: {
         desc: "Dextérité totale +10%.",
@@ -222,7 +222,7 @@ export const ITEM_SETS = {
   },
 
   CRYSTAL_BULWARK: {
-    name: "Set du Rempart de Cristal",
+    name: "Panoplie du Rempart de Cristal",
     bonuses: {
       2: {
         desc: "Impact Lourd : Force totale +15%.",

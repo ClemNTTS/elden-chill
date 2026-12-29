@@ -530,57 +530,10 @@
           <div class="screen-shell">
             <h2 class="visually-hidden">Codex</h2>
 
-            <div class="codex-grid">
-              <section class="camp-panel">
-                <div class="section-head">
-                  <div>
-                    <h3>Boss rencontres</h3>
-                    <p>Les grands murs déjà croisés dans votre route.</p>
-                  </div>
-                </div>
-                <div id="codex-bosses" class="codex-list"></div>
-              </section>
-
-              <section class="camp-panel">
-                <div class="section-head">
-                  <div>
-                    <h3>Monstres observes</h3>
-                    <p>Escarmouches, élites et signatures zone par zone.</p>
-                  </div>
-                </div>
-                <div id="codex-monsters" class="codex-list"></div>
-              </section>
-
-              <section class="camp-panel">
-                <div class="section-head">
-                  <div>
-                    <h3>Panoplies découvertes</h3>
-                    <p>Panoplies déjà identifiées par votre inventaire.</p>
-                  </div>
-                </div>
-                <div id="codex-sets" class="codex-list"></div>
-              </section>
-
-              <section class="camp-panel">
-                <div class="section-head">
-                  <div>
-                    <h3>Zones nettoyées</h3>
-                    <p>Les routes déjà stabilisées pour la campagne.</p>
-                  </div>
-                </div>
-                <div id="codex-biomes" class="codex-list"></div>
-              </section>
-
-              <section class="camp-panel codex-span">
-                <div class="section-head">
-                  <div>
-                    <h3>Événements rencontres</h3>
-                    <p>Autels, caravanes, pièges et bifurcations déjà notés.</p>
-                  </div>
-                </div>
-                <div id="codex-events" class="codex-list"></div>
-              </section>
-            </div>
+            <div id="codex-onglets" class="codex-onglets" role="tablist" aria-label="Codex"></div>
+            <section class="camp-panel codex-panneau">
+              <div id="codex-contenu" role="tabpanel"></div>
+            </section>
           </div>
         </section>
 
