@@ -27,7 +27,7 @@ import { BLESSINGS, PREP_CONSUMABLES, EVENT_DEFS } from "./systems.js";
 import { BIOME_TRAITS } from "./biome-traits.js";
 import { TRIALS, REBIRTH_NODES } from "./rebirth.js";
 import { gameState } from "./state.js";
-import { EN, EN_UI } from "./locales/en.js";
+import { EN, EN_CODE, EN_UI } from "./locales/en.js";
 
 const CLE_STOCKAGE = "eldenchill.locale";
 
@@ -175,68 +175,213 @@ export const rafraichirNomsSauvegardes = () => {
 };
 
 /*
- * Interface : on remplace par APPARIEMENT DU TEXTE, pas par position.
+ * Interface : on remplace par APPARIEMENT DU TEXTE, pas par position ni par cle.
  *
- * Les cles du HTML sont positionnelles (ui.html.42) parce qu'un libelle n'a pas
- * d'identifiant naturel. S'en servir a l'execution serait fragile : deplacer un
- * bloc dans index.html decalerait toutes les cles suivantes et traduirait les
- * boutons les uns par les autres, sans la moindre erreur visible.
+ * Deux sources, un seul mecanisme :
+ *   - les libelles d'index.html (EN_UI) ;
+ *   - les textes construits dans le code (EN_CODE) : journal de combat,
+ *     libelles dynamiques, infobulles, dialogues.
  *
- * On construit donc une table francais -> anglais et on remplace les noeuds de
- * texte dont le contenu correspond exactement. Un libelle non traduit reste en
- * francais, ce qui est le bon comportement de repli.
+ * Donner une cle a chacun de ces 1 100 textes aurait demande de reecrire tous
+ * leurs points d'affichage. On traduit a la place ce qui ARRIVE dans la page :
+ * un observateur regarde chaque noeud de texte pose ou modifie et le remplace
+ * si son contenu figure dans la table. Le code du jeu reste en francais et ne
+ * sait rien de la langue.
  *
- * Deux libelles francais identiques donnent la meme traduction : c'est voulu,
- * et c'est le cas de "Vide", "Options" ou "Butin", repetes dans plusieurs
- * ecrans.
+ * Un texte absent de la table reste en francais : c'est le bon repli, et
+ * tools/audit-traduction.mjs compte ce qui manque.
+ *
+ * LES TROUS — `Niveau {1} atteint` reconnait « Niveau 12 atteint ». La valeur
+ * capturee est traduite a son tour si elle figure dans la table (un nom de
+ * statut, par exemple), sinon recopiee. Les gabarits les plus precis passent
+ * en premier ; un gabarit presque vide (`{1} {2}`) est ecarte, il avalerait
+ * n'importe quoi.
  */
+const TROUS = /\{(\d+)\}/g;
+const SPECIAUX = /[.*+?^${}()|[\]\\]/g;
+const LETTRES = /\p{L}{3}/u;
+const PROFONDEUR_MAX = 3;
+const CACHE_MAX = 4000;
+
 /**
- * Traduit les libelles statiques d'index.html.
+ * Construit la fonction francais -> anglais.
+ *
+ * @param {Record<string,string>} paires
+ * @returns {(texte: string) => string | null} null quand rien ne correspond
+ */
+export const creerTraducteur = (paires) => {
+  const exactes = new Map();
+  const gabarits = [];
+
+  for (const [francais, anglais] of Object.entries(paires)) {
+    if (!francais.includes("{")) {
+      exactes.set(francais, anglais);
+      continue;
+    }
+    const fixe = francais.replace(TROUS, "");
+    if (!LETTRES.test(fixe)) continue;
+    const ordre = [];
+    const source = francais
+      .split(/(\{\d+\})/)
+      .map((morceau) => {
+        const trou = /^\{(\d+)\}$/.exec(morceau);
+        if (!trou) return morceau.replace(SPECIAUX, "\\$&");
+        ordre.push(trou[1]);
+        return "(.*?)";
+      })
+      .join("");
+    gabarits.push({
+      motif: new RegExp(`^${source}$`, "s"),
+      anglais,
+      ordre,
+      poids: fixe.length,
+    });
+  }
+  gabarits.sort((a, b) => b.poids - a.poids);
+
+  const cache = new Map();
+
+  const direct = (net, profondeur) => {
+    const exacte = exactes.get(net);
+    if (exacte !== undefined) return exacte;
+    if (profondeur >= PROFONDEUR_MAX || !LETTRES.test(net)) return null;
+    for (const gabarit of gabarits) {
+      const trouve = gabarit.motif.exec(net);
+      if (!trouve) continue;
+      const valeurs = {};
+      gabarit.ordre.forEach((numero, rang) => {
+        const valeur = trouve[rang + 1];
+        valeurs[numero] = traduire(valeur, profondeur + 1) ?? valeur;
+      });
+      return gabarit.anglais.replace(TROUS, (_, n) => valeurs[n] ?? "");
+    }
+    return null;
+  };
+
+  /*
+   * Textes ASSEMBLES par le code a partir de morceaux deja connus :
+   *   « A · B · C »           des faits mis bout a bout ;
+   *   « Titre : detail »      un evenement et sa description.
+   * On traduit les morceaux. Pour « · », un morceau inconnu est garde tel
+   * quel (c'est souvent un nombre ou un nom) ; pour « : », les deux cotes
+   * doivent etre connus, sinon on risque de couper une phrase ordinaire.
+   */
+  const assemble = (net, profondeur) => {
+    if (net.includes(" · ")) {
+      const morceaux = net.split(" · ");
+      const traduits = morceaux.map((m) => traduire(m, profondeur + 1));
+      if (traduits.some((t) => t !== null))
+        return traduits.map((t, i) => t ?? morceaux[i]).join(" · ");
+    }
+    const coupe = net.indexOf(" : ");
+    if (coupe > 0) {
+      const titre = traduire(net.slice(0, coupe), profondeur + 1);
+      const detail = traduire(net.slice(coupe + 3), profondeur + 1);
+      if (titre !== null && detail !== null) return `${titre}: ${detail}`;
+    }
+    return null;
+  };
+
+  const traduire = (texte, profondeur = 0) => {
+    const net = texte.replace(/\s+/g, " ").trim();
+    if (!net) return null;
+    if (cache.has(net)) return cache.get(net);
+
+    // Le chevron d'une ligne de journal s'ote AVANT tout : sinon un gabarit
+    // qui commence par un trou l'avale comme une valeur.
+    const chevron = /^(>\s*)(.+)$/s.exec(net);
+    let resultat = null;
+    if (chevron) {
+      const suite = traduire(chevron[2], profondeur);
+      resultat = suite === null ? null : chevron[1] + suite;
+    } else {
+      resultat = direct(net, profondeur);
+      if (resultat === null && profondeur < PROFONDEUR_MAX && LETTRES.test(net))
+        resultat = assemble(net, profondeur);
+    }
+
+    // Les PV et les degats changent sans cesse : le cache est borne.
+    if (cache.size >= CACHE_MAX) cache.clear();
+    cache.set(net, resultat);
+    return resultat;
+  };
+
+  return traduire;
+};
+
+const ATTRIBUTS = ["title", "aria-label", "placeholder"];
+const SANS_TEXTE = new Set(["SCRIPT", "STYLE", "TEXTAREA"]);
+
+/**
+ * Traduit la page, puis tout ce qui y arrive ensuite.
+ *
+ * L'observateur est rappele avant le rendu suivant : le joueur ne voit jamais
+ * le francais passer. Il ne depend pas de requestAnimationFrame, donc il
+ * travaille aussi dans un onglet en arriere-plan.
  *
  * @param {Record<string,string>} paires francais -> anglais
  */
-export const traduireInterface = (paires) => {
-  if (!paires || !Object.keys(paires).length) return 0;
-  let remplaces = 0;
+export const suivreAffichage = (paires) => {
+  if (typeof MutationObserver === "undefined") return null;
+  const traduire = creerTraducteur(paires);
+  // Ce qu'on vient d'ecrire revient comme une modification : on ne le relit pas.
+  const ecrits = new WeakMap();
 
-  // Noeuds de texte : on ne descend pas dans les balises de script et de style.
-  const parcours = document.createTreeWalker(
-    document.body,
-    NodeFilter.SHOW_TEXT,
-    {
-      acceptNode: (noeud) => {
-        const parent = noeud.parentElement;
-        if (!parent) return NodeFilter.FILTER_REJECT;
-        const balise = parent.tagName;
-        if (balise === "SCRIPT" || balise === "STYLE")
-          return NodeFilter.FILTER_REJECT;
-        return NodeFilter.FILTER_ACCEPT;
-      },
-    },
-  );
+  const texte = (noeud) => {
+    const parent = noeud.parentElement;
+    if (!parent || SANS_TEXTE.has(parent.tagName)) return;
+    const valeur = noeud.nodeValue;
+    if (ecrits.get(noeud) === valeur) return;
+    const traduction = traduire(valeur);
+    if (traduction === null) return;
+    // On garde les espaces qui entourent le texte.
+    const neuf = valeur.match(/^\s*/)[0] + traduction + valeur.match(/\s*$/)[0];
+    ecrits.set(noeud, neuf);
+    noeud.nodeValue = neuf;
+  };
 
-  const aTraiter = [];
-  while (parcours.nextNode()) aTraiter.push(parcours.currentNode);
-  for (const noeud of aTraiter) {
-    const texte = noeud.nodeValue.trim();
-    const traduction = paires[texte];
-    if (!traduction) continue;
-    // On preserve les espaces qui entourent le texte dans le HTML.
-    noeud.nodeValue = noeud.nodeValue.replace(texte, traduction);
-    remplaces += 1;
-  }
+  const attribut = (element, nom) => {
+    const valeur = element.getAttribute(nom);
+    if (!valeur) return;
+    const traduction = traduire(valeur);
+    if (traduction !== null && traduction !== valeur)
+      element.setAttribute(nom, traduction);
+  };
 
-  // Attributs visibles.
-  for (const attribut of ["title", "aria-label", "placeholder"]) {
-    for (const element of document.querySelectorAll(`[${attribut}]`)) {
-      const traduction = paires[element.getAttribute(attribut).trim()];
-      if (!traduction) continue;
-      element.setAttribute(attribut, traduction);
-      remplaces += 1;
+  const element = (racine) => {
+    for (const nom of ATTRIBUTS) {
+      if (racine.hasAttribute(nom)) attribut(racine, nom);
+      for (const cible of racine.querySelectorAll(`[${nom}]`))
+        attribut(cible, nom);
     }
-  }
+    const parcours = document.createTreeWalker(racine, NodeFilter.SHOW_TEXT);
+    const noeuds = [];
+    while (parcours.nextNode()) noeuds.push(parcours.currentNode);
+    for (const noeud of noeuds) texte(noeud);
+  };
 
-  return remplaces;
+  const observateur = new MutationObserver((lots) => {
+    for (const lot of lots) {
+      if (lot.type === "characterData") texte(lot.target);
+      else if (lot.type === "attributes")
+        attribut(lot.target, lot.attributeName);
+      else
+        for (const ajoute of lot.addedNodes) {
+          if (ajoute.nodeType === Node.TEXT_NODE) texte(ajoute);
+          else if (ajoute.nodeType === Node.ELEMENT_NODE) element(ajoute);
+        }
+    }
+  });
+
+  element(document.body);
+  observateur.observe(document.body, {
+    subtree: true,
+    childList: true,
+    characterData: true,
+    attributes: true,
+    attributeFilter: ATTRIBUTS,
+  });
+  return observateur;
 };
 
 /**
@@ -250,7 +395,7 @@ export const applyLocale = () => {
   document.documentElement.lang = langue;
   if (langue !== "fr") {
     appliquerCatalogue(EN);
-    traduireInterface(EN_UI);
+    suivreAffichage({ ...EN_UI, ...EN_CODE });
   }
   return { langue, appliquees, orphelines };
 };

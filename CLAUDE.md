@@ -1528,6 +1528,44 @@ pool contenait l'epee de Radahn, Nokron et Ainsel — tous posterieurs a
 l'Academie. Le bon critere est le niveau recommande : un joueur au niveau N a
 plausiblement nettoye les biomes dont la bande commence en dessous.
 
+## Langue : le francais est la source, l'anglais une surcouche (`i18n.js`)
+
+Le choix vit dans `localStorage` (`eldenchill.locale`), pas dans la sauvegarde,
+et changer de langue recharge la page. Deux mecanismes, a ne pas confondre :
+
+*   **Donnees** (objets, monstres, biomes, cendres...) : `applyLocale()` ecrase
+    les champs des tables avec `locales/en.json`, cle `prefixe.id.champ`,
+    avant tout rendu. Un champ **calcule** (accesseur) ne peut pas etre
+    affecte : il garde son accesseur et la traduction reprend ses nombres par
+    position (`{1}`, `{2}`). L'affecter levait une TypeError dans
+    `window.onload` et le jeu ne demarrait plus en anglais.
+*   **Textes du code et d'`index.html`** : traduits A L'AFFICHAGE. Un
+    `MutationObserver` remplace chaque noeud de texte dont le contenu figure
+    dans `locales/en-code.json` (cle = le texte francais, `{n}` pour une
+    valeur). Le code du jeu reste en francais et ne sait rien de la langue.
+
+Ajouter un texte dans le code : `node tools/extract-code-strings.mjs --ecrire`,
+traduire dans `locales/en-code.json`, `node tools/build-locale.mjs`, puis
+`node tools/audit-traduction.mjs`. Un texte oublie reste en francais, sans
+erreur.
+
+Trois pieges deja payes :
+
+*   Un gabarit qui **commence par un trou** avale n'importe quoi :
+    `{1} {2} {3} degats {4}` a rendu « You subissez 3 damage de poison ».
+    Ecrire le gabarit precis (`Vous infligez {1} degats .`).
+*   L'inventaire coupe les litteraux sur les balises et recolle les
+    concatenations, mais ne voit pas un texte assemble par `join(" · ")` ou un
+    mot seul en minuscules (`desactivee`). Ceux-la s'ajoutent a la main.
+*   La seule recherche fiable des oublis : relever tous les textes de la page
+    en anglais puis en francais, meme etat de jeu, et lister ceux qui sont
+    identiques. Chercher des mots francais rate tout ce qui n'a ni accent ni
+    article.
+
+Ne jamais relire un texte affiche pour decider quoi faire (`textContent ===`) :
+en anglais il n'a plus la meme valeur. `ui-action-log.js` classe les lignes du
+journal sur le message source, avant affichage, et c'est la bonne facon.
+
 ## Key Functions & Logic
 
 *   `updateUI()` — `ui.js`, central refresh of every visual element from `gameState`.

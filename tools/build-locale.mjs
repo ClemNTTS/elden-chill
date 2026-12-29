@@ -7,7 +7,7 @@
 //
 //   node tools/build-locale.mjs
 
-import { readFileSync, writeFileSync } from "fs";
+import { readFileSync, writeFileSync } from "node:fs";
 
 const NL = String.fromCharCode(10);
 const catalogue = JSON.parse(readFileSync("locales/en.json", "utf8"));
@@ -74,5 +74,16 @@ for (const [cle, anglais] of Object.entries(catalogue)) {
 sortie += `${NL}/* Libelles statiques du HTML, apparies par leur texte francais. */${NL}`;
 sortie += `export const EN_UI = ${JSON.stringify(paires, null, 2)};${NL}`;
 
+/*
+ * Textes construits dans le code (journal, libelles dynamiques, infobulles).
+ * Inventories par tools/extract-code-strings.mjs, traduits dans
+ * locales/en-code.json, apparies eux aussi par leur texte francais.
+ */
+const code = JSON.parse(readFileSync("locales/en-code.json", "utf8"));
+sortie += `${NL}/* Textes construits dans le code, apparies par leur texte francais. */${NL}`;
+sortie += `export const EN_CODE = ${JSON.stringify(code, null, 2)};${NL}`;
+
 writeFileSync("locales/en.js", sortie, "utf8");
-console.log(`locales/en.js regenere : ${Object.keys(catalogue).length} entrees.`);
+console.log(
+  `locales/en.js regenere : ${Object.keys(catalogue).length} entrees.`,
+);
