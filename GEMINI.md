@@ -27,8 +27,19 @@ Use that rather than `python -m http.server`: the stock server lets the browser
 cache ES modules and CSS for the whole session, across tabs. You end up testing
 a fix that never ran. `devserver.py` sends `Cache-Control: no-store`.
 
-There is no formal test suite. `save-crypto.js` exports `selfTest()`, callable
-from the browser console.
+Checks, all without a build step:
+
+```bash
+npm test               # node --test, ~300 cases, headless DOM stub
+npm run sim            # first-minutes simulator: real engine, seeded, 6 player profiles
+npm run check:combat   # combat screen at 9 widths (needs the dev server and a Chromium)
+npm run lint           # Biome
+```
+
+Early-game tuning lives in `debut.js`, offline gains in `hors-ligne.js`,
+screen unlocking in `deblocage.js`, analytics in `telemetrie.js`. The reasoning
+behind each value, the before/after measurements and the open issues are in
+`docs/improvements/`.
 
 ## Code Structure
 

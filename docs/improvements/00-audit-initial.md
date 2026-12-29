@@ -53,7 +53,7 @@ Impossible à trancher sans GA4. Le jeu n'envoyait qu'une page vue : aucune donn
 | A20 | Français uniquement | **Confirmé** | Textes en dur |
 | A21 | Univers et noms FromSoftware | **Confirmé** | Inventaire au Lot 8 |
 | A22 | Camp : « 0/1 charges disponibles » sur la cendre | **Trouvé pendant l'audit** | Le compteur affiché est celui de l'expédition précédente |
-| A23 | `localStorage.clear()` suivi d'un rechargement affiche « progression rendue » | **Trouvé pendant l'audit** | À instruire au Lot 7 |
+| A23 | Vider le stockage puis recharger affiche « progression rendue » | **Non reproduit** | Artefact de test : la page réenregistre son état en se fermant |
 
 ## Référence chiffrée (avant)
 
