@@ -505,7 +505,7 @@ const ensureUiState = () => {
 const decorateStatLines = () => {
   document.querySelectorAll("[data-stat]").forEach((el) => {
     if (el.dataset.iconDone) return;
-    const icon = getStatIcon(el.dataset.stat);
+    const icon = getStatIcon(el.dataset.stat, 2);
     if (!icon) {
       el.dataset.iconDone = "skipped";
       return;
@@ -2209,7 +2209,7 @@ const renderHeroPanel = () => {
       return `
         <div class="hero-stat${isDominant ? " is-dominant" : ""}">
           <span class="hero-stat__label">
-            ${iconMarkup(getStatIcon(key), { scale: 1, className: "hero-stat__icon" })}
+            ${iconMarkup(getStatIcon(key, 2), { scale: 2, className: "hero-stat__icon" })}
             ${meta.label}
           </span>
           <div class="hero-stat__track">

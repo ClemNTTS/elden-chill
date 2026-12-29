@@ -46,6 +46,14 @@ export const ATLASES = {
     rows: 8,
   },
   ui: { src: "assets/sprites/atlas/ui.png", cols: 6, rows: 3 },
+  /*
+   * Caracteristiques : deux planches du meme dessin, 16px et 32px
+   * (tools/build_stat_icons.py). Une seule planche 32px reduite de moitie par
+   * le navigateur perdrait un pixel sur deux ; getStatIcon choisit selon
+   * l'echelle d'affichage.
+   */
+  stats16: { src: "assets/sprites/atlas/stats-16.png", cols: 4, rows: 1 },
+  stats32: { src: "assets/sprites/atlas/stats-32.png", cols: 4, rows: 1 },
   emblems: { src: "assets/sprites/atlas/emblems.png", cols: 6, rows: 2 },
   /*
    * Pieces d'armure que le pack ne couvre pas. Sa planche ne contient QUE
@@ -306,8 +314,9 @@ const ASH_CELLS = {
 /* ------------------------------------------------------------------ */
 /* Stats et effets de statut — planche ui.png 6x3                     */
 /* ------------------------------------------------------------------ */
-// Generee par tools/build_ui_atlas.py. Les couleurs y sont calees sur celles
-// de status.js et sur les jetons --stat-* de style.css.
+// Planche ui.png : generee par tools/build_ui_atlas.py, couleurs calees sur
+// status.js. Les quatre caracteristiques n'en viennent plus (voir stats16 /
+// stats32) ; leurs anciennes cellules y restent, inutilisees.
 
 const STAT_CELLS = {
   vigor: [0, 0],
@@ -396,10 +405,19 @@ export const getItemIcon = (itemId, level = 1) => {
   return { atlas: "accessories", col: cell[0], row: cell[1] };
 };
 
-export const getStatIcon = (statName) => {
+/**
+ * @param {string} statName
+ * @param {number} [scale] echelle a laquelle l'icone sera affichee : a partir
+ *   de 2 (32px) on sert la planche detaillee, en dessous celle de 16px.
+ */
+export const getStatIcon = (statName, scale = 1) => {
   const cell = STAT_CELLS[statName];
   if (!cell) return null;
-  return { atlas: "ui", col: cell[0], row: cell[1] };
+  return {
+    atlas: scale >= 2 ? "stats32" : "stats16",
+    col: cell[0],
+    row: cell[1],
+  };
 };
 
 export const getStatusIcon = (effectId) => {

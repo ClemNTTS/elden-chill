@@ -1606,6 +1606,21 @@ par cle.
 La langue est demandee a la premiere partie (`proposerLangue`, `game.js`) :
 seulement si la sauvegarde est neuve ET qu'aucun choix n'est en memoire.
 
+## Icones de caracteristiques (`tools/build_stat_icons.py`)
+
+Vigueur, Force, Dexterite et Intelligence ne viennent plus de `ui.png` : ce
+sont des images fournies (1254px, fond blanc), reduites par ce script en deux
+planches, `stats-16.png` et `stats-32.png`. `getStatIcon(stat, scale)` sert la
+planche 32px a partir de l'echelle 2 — une seule planche 32px reduite de
+moitie par le navigateur perd un pixel sur deux.
+
+La reduction est un **vote majoritaire** par bloc, pas une moyenne : la
+moyenne fondait traits sombres et aplats clairs en bouillie. Meme ainsi, un
+sujet trop fin ne survit pas a 16px : le coeur enlace de ronces s'y lit comme
+un feuillage. Demander des sujets a silhouette simple.
+
+Les sources ne sont pas versionnees (`tmp/assetgen/stats/`).
+
 ## Key Functions & Logic
 
 *   `updateUI()` — `ui.js`, central refresh of every visual element from `gameState`.
