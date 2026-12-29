@@ -13,7 +13,7 @@ une par une.
 
 ## Pour brancher une famille livrée
 
-1. Déposer les six fichiers dans `assets/sprites/scene/combat/<famille>/`.
+1. Mettre les six images livrées (taille quelconque, nommées `ciel.png` … `avant.png`) dans un dossier de travail, puis `python tools/prepare_combat_backdrop.py <dossier> <famille>` : il recadre, réduit à 320 × 120, cale chaque calque sur sa ligne et raccorde les bords. Le résultat va dans `assets/sprites/scene/combat/<famille>/`.
 2. `python tools/validate_combat_backdrops.py <famille>` — doit finir sur « Tout est conforme ».
 3. Ajouter le nom de la famille à `FONDS_ILLUSTRES` dans `decors.js`.
 4. `npm test`, puis regarder la zone en jeu.

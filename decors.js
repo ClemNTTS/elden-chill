@@ -126,7 +126,7 @@ export const CALQUES = Object.freeze([
  * Une liste, et non une detection : on ne demande pas au navigateur des
  * fichiers qui n'existent pas.
  */
-export const FONDS_ILLUSTRES = Object.freeze([]);
+export const FONDS_ILLUSTRES = Object.freeze(["plaine"]);
 
 export const DOSSIER_FONDS = "assets/sprites/scene/combat";
 
