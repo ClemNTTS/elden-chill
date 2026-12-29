@@ -4779,15 +4779,14 @@ export const createFireParticles = () => {
 };
 
 /**
- * Parallaxe du decor du camp : les trois calques se decalent au defilement a
+ * Parallaxe du decor du camp : le fond et le sol se decalent au defilement a
  * des rythmes differents, ce qui donne de la profondeur a une image plate.
  *
  * Le ciel bouge le moins, le premier plan le plus. Les valeurs sont volontairement
  * faibles : au-dela, l'horizon se decolle visiblement des montagnes.
  */
 const PARALLAX_FACTORS = [
-  [".camp-scene__sky", 0.02],
-  [".camp-scene__mid", 0.055],
+  [".camp-scene__fond", 0.02],
   [".camp-scene__near", 0.1],
   // Le feu de camp vit hors de #camp-scene (voir juice.js) mais doit suivre
   // le sol au defilement.

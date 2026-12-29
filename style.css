@@ -450,14 +450,10 @@ button:disabled {
   image-rendering: crisp-edges;
 }
 
-/* Les trois calques sont cales sur la meme image de 480x270 : ils doivent
-   partager exactement le meme cadrage, sinon l'horizon se dedouble. */
-.camp-scene__sky {
-  background-image: url("assets/sprites/scene/camp-sky.png");
-}
-
-.camp-scene__mid {
-  background-image: url("assets/sprites/scene/camp-mid.png");
+/* Le fond illustre de l'acte et le sol sont cales sur la meme image de
+   480x270 : ils doivent partager exactement le meme cadrage. */
+.camp-scene__fond {
+  background-image: var(--acte-fond);
 }
 
 .camp-scene__near {
@@ -891,6 +887,12 @@ button:disabled {
   text-shadow: 0 1px 3px rgb(0 0 0 / 85%);
 }
 
+/* Le chapitre tombe en plein sur l'Arbre, la partie la plus claire du fond. */
+.hub-focus-card .panel-note {
+  color: var(--text);
+  text-shadow: 0 1px 2px #000, 0 0 10px rgb(0 0 0 / 90%);
+}
+
 .hub-acte {
   margin: 0;
   font-family: var(--header-font);
@@ -969,46 +971,33 @@ button:disabled {
 }
 
 /*
- * Les actes du camp (camp-decor.js). Les trois calques dessines ne changent
- * pas : un voile les reteinte, la lueur de l'Arbre change de couleur, et les
- * braises suivent. Tout passe par quatre variables, pour qu'un acte de plus
- * soit un bloc de plus.
+ * Les actes du camp (camp-decor.js). Chaque acte a son paysage illustre
+ * (assets/sprites/scene/camp/), tous au meme cadrage : l'Arbre reste a 73% de
+ * la largeur et 26% de la hauteur, la ou respire le halo. Un acte de plus =
+ * une image et un bloc de trois variables.
  */
 #camp-scene {
-  --acte-teinte: transparent;
-  --acte-force: 0;
-  --grace-coeur: rgba(255, 214, 128, 0.3);
-  --grace-halo: rgba(232, 192, 106, 0.2);
+  --acte-fond: url("assets/sprites/scene/camp/aube.png");
+  --grace-coeur: rgba(255, 214, 128, 0.22);
+  --grace-halo: rgba(232, 192, 106, 0.14);
 }
 
 #camp-scene[data-acte="lune"] {
-  --acte-teinte: #33579c;
-  --acte-force: 0.62;
-  --grace-coeur: rgba(214, 228, 255, 0.34);
-  --grace-halo: rgba(132, 169, 207, 0.22);
+  --acte-fond: url("assets/sprites/scene/camp/lune.png");
+  --grace-coeur: rgba(214, 228, 255, 0.22);
+  --grace-halo: rgba(132, 169, 207, 0.14);
 }
 
 #camp-scene[data-acte="braise"] {
-  --acte-teinte: #a8401f;
-  --acte-force: 0.5;
-  --grace-coeur: rgba(255, 170, 96, 0.4);
-  --grace-halo: rgba(229, 132, 102, 0.26);
+  --acte-fond: url("assets/sprites/scene/camp/braise.png");
+  --grace-coeur: rgba(255, 170, 96, 0.22);
+  --grace-halo: rgba(229, 132, 102, 0.14);
 }
 
 #camp-scene[data-acte="cendre"] {
-  --acte-teinte: #6f6a66;
-  --acte-force: 0.78;
-  --grace-coeur: rgba(255, 120, 70, 0.55);
-  --grace-halo: rgba(200, 70, 40, 0.34);
-}
-
-.camp-scene__teinte {
-  position: absolute;
-  inset: 0;
-  background: var(--acte-teinte);
-  mix-blend-mode: color;
-  opacity: var(--acte-force);
-  transition: opacity 1.6s ease, background-color 1.6s ease;
+  --acte-fond: url("assets/sprites/scene/camp/cendre.png");
+  --grace-coeur: rgba(255, 120, 70, 0.24);
+  --grace-halo: rgba(200, 70, 40, 0.16);
 }
 
 /* Les renaissances laissent un voile dans le haut du ciel, plus dense a
@@ -3614,7 +3603,7 @@ button:disabled {
   .camp-scene__grace {
     background: radial-gradient(
       circle at 65% 13%,
-      rgba(232, 192, 106, 0.22),
+      var(--grace-halo),
       transparent 30%
     );
   }

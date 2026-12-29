@@ -1719,11 +1719,17 @@ zone. Une renaissance vide `defeatedBosses`, donc le décor repart de l'aube ;
 seul un voile dans le haut du ciel (`data-renaissances`, jusqu'à 3) garde la
 trace des cycles.
 
-Les trois calques dessinés ne changent pas. Un calque `.camp-scene__teinte` en
-`mix-blend-mode: color` les reteinte, et un `filter` sur `#fire-particles`
-fait suivre les 46 braises sans toucher à leur couleur en ligne. Un acte de
-plus = un bloc CSS de quatre variables et une ligne dans `ACTES`. Des fonds
-illustrés par acte pourront remplacer la teinte plus tard, acte par acte.
+Chaque acte a son **paysage illustré**, `assets/sprites/scene/camp/<acte>.png`
+(fournis en 1920x1080, ramenés à leur grille native 480x270 au plus proche
+voisin). Ils remplacent le ciel et les silhouettes dessinés par code, ainsi
+que le voile de teinte. Le calque du sol (`camp-near.png`) reste : il porte le
+foyer sur lequel `juice.js` pose la flamme. Un `filter` sur `#fire-particles`
+fait suivre les 46 braises. Un acte de plus = une image, un bloc CSS de trois
+variables et une ligne dans `ACTES`.
+
+Les quatre images doivent garder le **même cadrage** : l'Arbre à 73 % de la
+largeur et 26 % de la hauteur, là où respire le halo. `camp-sky.png` et
+`camp-mid.png` ne sont plus affichés.
 
 La carte de départ du camp est une **scène** : son haut est transparent et
 laisse voir l'Arbre, le texte se pose en bas avec une ombre portée. Ne pas lui
