@@ -1031,7 +1031,7 @@ export const buildEnemyIntent = (enemy) => {
     label = "Pression de groupe";
   } else if (onHitEffect) {
     kind = "status";
-    label = `Proc ${HAZARD_LABELS[getHazardForStatus(onHitEffect)] || STATUS_LABELS[onHitEffect] || onHitEffect}`;
+    label = `Inflige ${HAZARD_LABELS[getHazardForStatus(onHitEffect)] || STATUS_LABELS[onHitEffect] || onHitEffect}`;
   } else if (attacksPerTurn >= 3) {
     kind = "multiple";
     label = "Attaque multiple";

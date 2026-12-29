@@ -5353,6 +5353,17 @@ body.bilan-ouvert {
   border: 1px solid color-mix(in srgb, var(--accent) 24%, var(--border));
 }
 
+/* Pronostic du joueur : discret tant que tout va bien, rouge quand il ne
+   reste que quelques coups a encaisser. */
+#player-lane-intent {
+  color: var(--text-soft);
+}
+
+#player-lane-intent.is-critique {
+  color: #e0795c;
+  font-weight: 700;
+}
+
 /* --- Barre d'actions ------------------------------------------------ */
 
 .combat-barre {

@@ -280,6 +280,7 @@ import { conseilsPourBilan, prendreBilanEnAttente } from "./bilan.js";
 import { objetsMeilleurs } from "./comparaison.js";
 import { repliConseille, soinDuSansEclat } from "./debut.js";
 import { actualiserAcces, ecranAccessible } from "./deblocage.js";
+import { pronostiquer } from "./pronostic.js";
 import { afficherBilan } from "./ui-bilan.js";
 import { getBiomeTrait, repliInterdit } from "./biome-traits.js";
 import {
@@ -3326,6 +3327,8 @@ const updateEnemyIntentDisplay = () => {
       "intent-normal",
     );
     label.innerText = "";
+    const tenue = document.getElementById("player-lane-intent");
+    if (tenue) tenue.innerText = "";
     return;
   }
 
@@ -3358,14 +3361,40 @@ const updateEnemyIntentDisplay = () => {
    * a mal tourner. Un joueur qui revient devant son ecran doit pouvoir le lire
    * sans avoir vu passer la ligne de journal du franchissement.
    */
+  const issue = pronostiquer(
+    {
+      pv: runtimeState.playerCurrentHp,
+      force: getEffectiveStats().strength,
+      armure: getEffectiveStats().armor,
+    },
+    runtimeState.currentEnemyGroup,
+  );
+  /*
+   * Ce que l'ennemi va faire, puis ce qu'il reste a lui faire. L'ancien
+   * troisieme terme (« Escarmouche », « Elite », « Boss ») repetait la ligne
+   * du dessus, et le quatrieme repetait l'alteration deja nommee par le
+   * premier.
+   */
   label.innerText = [
+    // Le pronostic d'abord : sur telephone la ligne est tronquee, et c'est
+    // lui qui sert a decider.
+    issue
+      ? `≈ ${issue.coupsAPorter} coup${issue.coupsAPorter > 1 ? "s" : ""} a porter`
+      : null,
     ...libellesDePhase(enemy),
     intent.label,
-    intent.targetHint,
-    intent.hazard ? HAZARD_LABELS[intent.hazard] : null,
   ]
     .filter(Boolean)
     .join(" · ");
+
+  // La rangee du joueur, restee vide par symetrie, porte son pronostic.
+  const tenue = document.getElementById("player-lane-intent");
+  if (tenue) {
+    tenue.innerText = issue
+      ? `Vous tenez ≈ ${issue.coupsEncaissables} coup${issue.coupsEncaissables > 1 ? "s" : ""}`
+      : "";
+    tenue.classList.toggle("is-critique", !!issue?.critique);
+  }
 };
 
 let currentInventoryFilter = "Tous";
@@ -3980,9 +4009,10 @@ export const updateHealthBars = () => {
     enemyBar.style.width = "0%";
     enemyText.innerText = "0 / 0";
   }
-  // La mise en avant de la cendre suit les points de vie, pas le rythme des
-  // rafraichissements complets de l'interface.
+  // La mise en avant de la cendre et le pronostic suivent les points de vie,
+  // pas le rythme des rafraichissements complets de l'interface.
   updateAshButton();
+  updateEnemyIntentDisplay();
 };
 
 export const triggerShake = () => {
