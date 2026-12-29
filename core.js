@@ -27,6 +27,12 @@ import { playSfx } from "./sfx.js";
 import { compter, jalon } from "./telemetrie.js";
 import { DEBUT, MARQUE_PREMIER_BUTIN, elitesAutorisees } from "./debut.js";
 import {
+  ARME_PAR_DEFAUT,
+  SEUIL_GAIN,
+  ecartsAvec,
+  emplacementDe,
+} from "./comparaison.js";
+import {
   ISSUES,
   cloreBilan,
   consommerPremiereMort,
@@ -97,6 +103,33 @@ const etiquettesEnnemi = (enemy, tailleDuGroupe = 1) => {
   return tags;
 };
 
+/*
+ * Un objet trouve va de lui-meme dans un emplacement LIBRE.
+ *
+ * Le premier butin d'une partie etait une epee que le joueur gardait dans son
+ * sac : rien ne lui disait de l'equiper, et il affrontait le premier boss a
+ * mains nues. Un emplacement vide — ou l'arme tenue par les seuls poings —
+ * n'est pas un choix de build a respecter, c'est un oubli a corriger.
+ *
+ * Jamais de remplacement d'un objet choisi, et seulement si la puissance y
+ * gagne : un objet a contrepartie reste une decision du joueur.
+ */
+const equiperSiEmplacementLibre = (itemId) => {
+  const emplacement = emplacementDe(itemId);
+  if (!emplacement) return false;
+  const porte = gameState.equipped[emplacement];
+  if (porte && porte !== ARME_PAR_DEFAUT) return false;
+  if (ecartsAvec(itemId).gain <= SEUIL_GAIN) return false;
+  gameState.equipped[emplacement] = itemId;
+  runtimeState.filterChanged = true;
+  jalon("first_item_equipped", { item: itemId, slot: emplacement, auto: true });
+  ActionLog(
+    `${ITEMS[itemId].name} équipé : l'emplacement était libre.`,
+    "log-loot",
+  );
+  return true;
+};
+
 const dropItem = (itemId) => {
   const itemTemplate = ITEMS[itemId];
   if (!itemTemplate) return;
@@ -126,7 +159,11 @@ const dropItem = (itemId) => {
       gameState.world.currentBiome,
     );
     ActionLog(`Vous avez trouvé : ${itemTemplate.name} !`);
-    noterObjet(itemId, "nouveau", 1);
+    noterObjet(
+      itemId,
+      equiperSiEmplacementLibre(itemId) ? "equipe" : "nouveau",
+      1,
+    );
     playSfx("loot");
   } else {
     if (inventoryItem.level >= 10) {
@@ -212,7 +249,7 @@ const getWeightedDrop = (lootTable) => {
  * la liste des jalons, donc dans la sauvegarde ; une partie anterieure, deja
  * equipee, n'y a pas droit.
  */
-const remettrePremierButin = () => {
+export const remettrePremierButin = () => {
   if (!Array.isArray(gameState.jalons)) gameState.jalons = [];
   if (gameState.jalons.includes(MARQUE_PREMIER_BUTIN)) return;
   if (gameState.jalons.includes("herite")) return;

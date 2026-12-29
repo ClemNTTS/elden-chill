@@ -26,7 +26,7 @@ export const DEBUT = Object.freeze({
    * facteur qui part de `plancher` au niveau 0 et atteint 1 au niveau
    * `niveaux`. Au-dela, plus rien ne change. Le niveau 0 passe ainsi de 657 a
    * 98 runes — ce que rapportent les deux premiers ennemis — et le cumul
-   * jusqu'au niveau 12 d'environ 9 000 a 5 000.
+   * jusqu'au niveau 12 d'environ 9 000 a 6 000.
    *
    * L'exposant a ete essaye a 1,4 puis ramene a 1 : a 1,4 le premier boss
    * tombait en 4,9 minutes (p50) et des 3,1 minutes pour un joueur sur dix,
@@ -69,6 +69,23 @@ export const DEBUT = Object.freeze({
 });
 
 /** Marque de parcours : le butin de premiere victoire a ete remis. */
+/*
+ * Faut-il conseiller au joueur de rentrer depenser ses runes ?
+ *
+ * Un debutant ne sait pas que le repli met ses runes a l'abri, ni qu'il a deja
+ * de quoi monter de niveau : il continue jusqu'au boss et y meurt au niveau 0.
+ * Tant qu'il n'a pas atteint CONSEIL_REPLI_JUSQUAU_NIVEAU, le bouton de repli
+ * le lui dit des que ses runes (portees et coffrees) paient un niveau. Jamais
+ * face au boss : on ne conseille pas de fuir le combat qu'on est venu chercher.
+ *
+ * Le simulateur lit cette meme fonction pour son profil « guide » : ce qu'il
+ * mesure est ce que le jeu affiche.
+ */
+export const CONSEIL_REPLI_JUSQUAU_NIVEAU = 5;
+
+export const repliConseille = ({ niveau, runes, cout, faceAuBoss = false }) =>
+  !faceAuBoss && niveau < CONSEIL_REPLI_JUSQUAU_NIVEAU && runes >= cout;
+
 export const MARQUE_PREMIER_BUTIN = "premier_butin_remis";
 
 /** Facteur applique au cout d'un niveau. Vaut 1 des `niveaux` atteint. */

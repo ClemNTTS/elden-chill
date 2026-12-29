@@ -22,6 +22,8 @@ const EMPLACEMENT_PAR_TYPE = Object.freeze({
 
 /** Gain minimum pour parler d'un « meilleur » objet : en dessous, c'est du bruit. */
 export const SEUIL_GAIN = 0.02;
+/** L'arme tenue quand on n'en a choisi aucune : un emplacement libre. */
+export const ARME_PAR_DEFAUT = "fists";
 
 export const emplacementDe = (itemId) =>
   EMPLACEMENT_PAR_TYPE[ITEMS[itemId]?.type] || null;

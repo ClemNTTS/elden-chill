@@ -112,6 +112,7 @@ const { upgradeStat, getUpgradeCost, equipItem, equipAsh } = await import(
   "../actions.js"
 );
 const { ITEMS } = await import("../item.js");
+const { repliConseille } = await import("../debut.js");
 const { ASHES_OF_WAR } = await import("../ashes.js");
 
 /* ------------------------------------------------------------------ */
@@ -129,8 +130,6 @@ const PROFIL_SEUL = arg("profil", null);
 const SORTIE_JSON = arg("json", null);
 const ZONE = "limgrave_west";
 const PAS_MS = 250;
-// Aligne sur le conseil de repli du jeu (onboarding).
-const CONSEIL_JUSQUAU_NIVEAU = Number(arg("conseil", 5));
 
 /* ------------------------------------------------------------------ */
 /* Profils de joueur                                                   */
@@ -155,7 +154,7 @@ const PROFILS = {
   /*
    * Suit ce que l'ecran lui montre, et rien d'autre : le conseil de repli
    * quand les runes portees paient un niveau (affiche jusqu'au niveau
-   * CONSEIL_JUSQUAU_NIVEAU), l'objet a equiper en un clic au camp, le bouton
+   * debut.js, repliConseille), l'objet a equiper en un clic au camp, le bouton
    * de soin qui s'allume sous la moitie des PV. Ces aides n'existaient pas
    * avant la refonte : ce profil n'a de sens que sur le code d'apres.
    */
@@ -386,10 +385,12 @@ const jouer = (profil, graine) => {
       gameState.runes.carried >= getUpgradeCost("strength");
     const conseilDeRepli =
       profil.suitLeConseil &&
-      !ennemi?.isBoss &&
-      gameState.stats.level < CONSEIL_JUSQUAU_NIVEAU &&
-      gameState.runes.carried + gameState.runes.banked >=
-        getUpgradeCost("strength");
+      repliConseille({
+        niveau: gameState.stats.level,
+        runes: gameState.runes.carried + gameState.runes.banked,
+        cout: getUpgradeCost("strength"),
+        faceAuBoss: !!ennemi?.isBoss,
+      });
     const doitSeReplier =
       conseilDeRepli ||
       (profil.repliSousPv > 0 &&

@@ -204,8 +204,8 @@
                   <svg id="world-map-paths" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
                   <div id="world-map"></div>
                   <div class="map-controls">
-                    <button type="button" id="map-zoom-out" title="Dezoomer" aria-label="Dezoomer">&minus;</button>
-                    <button type="button" id="map-zoom-in" title="Zoomer" aria-label="Zoomer">+</button>
+                    <button type="button" id="map-zoom-out" title="Dezoomer (ou Ctrl + molette)" aria-label="Dezoomer">&minus;</button>
+                    <button type="button" id="map-zoom-in" title="Zoomer (ou Ctrl + molette)" aria-label="Zoomer">+</button>
                     <button type="button" id="map-fit" title="Vue d'ensemble">Tout voir</button>
                     <button type="button" id="map-locate" title="Centrer sur la zone selectionnee">Recentrer</button>
                   </div>
@@ -271,12 +271,9 @@
                       </span>
                     </div>
                     <div class="upgrade-action">
-                      <span class="cost-label" id="cost-vigor">0</span>
-                      <button class="mini-upgrade" id="btn-vigor-1" onclick="upgradeStat('vigor')">+</button>
-                      <span class="cost-label" id="cost-vigor-5">0</span>
-                      <button class="mini-upgrade" id="btn-vigor-5" onclick="upgradeStatMultiple('vigor', 5)">+</button>
-                      <span class="cost-label" id="cost-vigor-10">0</span>
-                      <button class="mini-upgrade" id="btn-vigor-10" onclick="upgradeStatMultiple('vigor', 10)">+</button>
+                      <button class="mini-upgrade" type="button" id="btn-vigor-1" onclick="upgradeStat('vigor')"><span class="mini-upgrade__pas">+1</span><span class="cost-label" id="cost-vigor">0</span></button>
+                      <button class="mini-upgrade" type="button" id="btn-vigor-5" onclick="upgradeStatMultiple('vigor', 5)"><span class="mini-upgrade__pas">+5</span><span class="cost-label" id="cost-vigor-5">0</span></button>
+                      <button class="mini-upgrade" type="button" id="btn-vigor-10" onclick="upgradeStatMultiple('vigor', 10)"><span class="mini-upgrade__pas">+10</span><span class="cost-label" id="cost-vigor-10">0</span></button>
                     </div>
                   </div>
 
@@ -295,12 +292,9 @@
                       </span>
                     </div>
                     <div class="upgrade-action">
-                      <span class="cost-label" id="cost-strength">0</span>
-                      <button class="mini-upgrade" id="btn-strength-1" onclick="upgradeStat('strength')">+</button>
-                      <span class="cost-label" id="cost-strength-5">0</span>
-                      <button class="mini-upgrade" id="btn-strength-5" onclick="upgradeStatMultiple('strength', 5)">+</button>
-                      <span class="cost-label" id="cost-strength-10">0</span>
-                      <button class="mini-upgrade" id="btn-strength-10" onclick="upgradeStatMultiple('strength', 10)">+</button>
+                      <button class="mini-upgrade" type="button" id="btn-strength-1" onclick="upgradeStat('strength')"><span class="mini-upgrade__pas">+1</span><span class="cost-label" id="cost-strength">0</span></button>
+                      <button class="mini-upgrade" type="button" id="btn-strength-5" onclick="upgradeStatMultiple('strength', 5)"><span class="mini-upgrade__pas">+5</span><span class="cost-label" id="cost-strength-5">0</span></button>
+                      <button class="mini-upgrade" type="button" id="btn-strength-10" onclick="upgradeStatMultiple('strength', 10)"><span class="mini-upgrade__pas">+10</span><span class="cost-label" id="cost-strength-10">0</span></button>
                     </div>
                   </div>
 
@@ -319,12 +313,9 @@
                       </span>
                     </div>
                     <div class="upgrade-action">
-                      <span class="cost-label" id="cost-dexterity">0</span>
-                      <button class="mini-upgrade" id="btn-dexterity-1" onclick="upgradeStat('dexterity')">+</button>
-                      <span class="cost-label" id="cost-dexterity-5">0</span>
-                      <button class="mini-upgrade" id="btn-dexterity-5" onclick="upgradeStatMultiple('dexterity', 5)">+</button>
-                      <span class="cost-label" id="cost-dexterity-10">0</span>
-                      <button class="mini-upgrade" id="btn-dexterity-10" onclick="upgradeStatMultiple('dexterity', 10)">+</button>
+                      <button class="mini-upgrade" type="button" id="btn-dexterity-1" onclick="upgradeStat('dexterity')"><span class="mini-upgrade__pas">+1</span><span class="cost-label" id="cost-dexterity">0</span></button>
+                      <button class="mini-upgrade" type="button" id="btn-dexterity-5" onclick="upgradeStatMultiple('dexterity', 5)"><span class="mini-upgrade__pas">+5</span><span class="cost-label" id="cost-dexterity-5">0</span></button>
+                      <button class="mini-upgrade" type="button" id="btn-dexterity-10" onclick="upgradeStatMultiple('dexterity', 10)"><span class="mini-upgrade__pas">+10</span><span class="cost-label" id="cost-dexterity-10">0</span></button>
                     </div>
                   </div>
 
@@ -343,12 +334,9 @@
                       </span>
                     </div>
                     <div class="upgrade-action">
-                      <span class="cost-label" id="cost-intelligence">0</span>
-                      <button class="mini-upgrade" id="btn-intelligence-1" onclick="upgradeStat('intelligence')">+</button>
-                      <span class="cost-label" id="cost-intelligence-5">0</span>
-                      <button class="mini-upgrade" id="btn-intelligence-5" onclick="upgradeStatMultiple('intelligence', 5)">+</button>
-                      <span class="cost-label" id="cost-intelligence-10">0</span>
-                      <button class="mini-upgrade" id="btn-intelligence-10" onclick="upgradeStatMultiple('intelligence', 10)">+</button>
+                      <button class="mini-upgrade" type="button" id="btn-intelligence-1" onclick="upgradeStat('intelligence')"><span class="mini-upgrade__pas">+1</span><span class="cost-label" id="cost-intelligence">0</span></button>
+                      <button class="mini-upgrade" type="button" id="btn-intelligence-5" onclick="upgradeStatMultiple('intelligence', 5)"><span class="mini-upgrade__pas">+5</span><span class="cost-label" id="cost-intelligence-5">0</span></button>
+                      <button class="mini-upgrade" type="button" id="btn-intelligence-10" onclick="upgradeStatMultiple('intelligence', 10)"><span class="mini-upgrade__pas">+10</span><span class="cost-label" id="cost-intelligence-10">0</span></button>
                     </div>
                   </div>
 

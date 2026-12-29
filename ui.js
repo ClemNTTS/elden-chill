@@ -278,7 +278,8 @@ import { ASHES_OF_WAR } from "./ashes.js";
 import { retirerApresAnimation } from "./juice.js";
 import { conseilsPourBilan, prendreBilanEnAttente } from "./bilan.js";
 import { objetsMeilleurs } from "./comparaison.js";
-import { soinDuSansEclat } from "./debut.js";
+import { repliConseille, soinDuSansEclat } from "./debut.js";
+import { actualiserAcces, ecranAccessible } from "./deblocage.js";
 import { afficherBilan } from "./ui-bilan.js";
 import { getBiomeTrait, repliInterdit } from "./biome-traits.js";
 import {
@@ -510,13 +511,29 @@ const decorateStatLines = () => {
   }
 };
 
+/** Ecrans ouverts pendant cette session et pas encore visites. */
+const ecransASignaler = new Set();
+
 const updateNavState = () => {
   const ui = ensureUiState();
+  for (const ecran of actualiserAcces()) ecransASignaler.add(ecran);
   document.querySelectorAll(".nav-btn").forEach((btn) => {
     const target = btn.getAttribute("onclick")?.match(/'([^']+)'/)?.[1];
     btn.classList.toggle("is-active", target === ui.currentScreen);
     btn.disabled = gameState.world.isExploring;
+    // Un ecran pas encore utile n'est pas affiche du tout : un onglet grise
+    // se lit comme une panne, pas comme une promesse.
+    btn.hidden = !ecranAccessible(target);
+    btn.classList.toggle("is-nouveau", ecransASignaler.has(target));
   });
+  // Les raccourcis du Hub suivent la meme regle que les onglets : pas de
+  // bouton qui mene a un ecran encore ferme.
+  document
+    .querySelectorAll("button[onclick*='navigateTo(']:not(.nav-btn)")
+    .forEach((btn) => {
+      const target = btn.getAttribute("onclick")?.match(/'([^']+)'/)?.[1];
+      btn.hidden = !ecranAccessible(target);
+    });
 };
 
 const updateScreenState = () => {
@@ -531,6 +548,8 @@ const updateScreenState = () => {
 export const navigateTo = (screenId) => {
   const ui = ensureUiState();
   if (!CAMP_SCREENS.includes(screenId)) return;
+  if (!ecranAccessible(screenId)) return;
+  ecransASignaler.delete(screenId);
   ui.currentScreen = screenId;
   updateScreenState();
   updateNavState();
@@ -936,10 +955,22 @@ const updateRuneDisplay = () => {
   const repli = document.getElementById("repli-detail");
   if (repli) {
     const enJeu = gameState.runes.carried + (runtimeState.ferveurBank || 0);
-    repli.innerText =
-      enJeu > 0
+    const conseille =
+      gameState.world.isExploring &&
+      repliConseille({
+        niveau: gameState.stats.level,
+        runes: gameState.runes.carried + gameState.runes.banked,
+        cout: getUpgradeCost("vigor"),
+        faceAuBoss: (runtimeState.currentEnemyGroup || []).some(
+          (e) => e.isBoss && e.hp > 0,
+        ),
+      });
+    repli.innerText = conseille
+      ? "de quoi monter de niveau"
+      : enJeu > 0
         ? `met ${formatNumber(enJeu)} runes au coffre`
         : "retour au camp";
+    repli.closest("button")?.classList.toggle("is-conseille", conseille);
   }
 };
 
@@ -970,6 +1001,15 @@ const libelleChargesCendre = (ashData) => {
     return `${max} charge${max > 1 ? "s" : ""} par expedition`;
   }
   return `${runtimeState.ashUsesLeft}/${max} charges`;
+};
+
+/** Les pas d'achat de niveaux proposes sur chaque statistique. */
+const PAS_DE_NIVEAU = [1, 5, 10];
+const NOM_DE_STAT = {
+  vigor: "Vigueur",
+  strength: "Force",
+  dexterity: "Dexterite",
+  intelligence: "Intelligence",
 };
 
 /** Libelle de l'interrupteur de statistiques, dans les Options. */
@@ -1136,51 +1176,33 @@ const updateStatDisplay = () => {
       bonusEl.classList.remove("has-positive", "has-negative");
     }
 
-    // Update +1 button
-    const cost = getUpgradeCost(s);
-    document.getElementById(`cost-${s}`).innerText =
-      currentLevel >= maxLevel ? "CAP" : formatNumber(cost);
-    const btn = document.getElementById(`btn-${s}-1`);
-    if (btn) {
-      btn.disabled = gameState.runes.banked < cost || currentLevel >= maxLevel;
-      btn.innerText = currentLevel >= maxLevel ? "MAX" : "+";
-      btn.classList.toggle("is-maxed", currentLevel >= maxLevel);
-      btn.title =
-        currentLevel >= maxLevel
-          ? "Niveau maximum atteint"
-          : "Ameliorer cette statistique";
-    }
-
-    // Update +5 button
-    const cost5 = getMultiUpgradeCost(s, 5);
-    document.getElementById(`cost-${s}-5`).innerText =
-      currentLevel >= maxLevel ? "CAP" : formatNumber(cost5);
-    const btn5 = document.getElementById(`btn-${s}-5`);
-    if (btn5) {
-      btn5.disabled =
-        gameState.runes.banked < cost5 || currentLevel + 5 > maxLevel;
-      btn5.innerText = currentLevel >= maxLevel ? "MAX" : "+";
-      btn5.classList.toggle("is-maxed", currentLevel >= maxLevel);
-      btn5.title =
-        currentLevel >= maxLevel
-          ? "Niveau maximum atteint"
-          : "Ameliorer cette statistique";
-    }
-
-    // Update +10 button
-    const cost10 = getMultiUpgradeCost(s, 10);
-    document.getElementById(`cost-${s}-10`).innerText =
-      currentLevel >= maxLevel ? "CAP" : formatNumber(cost10);
-    const btn10 = document.getElementById(`btn-${s}-10`);
-    if (btn10) {
-      btn10.disabled =
-        gameState.runes.banked < cost10 || currentLevel + 10 > maxLevel;
-      btn10.innerText = currentLevel >= maxLevel ? "MAX" : "+";
-      btn10.classList.toggle("is-maxed", currentLevel >= maxLevel);
-      btn10.title =
-        currentLevel >= maxLevel
-          ? "Niveau maximum atteint"
-          : "Ameliorer cette statistique";
+    /*
+     * Un bouton par pas, qui porte lui-meme ce qu'il achete et ce qu'il coute.
+     *
+     * Les trois boutons affichaient tous « + », precedes de trois nombres sans
+     * libelle : on ne savait ni lequel montait de cinq niveaux, ni que les
+     * nombres etaient des prix.
+     */
+    for (const pas of PAS_DE_NIVEAU) {
+      const cout = pas === 1 ? getUpgradeCost(s) : getMultiUpgradeCost(s, pas);
+      const plafonne = currentLevel >= maxLevel;
+      const horsPlafond = currentLevel + pas > maxLevel;
+      const etiquette = document.getElementById(
+        pas === 1 ? `cost-${s}` : `cost-${s}-${pas}`,
+      );
+      if (etiquette)
+        etiquette.innerText = plafonne ? "max" : formatNumber(cout);
+      const btn = document.getElementById(`btn-${s}-${pas}`);
+      if (!btn) continue;
+      btn.disabled = gameState.runes.banked < cout || horsPlafond;
+      btn.classList.toggle("is-maxed", plafonne);
+      const description = plafonne
+        ? "Niveau maximum atteint"
+        : horsPlafond
+          ? `+${pas} niveaux depasserait le niveau maximum (${maxLevel})`
+          : `+${pas} niveau${pas > 1 ? "x" : ""} pour ${formatNumber(cout)} runes`;
+      btn.title = description;
+      btn.setAttribute("aria-label", `${NOM_DE_STAT[s] || s} : ${description}`);
     }
   });
 
@@ -2137,7 +2159,7 @@ const renderHubFocus = () => {
       <button id="start-suggested-biome" ${!isUnlocked || gameState.world.isExploring ? "disabled" : ""}>
         ${isUnlocked ? "Explorer ce biome" : "Explorer la carte"}
       </button>
-      <button type="button" onclick="navigateTo('map')">Voir la carte detaillee</button>
+      ${ecranAccessible("map") ? `<button type="button" onclick="navigateTo('map')">Voir la carte detaillee</button>` : ""}
     </div>
   `;
 
@@ -2240,6 +2262,34 @@ const frameMap = (graph) => {
  * suffit pas, la taille peut arriver plus tard. L'observateur couvre aussi le
  * redimensionnement de la fenetre et les changements de mise en page.
  */
+let molettePreparee = false;
+
+/*
+ * La molette fait defiler la page, pas zoomer la carte.
+ *
+ * La carte occupe presque tout l'ecran : des que le curseur passait dessus, la
+ * molette zoomait et la page ne descendait plus — on restait coince au-dessus
+ * de la fiche de zone. Le zoom reste disponible par Ctrl (ou Cmd) + molette,
+ * par les boutons de la carte et par le pincement sur ecran tactile.
+ *
+ * L'ecouteur est pose en phase de capture sur le cadre : il arrete la molette
+ * avant que la carte ne la recoive, sans annuler le defilement natif.
+ */
+const laisserDefilerSurLaCarte = () => {
+  if (molettePreparee) return;
+  const cadre = document.getElementById("world-map-shell");
+  if (!cadre) return;
+  molettePreparee = true;
+  cadre.addEventListener(
+    "wheel",
+    (evenement) => {
+      if (evenement.ctrlKey || evenement.metaKey) return;
+      evenement.stopPropagation();
+    },
+    { capture: true, passive: true },
+  );
+};
+
 let mapResizeObserver = null;
 
 const watchMapSize = () => {
@@ -2527,6 +2577,7 @@ const renderWorldMap = (visibleIds) => {
       worldMapGraph.destroy();
       worldMapGraph = null;
     }
+    laisserDefilerSurLaCarte();
 
     const currentGraph = window.cytoscape({
       container: map,

@@ -23,6 +23,7 @@ const TITRES = Object.freeze({
 });
 
 const LIBELLE_STATUT = Object.freeze({
+  equipe: () => "Équipé",
   nouveau: () => "Nouveau",
   niveau: (o) => `Niveau ${o.niveau}`,
   copie: () => "Copie",
@@ -57,7 +58,7 @@ const regrouperObjets = (objets) => {
   for (const objet of objets) {
     const connu = parId.get(objet.id);
     // On garde le statut le plus parlant : nouveau > niveau > copie > max.
-    const rang = { nouveau: 3, niveau: 2, copie: 1, max: 0 };
+    const rang = { equipe: 4, nouveau: 3, niveau: 2, copie: 1, max: 0 };
     if (!connu || rang[objet.statut] > rang[connu.statut]) {
       parId.set(objet.id, { ...objet, fois: (connu?.fois || 0) + 1 });
     } else {

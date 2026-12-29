@@ -185,3 +185,32 @@ test("les conseils suivent la situation, deux au plus", () => {
   );
   assert.match(repli[0].texte, /58 runes/);
 });
+
+test("un objet trouve s'equipe seul si l'emplacement est libre, jamais sinon", async () => {
+  partir();
+  const { DEBUT } = await import("../debut.js");
+  // Premier ennemi vaincu d'une partie neuve : l'epee offerte remplace les poings.
+  runtimeState.defeatedEnemies = [{ id: "soldier1" }];
+  assert.equal(gameState.equipped.weapon, "fists");
+  core.remettrePremierButin();
+  assert.equal(gameState.equipped.weapon, DEBUT.BUTIN_PREMIERE_VICTOIRE);
+  assert.ok(gameState.jalons.includes("first_item_equipped"));
+  const b = bilan.cloreBilan({ issue: bilan.ISSUES.REPLI });
+  assert.equal(b.objets[0].statut, "equipe");
+
+  // Une arme deja choisie n'est jamais remplacee par une trouvaille.
+  gameState.inventory.push({
+    id: "keen_dagger",
+    name: "x",
+    level: 1,
+    count: 0,
+  });
+  gameState.equipped.weapon = "keen_dagger";
+  gameState.jalons = [];
+  gameState.inventory = gameState.inventory.filter(
+    (o) => o.id !== "iron_sword",
+  );
+  core.remettrePremierButin();
+  assert.equal(gameState.equipped.weapon, "keen_dagger");
+  runtimeState.defeatedEnemies = [];
+});

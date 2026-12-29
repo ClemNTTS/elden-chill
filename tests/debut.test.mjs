@@ -120,3 +120,23 @@ test("la zone de depart n'est plus annoncee suicidaire au niveau 0", () => {
   // La bande calculee, elle, n'a pas bouge : les zones suivantes s'y appuient.
   assert.deepEqual(worldMap.getBandeRecommandee(zone), [20, 25]);
 });
+
+test("le repli n'est conseille qu'au debut, avec de quoi payer, et jamais face au boss", async () => {
+  const { repliConseille, CONSEIL_REPLI_JUSQUAU_NIVEAU } = await import(
+    "../debut.js"
+  );
+  assert.equal(repliConseille({ niveau: 0, runes: 98, cout: 98 }), true);
+  assert.equal(repliConseille({ niveau: 0, runes: 97, cout: 98 }), false);
+  assert.equal(
+    repliConseille({ niveau: 0, runes: 500, cout: 98, faceAuBoss: true }),
+    false,
+  );
+  assert.equal(
+    repliConseille({
+      niveau: CONSEIL_REPLI_JUSQUAU_NIVEAU,
+      runes: 9999,
+      cout: 98,
+    }),
+    false,
+  );
+});
