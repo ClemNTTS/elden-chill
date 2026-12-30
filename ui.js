@@ -2330,34 +2330,41 @@ const derniereExpeditionMarkup = () => {
  * ecrans (Build, et le combat une fois parti). On les decouvrait apres coup.
  * Ici ils se LISENT avant le depart ; la relance se bascule sur place, les
  * deux autres menent a leur liste.
+ *
+ * Une rangee de puces, pas trois tuiles : avec leurs libelles et leurs cadres
+ * elles pesaient plus lourd que le bouton de depart, seule action attendue.
  */
 const reglagesDepartMarkup = () => {
   const prep = gameState.preparation || {};
+  const puce = (actif, reglage, libelle, texte, extra = "") =>
+    `<button type="button" class="hub-reglage ${actif ? "is-actif" : ""}" data-reglage="${reglage}" title="${libelle}" ${extra}>${texte}</button>`;
   const lignes = [];
   if ((prep.unlockedBlessings || []).length > 0) {
     const nom = BLESSINGS[prep.selectedBlessingId]?.name;
     lignes.push(
-      `<button type="button" class="hub-reglage ${nom ? "is-actif" : ""}" data-reglage="prep">
-         <span class="detail-label">Bénédiction</span>
-         <strong>${nom ? echapperHtml(nom) : "Aucune"}</strong>
-       </button>`,
+      puce(
+        nom,
+        "prep",
+        "Bénédiction",
+        nom ? echapperHtml(nom) : "Aucune bénédiction",
+      ),
     );
   }
   if ((prep.unlockedConsumables || []).length > 0) {
     const nom = PREP_CONSUMABLES[prep.selectedConsumableId]?.name;
     lignes.push(
-      `<button type="button" class="hub-reglage ${nom ? "is-actif" : ""}" data-reglage="prep">
-         <span class="detail-label">Atout</span>
-         <strong>${nom ? echapperHtml(nom) : "Aucun"}</strong>
-       </button>`,
+      puce(nom, "prep", "Atout", nom ? echapperHtml(nom) : "Aucun atout"),
     );
   }
   const auto = Boolean(gameState.automation?.autoRestart);
   lignes.push(
-    `<button type="button" class="hub-reglage ${auto ? "is-actif" : ""}" data-reglage="auto" aria-pressed="${auto}">
-       <span class="detail-label">Relance après une mort</span>
-       <strong>${auto ? "Activée" : "Désactivée"}</strong>
-     </button>`,
+    puce(
+      auto,
+      "auto",
+      "Relance après une mort",
+      auto ? "Relance auto : oui" : "Relance auto : non",
+      `aria-pressed="${auto}"`,
+    ),
   );
   return `<div class="hub-reglages">${lignes.join("")}</div>`;
 };
@@ -2436,14 +2443,16 @@ const renderHubFocus = () => {
       <button id="start-suggested-biome" class="hub-depart__go" ${gameState.world.isExploring ? "disabled" : ""}>
         ${libelleDepart}
       </button>
-      ${carteOuverte ? `<button type="button" onclick="navigateTo('map')">Choisir une autre zone</button>` : ""}
-      ${
-        conseil
-          ? `<button type="button" id="hub-suivre-conseil" class="hub-depart__conseil">
-               <span>Zone de votre niveau :</span> <strong>${conseil}</strong>
-             </button>`
-          : ""
-      }
+      <div class="hub-depart__liens">
+        ${carteOuverte ? `<button type="button" class="hub-depart__lien" onclick="navigateTo('map')">Choisir une autre zone</button>` : ""}
+        ${
+          conseil
+            ? `<button type="button" id="hub-suivre-conseil" class="hub-depart__lien">
+                 <span>Zone de votre niveau :</span> <strong>${conseil}</strong>
+               </button>`
+            : ""
+        }
+      </div>
       ${reglagesDepartMarkup()}
     </div>
   `;
@@ -4216,12 +4225,12 @@ const CONDITION_EN_CLAIR = {
   critChance: (n) => `Requiert ${Math.round(n * 100)} % de critique`,
 };
 
-/** Une pastille par condition manquante, vide si l'objet est utilisable. */
-const pastillesCondition = (itemId) =>
+/** Une ligne par condition manquante, vide si l'objet est utilisable. */
+const lignesCondition = (itemId) =>
   conditionsManquantes(itemId)
     .map(
       ({ stat, requis }) =>
-        `<span class="inventory-item-pastille est-verrou">${CONDITION_EN_CLAIR[stat]?.(requis) || "Condition non remplie"}</span>`,
+        `<span class="inventory-item-condition">${CONDITION_EN_CLAIR[stat]?.(requis) || "Condition non remplie"}</span>`,
     )
     .join("");
 
@@ -4332,12 +4341,16 @@ const updateInventoryDisplay = () => {
     const estPorte = currentlyEquippedId === item.id;
     const estNouveau = nouveaux.has(item.id);
     if (estNouveau) itemDiv.classList.add("est-nouveau");
-    const verrou = pastillesCondition(item.id);
+    // La condition manquante s'ecrit sous le nom, a la place des reperes :
+    // en pastille elle recouvrait l'icone et ne se lisait pas.
+    const verrou = lignesCondition(item.id);
     if (verrou) itemDiv.classList.add("est-verrouille");
-    // Une seule pastille : ce qui empeche d'utiliser l'objet d'abord, puis le
-    // geste a faire, puis la nouveaute.
+    // Une seule pastille : le geste a faire prime sur la nouveaute. Un objet
+    // inutilisable n'est jamais « mieux ».
     const pastille = verrou
-      ? `<span class="inventory-item-verrous">${verrou}</span>`
+      ? estNouveau
+        ? '<span class="inventory-item-pastille est-nouveau">Nouveau</span>'
+        : ""
       : gain
         ? `<span class="inventory-item-pastille est-mieux">Mieux · +${Math.round(gain * 100)} %</span>`
         : estNouveau
@@ -4362,7 +4375,11 @@ const updateInventoryDisplay = () => {
       ${pastille}
       ${iconMarkup(getItemIcon(item.id, item.level), { scale: 4, frame: "item-icon", label: item.name })}
       <strong class="inventory-item-name">${echapperHtml(item.name)}</strong>
-      <div class="inventory-item-reperes">${builds}${puceRarete}</div>
+      ${
+        verrou
+          ? `<div class="inventory-item-conditions">${verrou}</div>`
+          : `<div class="inventory-item-reperes">${builds}${puceRarete}</div>`
+      }
       <div class="inventory-item-footer">
         <span class="inventory-item-meta">Niv. ${item.level}</span>
         <span class="inventory-item-progress">${auMax ? "MAX" : `${item.count}/${item.level}`}</span>

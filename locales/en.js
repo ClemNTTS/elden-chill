@@ -2225,5 +2225,7 @@ export const EN_CODE = {
   "Requiert {1} de Dextérité": "Requires {1} Dexterity",
   "Requiert {1} d'Intelligence": "Requires {1} Intelligence",
   "Requiert {1} % de critique": "Requires {1}% crit",
-  "Condition non remplie": "Requirement not met"
+  "Condition non remplie": "Requirement not met",
+  "Relance auto : oui": "Auto-retry: on",
+  "Relance auto : non": "Auto-retry: off"
 };
