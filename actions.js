@@ -37,7 +37,7 @@ import {
   spendCritPoint,
   syncCritStats,
 } from "./crit.js";
-import { ITEMS } from "./item.js";
+import { ITEMS, objetUtilisable } from "./item.js";
 import { jalon } from "./telemetrie.js";
 import { facteurCoutDebut } from "./debut.js";
 import {
@@ -368,6 +368,13 @@ export const equipItem = (itemId) => {
   if (currentlyEquipped === itemId) {
     gameState.equipped[slotKey] = null;
   } else {
+    // La carte de l'objet dit ce qu'il manque ; ici on refuse seulement.
+    if (!objetUtilisable(itemId)) {
+      direAuJoueur(
+        "Condition non remplie : cet objet ne peut pas être équipé pour l'instant.",
+      );
+      return;
+    }
     gameState.equipped[slotKey] = itemId;
   }
 

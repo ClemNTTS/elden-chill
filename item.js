@@ -288,6 +288,7 @@ export const ITEMS = {
   //margit
   margit_hammer: {
     name: "Marteau de Margit",
+    requiert: { dexterity: 20 },
     type: ITEM_TYPES.WEAPON,
     rarity: ITEM_RARITIES.RARE,
     description:
@@ -362,6 +363,7 @@ export const ITEMS = {
   //wipping_peninsule 33%
   zamor_curved_sword: {
     name: "Épée Courbe de Zamor",
+    requiert: { strength: 15, dexterity: 18 },
     type: ITEM_TYPES.WEAPON,
     rarity: ITEM_RARITIES.RARE,
     description:
@@ -432,6 +434,7 @@ export const ITEMS = {
   //nighth_cavalery 75%
   night_cavalry_armor: {
     name: "Armure de Cavalier de la Nuit",
+    requiert: { vigor: 40 },
     type: ITEM_TYPES.ARMOR,
     rarity: ITEM_RARITIES.RARE,
     description:
@@ -456,6 +459,7 @@ export const ITEMS = {
   // === MORNE CASTLE ===
   grafted_blade_greatsword: {
     name: "Grande Épée Forgée",
+    requiert: { strength: 30, dexterity: 10 },
     type: ITEM_TYPES.WEAPON,
     rarity: ITEM_RARITIES.RARE,
     description:
@@ -540,6 +544,7 @@ export const ITEMS = {
 
   hunter_cap: {
     name: "Cape du Chasseur",
+    requiert: { dexterity: 10 },
     type: ITEM_TYPES.ARMOR,
     rarity: ITEM_RARITIES.RARE,
     description:
@@ -562,6 +567,7 @@ export const ITEMS = {
 
   alchimist_suit: {
     name: "Veste de l'Alchimiste",
+    requiert: { intelligence: 20 },
     type: ITEM_TYPES.ARMOR,
     rarity: ITEM_RARITIES.RARE,
     description:
@@ -577,6 +583,7 @@ export const ITEMS = {
 
   twin_blade: {
     name: "Lames Jumelles",
+    requiert: { dexterity: 20, critChance: 0.1 },
     type: ITEM_TYPES.WEAPON,
     rarity: ITEM_RARITIES.RARE,
     description:
@@ -617,6 +624,7 @@ export const ITEMS = {
 
   godrick_knight_armor: {
     name: "Armure de Chevalier de Godrick",
+    requiert: { vigor: 25 },
     type: ITEM_TYPES.ARMOR,
     rarity: ITEM_RARITIES.RARE,
     description:
@@ -684,6 +692,7 @@ export const ITEMS = {
 
   godrick_axe: {
     name: "Hache de Godrick",
+    requiert: { strength: 30 },
     type: ITEM_TYPES.WEAPON,
     rarity: ITEM_RARITIES.RARE,
     description:
@@ -731,6 +740,7 @@ export const ITEMS = {
 
   rotten_greataxe: {
     name: "Grande Hache Putréfiée",
+    requiert: { vigor: 30 },
     type: ITEM_TYPES.WEAPON,
     rarity: ITEM_RARITIES.RARE,
     description:
@@ -822,6 +832,7 @@ export const ITEMS = {
 
   vermilion_seed: {
     name: "Graine de Vermillon",
+    requiert: { vigor: 42 },
     type: ITEM_TYPES.ACCESSORY,
     rarity: ITEM_RARITIES.RARE,
     description:
@@ -1411,3 +1422,34 @@ export const ITEMS = {
    */
   ...CONTRACT_ITEMS,
 };
+
+/*
+ * CONDITIONS D'USAGE
+ *
+ * Onze objets « requierent » une statistique de base. La condition n'existait
+ * que dans leur code, sous forme de `if (baseVigor >= 40)` autour des bonus :
+ * rien ne la declarait. Consequences mesurees en jeu :
+ *
+ *   - l'objet s'equipait quand meme, sans rien dire, et ne donnait rien ;
+ *   - les effets poses HORS de ce `if` (onHitEffect, passiveStatusReduction)
+ *     restaient actifs : l'Armure de Cavalier de la Nuit faisait saigner sans
+ *     ses 40 de vigueur.
+ *
+ * `requiert` declare la condition, sur les statistiques INVESTIES
+ * (gameState.stats), comme le font les tests codes. Un test verifie que la
+ * declaration et le code disent la meme chose.
+ */
+const SEUIL_FLOTTANT = 0.0001;
+
+/** Conditions non remplies : [{ stat, requis, actuel }], vide si tout va bien. */
+export const conditionsManquantes = (itemId) =>
+  Object.entries(ITEMS[itemId]?.requiert || {})
+    .map(([stat, requis]) => ({
+      stat,
+      requis,
+      actuel: gameState.stats?.[stat] || 0,
+    }))
+    .filter(({ requis, actuel }) => actuel < requis - SEUIL_FLOTTANT);
+
+export const objetUtilisable = (itemId) =>
+  conditionsManquantes(itemId).length === 0;

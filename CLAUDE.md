@@ -1864,6 +1864,43 @@ repartir. Clic dans le paysage, Échap ou « Revenir au camp » pour en sortir.
     garde l'Arbre et le feu sort du cadre : c'est voulu, les deux sont à
     42 % de l'image l'un de l'autre.
 
+## Objets à condition (`requiert`, `item.js`)
+
+Onze objets « requièrent » une statistique de base. La condition n'existait
+que dans leur code, en `if (baseVigor >= 40)` autour des bonus. L'objet
+s'équipait donc sans la remplir, ne donnait rien et ne le disait pas — et les
+effets posés HORS du `if` (`onHitEffect`, `passiveStatusReduction`) restaient
+actifs : l'Armure de Cavalier de la Nuit faisait saigner sans ses 40 de
+vigueur.
+
+`requiert: { vigor: 40 }` déclare la condition, sur les statistiques
+investies. `objetUtilisable(id)` est lu par `equipItem` (refus), par
+l'équipement automatique au butin, et par `combat.js`, qui ignore tout
+l'objet — un objet déjà porté peut cesser de remplir sa condition après une
+remise à zéro des points. La carte d'inventaire affiche une pastille par
+condition manquante.
+
+`tests/conditions-objets.test.mjs` vérifie que la déclaration et le code
+disent la même chose : inerte un point sous le seuil, actif au seuil. Un objet
+dont la description contient « Requiert » sans `requiert` fait échouer le
+test.
+
+## Le danger d'une zone lit la mesure (`danger-mesure.js`)
+
+La bande recommandée est une **garantie** (« battable à 80 % du plafond ») et
+le libellé de danger la lisait comme un minimum requis. Sur une annexe, où la
+bande avance de seize niveaux par saut sans rien mesurer, la Péninsule
+larmoyante sortait « Suicidaire » au niveau 45 pour un boss battu sans peine.
+
+`getDangerRelatif` lit maintenant `DANGER_MESURE` : par zone, niveau de survie
+et de confort face au boss. Le fichier est **généré** par
+`node tools/banc-boss.mjs --ecrire-danger` ; un test échoue s'il n'est plus à
+jour après un changement de boss ou d'objets de référence. Les bandes, elles,
+ne bougent pas : elles règlent aussi le palier d'équipement du banc.
+
+Limite : le banc est pessimiste en fin de partie, plusieurs conforts dépassent
+220 et ces zones ne quittent jamais « Dangereux ». La bande affichée
+(« Niv. 52-57 ») et le libellé peuvent donc se contredire sur une annexe.
 
 ## Icônes d'effets de statut (`tools/build_status_icons.py`)
 
