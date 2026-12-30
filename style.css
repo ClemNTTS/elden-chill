@@ -895,6 +895,14 @@ button:disabled {
   text-shadow: 0 1px 2px #000, 0 0 10px rgb(0 0 0 / 90%);
 }
 
+/* Le chapitre suit le titre de rubrique. Pousse au bord droit de la colonne,
+   il tombait au milieu du paysage, la carte etant transparente. */
+.hub-focus-card .panel-topline {
+  justify-content: flex-start;
+  align-items: baseline;
+  gap: 14px;
+}
+
 .hub-acte {
   margin: 0;
   font-family: var(--header-font);
