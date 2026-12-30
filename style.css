@@ -452,14 +452,9 @@ button:disabled {
   image-rendering: crisp-edges;
 }
 
-/* Le fond illustre de l'acte et le sol sont cales sur la meme image de
-   480x270 : ils doivent partager exactement le meme cadrage. */
+/* Le paysage de l'acte, sol compris (1920x1080). */
 .camp-scene__fond {
   background-image: var(--acte-fond);
-}
-
-.camp-scene__near {
-  background-image: url("assets/sprites/scene/camp-near.png");
 }
 
 /* Halo de grace qui respire, cale sur l'Arbre-Monde de l'image (a 73% de la
@@ -5049,8 +5044,9 @@ button:disabled {
   }
 }
 
-/* Feu de camp, pose sur le foyer eteint du calque du sol : (150, 218) sur une
-   image de 480x270 affichee a la largeur du decor. Les unites cqw suivent la
+/* Feu de camp, pose dans la clairiere de terre nue que chaque paysage laisse
+   vers 30 % de la largeur et 82 % de la hauteur. Les tailles restent comptees
+   en 480e de largeur : la flamme garde le gros grain des sprites. Les unites cqw suivent la
    largeur reelle du calque, barre de defilement exclue. */
 #camp-fire {
   position: absolute;
@@ -5062,7 +5058,7 @@ button:disabled {
 
 .camp-fire__foyer {
   position: absolute;
-  left: 31.25%;
+  left: 30%;
   top: calc(100cqw * 0.5625 * 0.822);
   width: calc(100cqw * 12 / 480);
   height: calc(100cqw * 16 / 480);
@@ -6996,7 +6992,7 @@ select option {
   display: none;
   position: absolute;
   /* Une cellule de heros (32px d'image) a gauche du foyer, pieds au sol. */
-  left: 27.4%;
+  left: 26.2%;
   top: calc(100cqw * 0.5625 * 0.822);
   width: calc(100cqw * 32 / 480);
   height: calc(100cqw * 32 / 480);
