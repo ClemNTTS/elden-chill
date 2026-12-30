@@ -1762,7 +1762,9 @@ Trois règles du départ :
     par `cloreBilan` — quelques chiffres, pas le bilan entier.
 *   **Bénédiction, atout et relance automatique se lisent sous le bouton
     Partir.** La relance se bascule sur place ; les deux autres mènent à leur
-    liste dans Build.
+    liste dans Build. Ce sont des **puces** sur une rangée, et « Choisir une
+    autre zone » comme la zone conseillée sont des **liens** : en tuiles et en
+    boutons, cinq cadres disputaient le regard au seul bouton attendu.
 
 ## Écran par écran (lot 3)
 
@@ -1877,8 +1879,8 @@ vigueur.
 investies. `objetUtilisable(id)` est lu par `equipItem` (refus), par
 l'équipement automatique au butin, et par `combat.js`, qui ignore tout
 l'objet — un objet déjà porté peut cesser de remplir sa condition après une
-remise à zéro des points. La carte d'inventaire affiche une pastille par
-condition manquante.
+remise à zéro des points. La carte d'inventaire écrit la condition manquante sous le nom, à la
+place des repères : en pastille elle recouvrait l'icône et ne se lisait pas.
 
 `tests/conditions-objets.test.mjs` vérifie que la déclaration et le code
 disent la même chose : inerte un point sous le seuil, actif au seuil. Un objet

@@ -861,10 +861,6 @@ button:disabled {
   font-size: var(--t-md);
 }
 
-.hub-depart__conseil {
-  font-size: var(--t-sm);
-}
-
 /*
  * La carte de depart est une SCENE, pas un panneau de plus.
  *
@@ -938,34 +934,48 @@ button:disabled {
 }
 
 /* Ce avec quoi on part, sous le bouton qui fait partir. */
+.hub-depart__liens {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 16px;
+}
+
+/* Un lien, pas un bouton : sous « Partir », rien ne doit lui disputer le regard. */
+.hub-depart__lien {
+  padding: 2px 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  color: var(--text-soft);
+  font-size: var(--t-sm);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.hub-depart__lien:hover:not(:disabled) {
+  background: none;
+  color: var(--text);
+}
+
 .hub-reglages {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-  gap: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
 }
 
 .hub-reglage {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 3px;
-  padding: 0.5rem 0.7rem;
+  padding: 2px 10px;
+  border-radius: 999px;
   background: color-mix(in srgb, var(--surface-strong) 82%, transparent);
   border-color: var(--border);
   box-shadow: none;
-  text-align: left;
-  font-size: var(--t-sm);
-}
-
-.hub-reglage strong {
   color: var(--text-soft);
+  font-size: var(--t-xs);
 }
 
 .hub-reglage.is-actif {
-  border-color: var(--accent);
-}
-
-.hub-reglage.is-actif strong {
   color: var(--accent);
 }
 
@@ -6585,27 +6595,23 @@ select option {
   font-weight: 700;
 }
 
-/* Objet dont la condition d'usage n'est pas remplie : estompe, et la
-   pastille dit ce qu'il manque. */
-.inventory-item.est-verrouille > :not(.inventory-item-verrous) {
-  opacity: 0.55;
+/* Objet dont la condition d'usage n'est pas remplie : icone et nom
+   estompes, et la condition s'ecrit en clair a la place des reperes. */
+.inventory-item.est-verrouille .item-icon,
+.inventory-item.est-verrouille .inventory-item-name {
+  opacity: 0.5;
 }
 
-.inventory-item-verrous {
-  position: absolute;
-  top: 6px;
-  right: 6px;
-  left: 6px;
+.inventory-item-conditions {
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
-  gap: 3px;
+  gap: 2px;
+  min-height: 20px;
 }
 
-.inventory-item-pastille.est-verrou {
-  position: static;
-  border-color: var(--danger);
+.inventory-item-condition {
   color: var(--danger);
+  font-size: var(--t-xs);
 }
 
 .inventory-item-jauge {
@@ -7070,16 +7076,14 @@ body.contempler .camp-fire__heros {
   filter: none;
 }
 
-.btn-discret,
-.hub-depart__conseil {
+.btn-discret {
   background: transparent;
   border-color: var(--border);
   color: var(--text-soft);
   box-shadow: none;
 }
 
-.btn-discret:hover:not(:disabled),
-.hub-depart__conseil:hover:not(:disabled) {
+.btn-discret:hover:not(:disabled) {
   color: var(--text);
   border-color: var(--border-strong);
 }
