@@ -492,6 +492,10 @@ adds two switches — pure convenience, neither changes any rule:
     cycle**, it switches itself off and says so. Without that guard a player
     who enables it on too hard a biome loops on their own death forever.
     The counter resets whenever a cycle completes.
+    The cut must be READ, not just logged: the combat log vanishes with the
+    return to camp, and a player found auto-restart off with no reason given.
+    `runtimeState.relanceCoupee` feeds the first tip of the run summary and
+    the camp chip, until the player touches the switch again.
 *   `stopAfterCycle` — retreat to camp once that many cycles are cleared.
     0 means never, the original behaviour. It matters because carried runes are
     banked at each cleared cycle but **lost on death**: stopping on purpose is

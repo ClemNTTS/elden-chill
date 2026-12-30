@@ -232,6 +232,15 @@ export const conseilsPourBilan = (bilan, contexte = {}) => {
   const conseils = [];
   const mort = bilan.issue === ISSUES.MORT;
 
+  // En tete : avec deux conseils au plus, c'est celui qui ne doit pas sauter.
+  if (bilan.relanceCoupee > 0) {
+    conseils.push({
+      cle: "relance",
+      texte: `La relance automatique s'est coupée : ${bilan.relanceCoupee} morts de suite sans terminer un cycle. Renforcez-vous ou changez de zone, puis réactivez-la au camp.`,
+      action: null,
+    });
+  }
+
   if (objetsAEquiper.length > 0) {
     conseils.push({
       cle: "equiper",

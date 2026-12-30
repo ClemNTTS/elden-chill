@@ -131,6 +131,39 @@ test("une mort en relance automatique ne laisse aucun bilan en attente", () => {
   gameState.automation.autoRestart = false;
 });
 
+test("la relance coupee par le garde-fou se lit dans le bilan", () => {
+  const morts = core.MAX_AUTO_DEATHS;
+  partir();
+  gameState.automation.autoRestart = true;
+  // A une mort de la coupure : pas de relance programmee a attendre.
+  runtimeState.autoRestartDeaths = morts - 1;
+  runtimeState.relanceCoupee = 0;
+  runtimeState.currentEnemyGroup = [
+    { id: "x", name: "X", atk: 1, hp: 1, maxHp: 1, isBoss: true },
+  ];
+  core.handleDeath();
+  assert.equal(gameState.automation.autoRestart, false);
+  const dernier = runtimeState.bilanEnAttente;
+  assert.equal(dernier.relanceCoupee, morts);
+  assert.equal(runtimeState.relanceCoupee, morts);
+  const conseils = bilan.conseilsPourBilan(dernier, {
+    coutNiveau: 1,
+    objetsAEquiper: ["iron_sword", "keen_dagger"],
+  });
+  assert.equal(conseils[0].cle, "relance");
+  assert.match(conseils[0].texte, new RegExp(`${morts} morts`));
+  assert.equal(conseils.length, bilan.CONSEILS_MAX);
+
+  // Une mort ordinaire n'en parle pas.
+  assert.ok(
+    !bilan
+      .conseilsPourBilan({ issue: "mort", runesCoffre: 0, runesPerdues: 5 })
+      .some((c) => c.cle === "relance"),
+  );
+  runtimeState.relanceCoupee = 0;
+  runtimeState.bilanEnAttente = null;
+});
+
 test("les conseils suivent la situation, deux au plus", () => {
   const mortBoss = {
     issue: "mort",
