@@ -2658,10 +2658,24 @@ const etalerLaCarte = (graph) => {
   }));
 };
 
+/*
+ * Graphes deja cadres sur un cadre VISIBLE.
+ *
+ * Le graphe est reconstruit des que ce qui se dessine change, y compris en
+ * expedition, carte masquee : son cadre mesure alors 0 x 0 et le cadrage n'a
+ * aucun sens. Au retour, le cadre retrouvait exactement sa taille d'avant,
+ * l'observateur concluait « rien n'a change » et la carte restait dans un
+ * coin, dezoomee.
+ */
+const graphesCadres = new WeakSet();
+
 const frameMap = (graph) => {
   if (!graph || graph.destroyed?.() || !graph._private?.renderer) return;
   try {
     graph.resize();
+    // Cadre masque : on cadrera quand il aura une taille.
+    if (!graph.width() || !graph.height()) return;
+    graphesCadres.add(graph);
     etalerLaCarte(graph);
     graph.fit(undefined, MARGE_CARTE);
     if (graph.zoom() > ZOOM_MAX_CADRAGE) {
@@ -2732,7 +2746,9 @@ const watchMapSize = () => {
 
     const { clientWidth: w, clientHeight: h } = map;
     if (!w || !h) return;
-    if (w === lastWidth && h === lastHeight) return;
+    if (w === lastWidth && h === lastHeight && graphesCadres.has(graph)) {
+      return;
+    }
     lastWidth = w;
     lastHeight = h;
 
