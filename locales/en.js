@@ -1622,6 +1622,8 @@ export const EN_CODE = {
   "le boss": "the boss",
   "l'élite": "the elite",
   "Il lui restait {1} PV sur {2}.": "It had {1} HP left out of {2}.",
+  "Vaincu {1} fois": "Defeated {1} times",
+  "Victoires": "Victories",
   "Vaincu par {1}{2} ({3} dégâts par coup).{4}": "Defeated by {1}{2} ({3} damage per blow). {4}",
   "Le nombre de cycles choisi est atteint : retour automatique au camp.": "The chosen number of cycles is reached: automatic return to camp.",
   "Vous rentrez vivant : tout ce que vous portiez est au coffre.": "You return alive: everything you carried is in the bank.",

@@ -1852,6 +1852,12 @@ Deux défauts que l'ancien écran cachait :
 *   le genre d'un événement s'affichait par sa clé interne (« route »,
     « caravane »). Il passe par `TON_PAR_GENRE`, comme la bannière.
 
+Le Codex compte les **victoires par zone** (`getVictoiresZone`, `systems.js`),
+écrites sur la carte du boss et sur la fiche de zone. `biomesCleared` ne gardait
+que la date de la dernière victoire : une sauvegarde d'avant le compteur vaut
+donc 1, le passé n'est pas reconstituable. Le total entre dans l'empreinte du
+Codex, sinon le chiffre ne bougeait pas tant qu'aucune collection ne grandissait.
+
 Les créatures sont dédoublonnées par **nom affiché** : en anglais deux noms de
 plus se confondent, et le total des monstres passe de 131 à 129.
 

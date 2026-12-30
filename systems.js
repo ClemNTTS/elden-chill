@@ -105,7 +105,21 @@ export const markCodexBiomeCleared = (biomeId) => {
   if (!biomeId || !gameState.codex) return;
   gameState.codex.biomesCleared[biomeId] = {
     clearedAt: Date.now(),
+    victoires: getVictoiresZone(biomeId) + 1,
   };
+};
+
+/*
+ * Combien de fois le boss d'une zone est tombe.
+ *
+ * Une sauvegarde d'avant le compteur n'a que la date : la zone compte alors
+ * pour une victoire, la seule dont on soit sur. Le passe n'est pas
+ * reconstituable.
+ */
+export const getVictoiresZone = (biomeId) => {
+  const entree = gameState.codex?.biomesCleared?.[biomeId];
+  if (!entree) return 0;
+  return Math.max(1, Math.floor(Number(entree.victoires) || 0));
 };
 
 export const markCodexEventSeen = (
