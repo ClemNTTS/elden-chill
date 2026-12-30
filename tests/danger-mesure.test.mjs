@@ -47,3 +47,23 @@ test("la table versionnee est celle que le banc mesure", () => {
     );
   }
 });
+
+test("la bande ecrite et le libelle lisent la meme mesure", async () => {
+  const { getBiomePowerBand } = await import("../world-map.js");
+  const [survie, confort] = DANGER_MESURE.weeping_peninsula;
+  assert.equal(
+    getBiomePowerBand("weeping_peninsula"),
+    `Niv. ${survie}-${confort}`,
+  );
+  // Au niveau de confort affiche, la zone ne peut pas se lire comme un danger.
+  const { DEBUT } = await import("../debut.js");
+  for (const [zone, [, haut]] of Object.entries(DANGER_MESURE)) {
+    // La zone de depart garde sa bande ecrite a la main (DEBUT.BANDE_DEPART).
+    if (zone === DEBUT.ZONE_DE_DEPART) continue;
+    const c = cle(zone, haut);
+    assert.ok(
+      c !== "suicidaire" && c !== "mortel" && c !== "dangereux",
+      `${zone} : ${c} au haut de sa bande`,
+    );
+  }
+});
