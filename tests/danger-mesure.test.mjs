@@ -67,3 +67,22 @@ test("la bande ecrite et le libelle lisent la meme mesure", async () => {
     );
   }
 });
+
+test("la zone conseillee est la plus dure qui reste confortable", async () => {
+  const { choisirZoneConseillee } = await import("../world-map.js");
+  const ouvertes = [
+    "limgrave_west",
+    "limgrave_east",
+    "limgrave_north",
+    "weeping_peninsula",
+    "stormwind_castle",
+    "raya_lucaria_academy",
+  ];
+  // Releve de la relecture : un niveau 40 etait envoye a Necrolimbe Est.
+  const choisie = choisirZoneConseillee(ouvertes, 40);
+  assert.equal(choisie, "stormwind_castle");
+  assert.equal(cle(choisie, 40), "mesure");
+  // Aucune zone confortable : la moins dangereuse, jamais rien.
+  assert.equal(choisirZoneConseillee(["limgrave_west"], 1), "limgrave_west");
+  assert.equal(choisirZoneConseillee([], 40), null);
+});

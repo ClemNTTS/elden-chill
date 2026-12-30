@@ -531,6 +531,34 @@ export function getDangerRelatif(biomeId, niveauJoueur = 0) {
   return { libelle: palier.libelle, cle: palier.cle, t };
 }
 
+/** Position a partir de laquelle une zone se lit « Mesure ». */
+const SEUIL_ZONE_CONSEILLEE = 1;
+
+/**
+ * La zone a conseiller parmi celles qui sont ouvertes : la plus DURE qui
+ * reste confortable (« Mesure » ou mieux), c'est-a-dire la frontiere du
+ * joueur. Elle lit la meme mesure que la bande et le libelle affiches.
+ *
+ * Avant, elle lisait la bande recommandee — une garantie, bien au-dessus de
+ * la mesure — et envoyait un niveau 40 dans une zone affichee « Niv. 1-8 ».
+ *
+ * Si aucune zone n'est encore confortable (tout debut, ou fin de partie ou
+ * le banc est pessimiste), c'est la moins dangereuse.
+ */
+export function choisirZoneConseillee(zones, niveauJoueur = 0) {
+  let frontiere = null;
+  let moinsPire = null;
+  for (const id of zones) {
+    if (!BIOME_GUIDE[id]) continue;
+    const { t } = getDangerRelatif(id, niveauJoueur);
+    if (t >= SEUIL_ZONE_CONSEILLEE && (!frontiere || t < frontiere.t)) {
+      frontiere = { id, t };
+    }
+    if (!moinsPire || t > moinsPire.t) moinsPire = { id, t };
+  }
+  return (frontiere ?? moinsPire)?.id ?? null;
+}
+
 /* ------------------------------------------------------------------ */
 /* Placement de la carte                                              */
 /* ------------------------------------------------------------------ */

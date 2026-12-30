@@ -1918,13 +1918,18 @@ survie-confort »). Avec la bande recommandée, une annexe affichait
 « Niv. 52-57 · Promenade » au niveau 45 : deux chiffres pour une question, et
 ils se contredisaient. La bande recommandée ne s'affiche plus que pour la zone
 de départ et les zones non mesurées ; elle reste la règle du palier
-d'équipement et de la zone conseillée.
+d'équipement du banc.
 
 Limite, maintenant visible : les mesures ne sont pas monotones le long de
 l'histoire. Les Cimes (110-150) s'affichent sous Leyndell (184-240) qui les
 précède, le Trône (160-214) sous Leyndell des Cendres (183-236). C'est le
 banc — pessimiste en fin de partie, Rykard sous-estimé — pas l'affichage.
 À corriger dans `banc-boss.mjs`, jamais en retouchant la table générée.
+
+**La zone conseillée aussi** (`choisirZoneConseillee`) : la zone ouverte la
+plus dure qui reste « Mesuré » ou mieux — la frontière du joueur. Elle lisait
+la bande recommandée et envoyait un niveau 40 à Nécrolimbe Est, affichée
+« Niv. 1-8 ». Si aucune zone n'est confortable, c'est la moins dangereuse.
 
 **Un build enregistré ne recharge pas un objet verrouillé.**
 `resoudrePanoplie` reçoit `objetUtilisable` et range ces pièces dans
