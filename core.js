@@ -159,6 +159,15 @@ const dropItem = (itemId) => {
       gameState.world.currentBiome,
     );
     ActionLog(`Vous avez trouvé : ${itemTemplate.name} !`);
+    /*
+     * Retenu jusqu'a la prochaine visite de l'inventaire, qui le met en
+     * avant. Sans cela une premiere trouvaille se perdait parmi les objets
+     * deja possedes : rien ne la distinguait d'un doublon.
+     */
+    if (!gameState.ui) gameState.ui = {};
+    gameState.ui.objetsNouveaux = [
+      ...new Set([...(gameState.ui.objetsNouveaux || []), itemId]),
+    ];
     noterObjet(
       itemId,
       equiperSiEmplacementLibre(itemId) ? "equipe" : "nouveau",

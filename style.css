@@ -6547,7 +6547,10 @@ select option {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  /* Trois icones de build et « Legendaire » depassent une carte etroite : la
+     puce passe a la ligne au lieu de sortir du cadre. */
+  flex-wrap: wrap;
+  gap: 4px 6px;
   min-height: 20px;
 }
 
@@ -6567,6 +6570,18 @@ select option {
   border-color: var(--accent);
   background: var(--accent);
   color: var(--bg);
+  font-weight: 700;
+}
+
+/* Premiere trouvaille, pas encore vue : un lisere et une pastille. */
+.inventory-item.est-nouveau {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent), 0 0 14px rgb(236 211 146 / 28%);
+}
+
+.inventory-item-pastille.est-nouveau {
+  border-color: var(--accent);
+  color: var(--accent);
   font-weight: 700;
 }
 

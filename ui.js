@@ -545,7 +545,11 @@ const updateNavState = () => {
     // Un ecran pas encore utile n'est pas affiche du tout : un onglet grise
     // se lit comme une panne, pas comme une promesse.
     btn.hidden = !ecranAccessible(target);
-    btn.classList.toggle("is-nouveau", ecransASignaler.has(target));
+    btn.classList.toggle(
+      "is-nouveau",
+      ecransASignaler.has(target) ||
+        (target === "inventory" && (ui.objetsNouveaux || []).length > 0),
+    );
   });
   // Les raccourcis du Hub suivent la meme regle que les onglets : pas de
   // bouton qui mene a un ecran encore ferme.
@@ -571,6 +575,10 @@ export const navigateTo = (screenId) => {
   if (!CAMP_SCREENS.includes(screenId)) return;
   if (!ecranAccessible(screenId)) return;
   ecransASignaler.delete(screenId);
+  // Quitter l'inventaire, c'est avoir vu ses nouveautes.
+  if (ui.currentScreen === "inventory" && screenId !== "inventory") {
+    ui.objetsNouveaux = [];
+  }
   ui.currentScreen = screenId;
   updateScreenState();
   updateNavState();
@@ -4202,9 +4210,11 @@ const updateInventoryDisplay = () => {
   // Tout ce qui change une carte entre dans l'empreinte : niveau et doublons,
   // mais aussi l'objet porte et le gain annonce, qui bougent sans que
   // l'inventaire change (clic d'equipement, montee de niveau).
+  const nouveaux = new Set(ensureUiState().objetsNouveaux || []);
   const currentSnapshot = JSON.stringify([
     gameState.inventory.map((i) => [i.id, i.level, i.count]),
     gameState.equipped,
+    [...nouveaux],
     [...gains].map(([id, gain]) => [id, Math.round(gain * 100)]),
   ]);
   // Un filtre ou une recherche saisis pendant l'expedition doivent repondre
@@ -4237,10 +4247,13 @@ const updateInventoryDisplay = () => {
   });
 
   // 2. Trier une copie de l'inventaire
-  // Ce qui merite un geste d'abord, puis du plus haut niveau au plus bas.
+  // Ce qui merite un geste d'abord, puis les trouvailles, puis du plus haut
+  // niveau au plus bas.
   const sortedInventory = filteredInventory.sort(
     (a, b) =>
-      (gains.get(b.id) || 0) - (gains.get(a.id) || 0) || b.level - a.level,
+      (gains.get(b.id) || 0) - (gains.get(a.id) || 0) ||
+      Number(nouveaux.has(b.id)) - Number(nouveaux.has(a.id)) ||
+      b.level - a.level,
   );
 
   if (sortedInventory.length === 0) {
@@ -4293,11 +4306,16 @@ const updateInventoryDisplay = () => {
     const rarete = getItemRarity(item.id);
     const gain = gains.get(item.id);
     const estPorte = currentlyEquippedId === item.id;
+    const estNouveau = nouveaux.has(item.id);
+    if (estNouveau) itemDiv.classList.add("est-nouveau");
+    // Une seule pastille : le geste a faire prime sur la nouveaute.
     const pastille = gain
       ? `<span class="inventory-item-pastille est-mieux">Mieux · +${Math.round(gain * 100)} %</span>`
-      : estPorte
-        ? '<span class="inventory-item-pastille">Équipé</span>'
-        : "";
+      : estNouveau
+        ? '<span class="inventory-item-pastille est-nouveau">Nouveau</span>'
+        : estPorte
+          ? '<span class="inventory-item-pastille">Équipé</span>'
+          : "";
     const builds = affinitesObjet(item.id)
       .map((stat) =>
         iconMarkup(getStatIcon(stat), {
