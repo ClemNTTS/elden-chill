@@ -447,7 +447,7 @@ import {
   iconMarkup,
 } from "./icons.js";
 import { objetCorrespond } from "./inventory-search.js";
-import { ITEMS } from "./item.js";
+import { ITEMS, conditionsManquantes } from "./item.js";
 import { TINTS, getMonsterVisual } from "./monster-visuals.js";
 import { CAMP_SCREEN_IDS } from "./shared/player-profile.js";
 import {
@@ -4203,6 +4203,28 @@ const marquerFiltreActif = () => {
 };
 
 let lastInventorySnapshot = "";
+/*
+ * Une phrase entiere par statistique, et non un gabarit a deux trous : la
+ * traduction remplace des textes complets, et un nom de statistique glisse
+ * dans un trou resterait en francais.
+ */
+const CONDITION_EN_CLAIR = {
+  vigor: (n) => `Requiert ${n} de Vigueur`,
+  strength: (n) => `Requiert ${n} de Force`,
+  dexterity: (n) => `Requiert ${n} de Dextérité`,
+  intelligence: (n) => `Requiert ${n} d'Intelligence`,
+  critChance: (n) => `Requiert ${Math.round(n * 100)} % de critique`,
+};
+
+/** Une pastille par condition manquante, vide si l'objet est utilisable. */
+const pastillesCondition = (itemId) =>
+  conditionsManquantes(itemId)
+    .map(
+      ({ stat, requis }) =>
+        `<span class="inventory-item-pastille est-verrou">${CONDITION_EN_CLAIR[stat]?.(requis) || "Condition non remplie"}</span>`,
+    )
+    .join("");
+
 const updateInventoryDisplay = () => {
   const gains = gameState.world.isExploring
     ? new Map()
@@ -4215,6 +4237,8 @@ const updateInventoryDisplay = () => {
     gameState.inventory.map((i) => [i.id, i.level, i.count]),
     gameState.equipped,
     [...nouveaux],
+    // Les conditions d'usage suivent les statistiques investies.
+    gameState.inventory.map((i) => conditionsManquantes(i.id).length),
     [...gains].map(([id, gain]) => [id, Math.round(gain * 100)]),
   ]);
   // Un filtre ou une recherche saisis pendant l'expedition doivent repondre
@@ -4308,14 +4332,19 @@ const updateInventoryDisplay = () => {
     const estPorte = currentlyEquippedId === item.id;
     const estNouveau = nouveaux.has(item.id);
     if (estNouveau) itemDiv.classList.add("est-nouveau");
-    // Une seule pastille : le geste a faire prime sur la nouveaute.
-    const pastille = gain
-      ? `<span class="inventory-item-pastille est-mieux">Mieux · +${Math.round(gain * 100)} %</span>`
-      : estNouveau
-        ? '<span class="inventory-item-pastille est-nouveau">Nouveau</span>'
-        : estPorte
-          ? '<span class="inventory-item-pastille">Équipé</span>'
-          : "";
+    const verrou = pastillesCondition(item.id);
+    if (verrou) itemDiv.classList.add("est-verrouille");
+    // Une seule pastille : ce qui empeche d'utiliser l'objet d'abord, puis le
+    // geste a faire, puis la nouveaute.
+    const pastille = verrou
+      ? `<span class="inventory-item-verrous">${verrou}</span>`
+      : gain
+        ? `<span class="inventory-item-pastille est-mieux">Mieux · +${Math.round(gain * 100)} %</span>`
+        : estNouveau
+          ? '<span class="inventory-item-pastille est-nouveau">Nouveau</span>'
+          : estPorte
+            ? '<span class="inventory-item-pastille">Équipé</span>'
+            : "";
     const builds = affinitesObjet(item.id)
       .map((stat) =>
         iconMarkup(getStatIcon(stat), {

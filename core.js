@@ -10,7 +10,7 @@ import {
 } from "./escalation.js";
 import { getTraitRunBuffs } from "./biome-traits.js";
 import { BIOMES, LOOT_TABLES } from "./biome.js";
-import { ITEMS } from "./item.js";
+import { ITEMS, objetUtilisable } from "./item.js";
 import { MONSTERS } from "./monster.js";
 import {
   MAIN_BOSS_BIOMES,
@@ -119,6 +119,7 @@ const equiperSiEmplacementLibre = (itemId) => {
   if (!emplacement) return false;
   const porte = gameState.equipped[emplacement];
   if (porte && porte !== ARME_PAR_DEFAUT) return false;
+  if (!objetUtilisable(itemId)) return false;
   if (ecartsAvec(itemId).gain <= SEUIL_GAIN) return false;
   gameState.equipped[emplacement] = itemId;
   runtimeState.filterChanged = true;

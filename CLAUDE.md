@@ -1864,3 +1864,24 @@ repartir. Clic dans le paysage, Échap ou « Revenir au camp » pour en sortir.
     garde l'Arbre et le feu sort du cadre : c'est voulu, les deux sont à
     42 % de l'image l'un de l'autre.
 
+## Objets à condition (`requiert`, `item.js`)
+
+Onze objets « requièrent » une statistique de base. La condition n'existait
+que dans leur code, en `if (baseVigor >= 40)` autour des bonus. L'objet
+s'équipait donc sans la remplir, ne donnait rien et ne le disait pas — et les
+effets posés HORS du `if` (`onHitEffect`, `passiveStatusReduction`) restaient
+actifs : l'Armure de Cavalier de la Nuit faisait saigner sans ses 40 de
+vigueur.
+
+`requiert: { vigor: 40 }` déclare la condition, sur les statistiques
+investies. `objetUtilisable(id)` est lu par `equipItem` (refus), par
+l'équipement automatique au butin, et par `combat.js`, qui ignore tout
+l'objet — un objet déjà porté peut cesser de remplir sa condition après une
+remise à zéro des points. La carte d'inventaire affiche une pastille par
+condition manquante.
+
+`tests/conditions-objets.test.mjs` vérifie que la déclaration et le code
+disent la même chose : inerte un point sous le seuil, actif au seuil. Un objet
+dont la description contient « Requiert » sans `requiert` fait échouer le
+test.
+
