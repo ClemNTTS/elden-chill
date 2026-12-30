@@ -1794,6 +1794,13 @@ trois zones découvertes remplissent l'écran de nœuds énormes.
 Comme le calcul vit dans `frameMap`, un redimensionnement réétale sans
 reconstruire le graphe, et `empreinteCarte` n'a pas à connaître la taille.
 
+`frameMap` ne cadre jamais sur un cadre masqué, et `graphesCadres` retient les
+graphes déjà cadrés. Partir vers une autre zone que la zone courante change
+l'empreinte : le graphe est reconstruit en expédition, cadre à 0 x 0. Au
+retour le cadre retrouvait sa taille d'avant, l'observateur concluait « rien
+n'a changé », et la carte restait dans un coin. Un simple aller-retour dans la
+zone courante ne reconstruit rien et ne montrait pas le défaut.
+
 ## Inventaire
 
 Filtres et recherche sont l'en-tête du panneau « Objets possédés » : en tête
