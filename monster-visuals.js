@@ -366,6 +366,8 @@ const EMBLEMS = {
   giant_dog: "chain",
 
   // mortvivant / rot
+  // La goule du marais face a la Servante empoisonnee de la Peninsule.
+  marsh_bloated_ghoul: "blood",
   rot_pest: "spore",
   scarlet_monk: "flame",
 
