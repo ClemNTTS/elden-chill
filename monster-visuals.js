@@ -128,7 +128,8 @@ const VISUALS = {
   servant_poison_companion: ["mortvivant", "rot"],
   bats: ["volant", "ash"],
   chanting_dame: ["mage", "glint"],
-  half_human_queen: ["bete", "crimson"],
+  // Une sorciere a sceptre, pas une bete : elle regne sur les demi-humains.
+  half_human_queen: ["mage", "crimson"],
   nighth_cavalery: ["chevalier", "ash"],
   hero_of_zamor: ["hero_of_zamor", "frost"],
   misbegotten_warrior: ["bete", "ember"],
@@ -377,6 +378,9 @@ const EMBLEMS = {
   chanting_dame: "moon",
   ainsel_priest: "star",
   ainsel_oracle: "eye",
+
+  // mage / crimson, rare — la reine face au Pretre blasphematoire
+  half_human_queen: "crown",
 
   // humanoide / crimson et glint
   radahn_soldier: "star",
