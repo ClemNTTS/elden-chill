@@ -4399,7 +4399,7 @@ export const updateStatusIcons = () => {
     const label = `${data.name}${text}`;
     // Pas de title : le panneau d'explication le remplace au survol.
     return `<div class="status-icon status-icon--${eff.id.toLowerCase()}" data-effect="${eff.id}" aria-label="${label}">
-              ${iconMarkup(getStatusIcon(eff.id), { scale: 2, label: data.name })}
+              ${iconMarkup(getStatusIcon(eff.id, 2), { scale: 2, label: data.name })}
               ${text ? `<span class="status-icon__count">${text.trim().replace(/[()]/g, "")}</span>` : ""}
             </div>`;
   };
