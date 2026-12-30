@@ -6988,6 +6988,30 @@ select option {
   width: auto;
 }
 
+/*
+ * Telephone couche : la barre pleine largeur prenait le tiers bas de l'ecran
+ * et recouvrait le heros. Elle se range dans le coin droit, en une ligne
+ * basse, et laisse la clairiere a gauche.
+ */
+@media (max-height: 500px) and (orientation: landscape) {
+  .contempler-barre {
+    inset: auto 0 0 auto;
+    flex-wrap: nowrap;
+    gap: 10px;
+    padding: 28px 14px 10px 56px;
+    background: radial-gradient(
+      ellipse at 100% 100%,
+      rgb(8 6 4 / 88%) 30%,
+      transparent 72%
+    );
+  }
+
+  .contempler-barre button {
+    min-height: 0;
+    padding: 8px 14px;
+  }
+}
+
 .camp-fire__heros {
   display: none;
   position: absolute;
@@ -7004,6 +7028,11 @@ select option {
 body.contempler {
   --scene-l: max(100vw, 100dvh * 16 / 9);
   --scene-x: calc((100vw - var(--scene-l)) * 0.73);
+  /* Ecran plus large que 16:9 (ultra-large, telephone couche) : l'image
+     depasse en hauteur. Calee en haut, c'est le sol qui sortait, heros et feu
+     avec. On rogne 60 % en haut et 40 % en bas : la cime perd un peu, le
+     heros garde les pieds a l'ecran. */
+  --scene-y: min(0px, (100dvh - var(--scene-l) * 0.5625) * 0.6);
   overflow: hidden;
 }
 
@@ -7018,7 +7047,7 @@ body.contempler #camp-scene {
 
 body.contempler .camp-scene__layer {
   background-size: var(--scene-l) auto;
-  background-position: var(--scene-x) top;
+  background-position: var(--scene-x) var(--scene-y);
 }
 
 /*
@@ -7039,7 +7068,7 @@ body.contempler .camp-scene__layer {
 
 body.contempler .camp-scene__grace,
 body.contempler #camp-fire {
-  inset: 0 auto auto var(--scene-x);
+  inset: var(--scene-y) auto auto var(--scene-x);
   width: var(--scene-l);
   height: calc(var(--scene-l) * 0.5625);
 }

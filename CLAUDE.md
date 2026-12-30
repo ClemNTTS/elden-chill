@@ -1873,6 +1873,11 @@ repartir. Clic dans le paysage, Échap ou « Revenir au camp » pour en sortir.
     le halo et le héros la suivent tous. Sur un écran en hauteur le cadrage
     garde l'Arbre et le feu sort du cadre : c'est voulu, les deux sont à
     42 % de l'image l'un de l'autre.
+*   Sur un écran plus large que 16:9 (ultra-large, téléphone couché) l'image
+    dépasse en hauteur : `--scene-y` rogne 60 % en haut et 40 % en bas. Calé
+    en haut, c'est le sol qui sortait, héros et feu avec. Sous 500px de haut
+    la barre se range dans le coin droit ; pleine largeur, elle prenait le
+    tiers bas de l'écran et recouvrait le héros.
 
 ## Objets à condition (`requiert`, `item.js`)
 
