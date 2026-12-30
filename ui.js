@@ -535,6 +535,16 @@ const decorateStatLines = () => {
 /** Ecrans ouverts pendant cette session et pas encore visites. */
 const ecransASignaler = new Set();
 
+/*
+ * Nouveautes deja survolees pendant cette visite de l'inventaire.
+ *
+ * Le survol retire la marque tout de suite, mais l'objet GARDE sa place
+ * jusqu'a la sortie de l'ecran : le tri range les nouveautes devant, et une
+ * carte qui file ailleurs sous le curseur au moment ou on la lit est pire que
+ * pas de tri du tout. Ce jeu sert donc au tri et a l'empreinte, pas au rendu.
+ */
+const nouveautesVues = new Set();
+
 const updateNavState = () => {
   const ui = ensureUiState();
   for (const ecran of actualiserAcces()) ecransASignaler.add(ecran);
@@ -578,6 +588,7 @@ export const navigateTo = (screenId) => {
   // Quitter l'inventaire, c'est avoir vu ses nouveautes.
   if (ui.currentScreen === "inventory" && screenId !== "inventory") {
     ui.objetsNouveaux = [];
+    nouveautesVues.clear();
   }
   ui.currentScreen = screenId;
   updateScreenState();
@@ -4234,6 +4245,18 @@ const lignesCondition = (itemId) =>
     )
     .join("");
 
+const marquerVu = (itemDiv, itemId) => {
+  const ui = ensureUiState();
+  if (!(ui.objetsNouveaux || []).includes(itemId)) return;
+  ui.objetsNouveaux = ui.objetsNouveaux.filter((id) => id !== itemId);
+  nouveautesVues.add(itemId);
+  // Sur place : reconstruire la grille fermerait l'infobulle qui vient de
+  // s'ouvrir.
+  itemDiv.classList.remove("est-nouveau");
+  itemDiv.querySelector(".inventory-item-pastille.est-nouveau")?.remove();
+  updateNavState();
+};
+
 const updateInventoryDisplay = () => {
   const gains = gameState.world.isExploring
     ? new Map()
@@ -4242,10 +4265,13 @@ const updateInventoryDisplay = () => {
   // mais aussi l'objet porte et le gain annonce, qui bougent sans que
   // l'inventaire change (clic d'equipement, montee de niveau).
   const nouveaux = new Set(ensureUiState().objetsNouveaux || []);
+  const rangNouveau = (id) =>
+    Number(nouveaux.has(id) || nouveautesVues.has(id));
+  const verrouille = (id) => Number(conditionsManquantes(id).length > 0);
   const currentSnapshot = JSON.stringify([
     gameState.inventory.map((i) => [i.id, i.level, i.count]),
     gameState.equipped,
-    [...nouveaux],
+    [...nouveaux, ...nouveautesVues].sort(),
     // Les conditions d'usage suivent les statistiques investies.
     gameState.inventory.map((i) => conditionsManquantes(i.id).length),
     [...gains].map(([id, gain]) => [id, Math.round(gain * 100)]),
@@ -4280,12 +4306,13 @@ const updateInventoryDisplay = () => {
   });
 
   // 2. Trier une copie de l'inventaire
-  // Ce qui merite un geste d'abord, puis les trouvailles, puis du plus haut
-  // niveau au plus bas.
+  // Ce qu'on ne peut pas equiper tout a la fin ; avant cela, ce qui merite un
+  // geste d'abord, puis les trouvailles, puis du plus haut niveau au plus bas.
   const sortedInventory = filteredInventory.sort(
     (a, b) =>
+      verrouille(a.id) - verrouille(b.id) ||
       (gains.get(b.id) || 0) - (gains.get(a.id) || 0) ||
-      Number(nouveaux.has(b.id)) - Number(nouveaux.has(a.id)) ||
+      rangNouveau(b.id) - rangNouveau(a.id) ||
       b.level - a.level,
   );
 
@@ -4390,6 +4417,9 @@ const updateInventoryDisplay = () => {
 
     itemDiv.dataset.itemId = item.id;
     itemDiv.onclick = () => equipItem(item.id);
+    if (estNouveau) {
+      itemDiv.addEventListener("mouseenter", () => marquerVu(itemDiv, item.id));
+    }
     invGrid.appendChild(itemDiv);
   });
 };
