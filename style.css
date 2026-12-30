@@ -17,6 +17,8 @@
   --t-display: clamp(1.5rem, 3.4vw, 2.4rem); /* logo */
   /* Largeur au-dela de laquelle le contenu cesse de s'etirer. */
   --largeur-contenu: 1840px;
+  /* Ciel laisse au-dessus du texte de la carte de depart du camp. */
+  --hub-ciel: 56px;
   --header-font: "Cinzel Decorative", serif;
   --body-font: "Spectral", serif;
   /* Quatre rayons, pas un de plus : pastille (999px) et rond (50%) restent
@@ -871,7 +873,11 @@ button:disabled {
  * l'Arbre ; le texte se pose en bas, sur un fondu qui rejoint les panneaux.
  */
 .hub-focus-card {
-  min-height: clamp(250px, 36vh, 360px);
+  /*
+   * Une marge fixe, pas une hauteur minimale : a 36vh, un grand ecran laissait
+   * 130px de ciel vide au-dessus du texte, et l'Arbre n'y tombait meme pas.
+   */
+  padding-top: var(--hub-ciel);
   align-items: end;
   background: linear-gradient(
     180deg,
@@ -961,13 +967,6 @@ button:disabled {
 
 .hub-reglage.is-actif strong {
   color: var(--accent);
-}
-
-@media (max-width: 760px) {
-  .hub-focus-card {
-    min-height: 0;
-    padding-top: 56px;
-  }
 }
 
 /*
