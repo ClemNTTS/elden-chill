@@ -271,7 +271,7 @@ export const remettrePremierButin = () => {
 };
 
 /** Morts consecutives sans progresser avant de couper la relance automatique. */
-const MAX_AUTO_DEATHS = 5;
+export const MAX_AUTO_DEATHS = 5;
 
 /** Le temps de voir la barre de vie tomber, pas davantage. */
 const DELAI_RETOUR_APRES_MORT_MS = 1800;
@@ -372,6 +372,13 @@ export const handleDeath = () => {
     if (runtimeState.autoRestartDeaths >= MAX_AUTO_DEATHS) {
       auto.autoRestart = false;
       runtimeState.autoRestartDeaths = 0;
+      /*
+       * Le journal de combat disparait avec le retour au camp : le joueur
+       * retrouvait sa relance eteinte sans savoir pourquoi. Le bilan et la
+       * puce du camp le disent.
+       */
+      runtimeState.relanceCoupee = MAX_AUTO_DEATHS;
+      bilan.relanceCoupee = MAX_AUTO_DEATHS;
       ActionLog(
         `Relance automatique coupée après ${MAX_AUTO_DEATHS} morts sans progresser.`,
         "log-crit",

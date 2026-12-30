@@ -1133,6 +1133,7 @@ window.toggleAutoRestart = () => {
   if (!gameState.automation) gameState.automation = {};
   gameState.automation.autoRestart = !gameState.automation.autoRestart;
   runtimeState.autoRestartDeaths = 0;
+  runtimeState.relanceCoupee = 0;
   updateAutomationDisplay();
   saveGame();
 };
@@ -2362,12 +2363,19 @@ const reglagesDepartMarkup = () => {
     );
   }
   const auto = Boolean(gameState.automation?.autoRestart);
+  const coupee = !auto && runtimeState.relanceCoupee > 0;
   lignes.push(
     puce(
       auto,
       "auto",
-      "Relance après une mort",
-      auto ? "Relance auto : oui" : "Relance auto : non",
+      coupee
+        ? `Coupée après ${runtimeState.relanceCoupee} morts de suite sans terminer un cycle`
+        : "Relance après une mort",
+      coupee
+        ? `Relance auto : coupée après ${runtimeState.relanceCoupee} morts`
+        : auto
+          ? "Relance auto : oui"
+          : "Relance auto : non",
       `aria-pressed="${auto}"`,
     ),
   );

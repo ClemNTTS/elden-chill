@@ -2230,5 +2230,8 @@ export const EN_CODE = {
   "Requiert {1} % de critique": "Requires {1}% crit",
   "Condition non remplie": "Requirement not met",
   "Relance auto : oui": "Auto-retry: on",
+  "La relance automatique s'est coupée : {1} morts de suite sans terminer un cycle. Renforcez-vous ou changez de zone, puis réactivez-la au camp.": "Auto-retry switched itself off: {1} deaths in a row without finishing a cycle. Get stronger or pick another area, then turn it back on at camp.",
+  "Coupée après {1} morts de suite sans terminer un cycle": "Switched off after {1} deaths in a row without finishing a cycle",
+  "Relance auto : coupée après {1} morts": "Auto-retry: off after {1} deaths",
   "Relance auto : non": "Auto-retry: off"
 };

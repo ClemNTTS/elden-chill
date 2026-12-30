@@ -41,6 +41,9 @@ export const runtimeState = {
   // Gain d'une absence, en attente d'affichage (hors-ligne.js).
   retourHorsLigne: null,
   autoRestartDeaths: 0,
+  // Nombre de morts qui a coupe la relance automatique, 0 si elle ne l'a pas
+  // ete. Le camp le dit tant que le joueur n'a pas retouche au reglage.
+  relanceCoupee: 0,
   ashUsesLeft: 0,
   // Une cendre a-t-elle ete activee depuis le debut du cycle en cours ?
   ashUsedThisLoop: false,

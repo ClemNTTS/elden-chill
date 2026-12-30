@@ -267,7 +267,11 @@ export const declencherPhase2 = (ennemi, pvCourants) => {
   ennemi.isInSecondPhase = true;
 
   // Les anciens champs restent le socle ; les comportements s'y ajoutent.
-  if (phase.multDegats && ennemi.atk) ennemi.atk *= phase.multDegats;
+  // Arrondi : l'attaque est entiere partout ailleurs, et 66 x 1.1225 se lisait
+  // « ATK 74.10000000000001 » sur la carte du boss.
+  if (phase.multDegats && ennemi.atk) {
+    ennemi.atk = Math.round(ennemi.atk * phase.multDegats);
+  }
   if (phase.esquive !== null) ennemi.dodgeChance = phase.esquive;
   if (phase.affliction) ennemi.onHitEffect = phase.affliction;
 
