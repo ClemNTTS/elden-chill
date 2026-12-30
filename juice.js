@@ -78,7 +78,7 @@ export const texteFlottant = (cote, texte, ton = "normal") => {
 
   const el = document.createElement("span");
   el.className = "floating-number";
-  const tons = ["normal", "critique", "subi", "esquive"];
+  const tons = ["normal", "critique", "subi", "esquive", "soin"];
   if (tons.includes(ton)) el.classList.add(`floating-number--${ton}`);
   else {
     el.classList.add("floating-number--affliction");

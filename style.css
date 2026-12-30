@@ -5168,6 +5168,10 @@ button:disabled {
   color: #ff8a6e;
 }
 
+.floating-number--soin {
+  color: #8fe08a;
+}
+
 .floating-number--esquive {
   font-size: var(--t-md);
   letter-spacing: 0.08em;

@@ -1,5 +1,6 @@
 import { ITEM_SETS } from "./constants.js";
 import { ITEMS } from "./item.js";
+import { texteFlottant } from "./juice.js";
 import {
   getRebirthArmorMult,
   getRebirthCritBonus,
@@ -438,7 +439,18 @@ export const healPlayer = (amount, maxHp) => {
   const cap = maxHp ?? getHealth(eff.vigor);
   const before = runtimeState.playerCurrentHp;
   runtimeState.playerCurrentHp = Math.min(cap, before + scaled);
-  return runtimeState.playerCurrentHp - before;
+  const soigne = runtimeState.playerCurrentHp - before;
+  /*
+   * Le soin se voit sur le heros, en vert, comme un coup se voit en rouge.
+   * Pose ici et non chez chaque objet : c'est le seul passage de tous les
+   * soins, donc aucun ne peut rester muet. Hors expedition il n'y a pas de
+   * combattant a l'ecran.
+   */
+  const affiche = Math.round(soigne);
+  if (affiche > 0 && gameState.world?.isExploring) {
+    texteFlottant("heros", `+${affiche}`, "soin");
+  }
+  return soigne;
 };
 
 export function getHealth(vigor) {
