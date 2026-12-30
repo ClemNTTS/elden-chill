@@ -1844,3 +1844,23 @@ Deux défauts que l'ancien écran cachait :
 
 Les créatures sont dédoublonnées par **nom affiché** : en anglais deux noms de
 plus se confondent, et le total des monstres passe de 131 à 129.
+
+## Contempler (`camp-contempler.js`)
+
+Un bouton de la carte de départ efface tous les panneaux du camp : restent le
+paysage de l'acte, le feu, le héros près du foyer et une ligne en bas pour
+repartir. Clic dans le paysage, Échap ou « Revenir au camp » pour en sortir.
+
+*   Le choix vit dans `localStorage` (`eldenchill.contempler`), comme la
+    langue : préférence d'affichage, pas état de partie.
+*   La classe `body.contempler` n'est posée qu'au camp, hors expédition
+    (`contemplerActif`). Partir ou changer d'écran la fait tomber seule ; le
+    retour d'expédition la repose.
+*   Le bouton de départ de la ligne du bas **clique** celui de la carte du
+    camp : une seule logique de départ.
+*   Hors de ce mode le décor est calé sur la largeur de l'écran. Ici il le
+    couvre : `--scene-l` est la largeur d'une image 16:9 couvrante, et le feu,
+    le halo et le héros la suivent tous. Sur un écran en hauteur le cadrage
+    garde l'Arbre et le feu sort du cadre : c'est voulu, les deux sont à
+    42 % de l'image l'un de l'autre.
+

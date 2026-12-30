@@ -6883,6 +6883,104 @@ select option {
 }
 
 /*
+ * MODE CONTEMPLER : le camp sans ses panneaux (camp-contempler.js).
+ *
+ * Hors de ce mode le decor est cale sur la LARGEUR de l'ecran. Ici il doit
+ * remplir l'ecran : --scene-l est la largeur d'une image 16:9 qui couvre le
+ * viewport. Sur un ecran en hauteur elle depasse a gauche et a droite, et le
+ * cadrage garde l'Arbre (73% de l'image) a 73% de l'ecran ; le feu, a 31%,
+ * sort alors du cadre. Feu, halo et heros suivent tous --scene-l.
+ */
+.hub-focus-card {
+  position: relative;
+}
+
+.hub-contempler {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  padding: 0.35rem 0.8rem;
+  font-size: var(--t-xs);
+}
+
+.contempler-barre[hidden] {
+  display: none;
+}
+
+.contempler-barre {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  padding: 48px 20px 22px;
+  background: linear-gradient(180deg, transparent, rgb(8 6 4 / 88%) 62%);
+}
+
+.contempler-barre__texte {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-shadow: 0 1px 3px rgb(0 0 0 / 85%);
+}
+
+.contempler-barre__zone {
+  font-family: var(--header-font);
+  font-size: var(--t-lg);
+}
+
+.contempler-barre button {
+  width: auto;
+}
+
+.camp-fire__heros {
+  display: none;
+  position: absolute;
+  /* Une cellule de heros (32px d'image) a gauche du foyer, pieds au sol. */
+  left: 27.4%;
+  top: calc(100cqw * 0.5625 * 0.822);
+  width: calc(100cqw * 32 / 480);
+  height: calc(100cqw * 32 / 480);
+  transform: translate(-50%, -80%);
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+body.contempler {
+  --scene-l: max(100vw, 100dvh * 16 / 9);
+  --scene-x: calc((100vw - var(--scene-l)) * 0.73);
+  overflow: hidden;
+}
+
+body.contempler #game-container {
+  display: none;
+}
+
+body.contempler #camp-scene {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+body.contempler .camp-scene__layer {
+  background-size: var(--scene-l) auto;
+  background-position: 73% top;
+}
+
+body.contempler .camp-scene__grace,
+body.contempler #camp-fire {
+  inset: 0 auto auto var(--scene-x);
+  width: var(--scene-l);
+  height: calc(var(--scene-l) * 0.5625);
+}
+
+body.contempler .camp-fire__heros {
+  display: block;
+}
+
+/*
  * TROIS BOUTONS, pas dix-sept.
  *
  *   principal   dore plein. UN SEUL par ecran : l'action que l'ecran attend.
