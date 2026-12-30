@@ -475,6 +475,7 @@ import {
   buildEnemyIntent,
   describeHazards,
   getItemRarity,
+  getVictoiresZone,
   syncCodexFromInventory,
 } from "./systems.js";
 import {
@@ -3763,6 +3764,7 @@ const carteCreatureCodex = (entree, vus) => {
     ? BIOMES[vus[idVu]?.biomeId]?.name || "Zone inconnue"
     : "Non rencontré";
   const etiquette = vu && monstre?.isRare ? "Élite" : "";
+  const victoires = vu && monstre?.isBoss ? victoiresSurBoss(entree.ids) : 0;
   return `
     <article class="codex-boss ${vu ? "is-seen" : "is-unknown"}" data-creature="${entree.id}">
       <canvas class="codex-boss__sprite" width="96" height="96" aria-hidden="true"></canvas>
@@ -3773,9 +3775,19 @@ const carteCreatureCodex = (entree, vus) => {
           ? `<span class="codex-boss__stats">PV ${formatNumber(monstre.hp)} · Attaque ${formatNumber(monstre.atk)}</span>`
           : ""
       }
+      ${victoires ? `<span class="codex-boss__stats">Vaincu ${formatNumber(victoires)} fois</span>` : ""}
       ${etiquette ? `<span class="codex-boss__elite">${etiquette}</span>` : ""}
     </article>`;
 };
+
+/** Victoires sur un boss : la somme des zones qu'il garde. */
+const victoiresSurBoss = (ids) =>
+  zonesDuCodex()
+    .filter((biomeId) => ids.includes(BIOMES[biomeId].boss))
+    .reduce((somme, biomeId) => somme + getVictoiresZone(biomeId), 0);
+
+const totalVictoires = () =>
+  zonesDuCodex().reduce((somme, id) => somme + getVictoiresZone(id), 0);
 
 const renderGalerieCodex = (root, boss) => {
   const vus = creaturesVues(boss);
@@ -3889,6 +3901,7 @@ const renderZonesCodex = (root) => {
             <div><dt>Puissance</dt><dd>${getBiomePowerBand(biomeId)}</dd></div>
             <div><dt>Afflictions</dt><dd>${describeHazards(biomeId)}</dd></div>
             ${boss ? `<div><dt>Boss</dt><dd>${echapperHtml(boss)}</dd></div>` : ""}
+            <div><dt>Victoires</dt><dd>${formatNumber(getVictoiresZone(biomeId))}</dd></div>
           </dl>
         </article>`;
     })
@@ -4019,6 +4032,8 @@ const updateCodexDisplay = () => {
     actif.cle,
     comptes,
     actif.cle === "panoplies" ? gameState.inventory.map((i) => i.id) : 0,
+    // Le compteur monte sans qu'aucune collection ne grandisse.
+    actif.cle === "boss" || actif.cle === "zones" ? totalVictoires() : 0,
   ]);
   if (contenu.dataset.empreinte === empreinte) return;
   contenu.dataset.empreinte = empreinte;
