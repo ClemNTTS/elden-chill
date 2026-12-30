@@ -5168,6 +5168,10 @@ button:disabled {
   color: #ff8a6e;
 }
 
+.floating-number--soin {
+  color: #8fe08a;
+}
+
 .floating-number--esquive {
   font-size: var(--t-md);
   letter-spacing: 0.08em;
@@ -6543,7 +6547,10 @@ select option {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  /* Trois icones de build et « Legendaire » depassent une carte etroite : la
+     puce passe a la ligne au lieu de sortir du cadre. */
+  flex-wrap: wrap;
+  gap: 4px 6px;
   min-height: 20px;
 }
 
@@ -6564,6 +6571,41 @@ select option {
   background: var(--accent);
   color: var(--bg);
   font-weight: 700;
+}
+
+/* Premiere trouvaille, pas encore vue : un lisere et une pastille. */
+.inventory-item.est-nouveau {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent), 0 0 14px rgb(236 211 146 / 28%);
+}
+
+.inventory-item-pastille.est-nouveau {
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 700;
+}
+
+/* Objet dont la condition d'usage n'est pas remplie : estompe, et la
+   pastille dit ce qu'il manque. */
+.inventory-item.est-verrouille > :not(.inventory-item-verrous) {
+  opacity: 0.55;
+}
+
+.inventory-item-verrous {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  left: 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+}
+
+.inventory-item-pastille.est-verrou {
+  position: static;
+  border-color: var(--danger);
+  color: var(--danger);
 }
 
 .inventory-item-jauge {
