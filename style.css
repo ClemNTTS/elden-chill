@@ -7018,7 +7018,23 @@ body.contempler #camp-scene {
 
 body.contempler .camp-scene__layer {
   background-size: var(--scene-l) auto;
-  background-position: 73% top;
+  background-position: var(--scene-x) top;
+}
+
+/*
+ * Fenetre moins large que l'image mais pas etroite (plus large que 16:15) :
+ * caler sur l'Arbre coupait le heros en deux au bord gauche. On ne rogne
+ * alors jamais plus de 21 % a gauche — le heros est a 23 % — et l'Arbre
+ * perd un peu de ramure a droite. Plus etroit (telephone), les deux ne
+ * tiennent pas ensemble : l'Arbre garde la priorite.
+ */
+@media (min-aspect-ratio: 16 / 15) {
+  body.contempler {
+    --scene-x: max(
+      calc((100vw - var(--scene-l)) * 0.73),
+      calc(var(--scene-l) * -0.21)
+    );
+  }
 }
 
 body.contempler .camp-scene__grace,
