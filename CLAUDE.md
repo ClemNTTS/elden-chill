@@ -1901,3 +1901,15 @@ ne bougent pas : elles règlent aussi le palier d'équipement du banc.
 Limite : le banc est pessimiste en fin de partie, plusieurs conforts dépassent
 220 et ces zones ne quittent jamais « Dangereux ». La bande affichée
 (« Niv. 52-57 ») et le libellé peuvent donc se contredire sur une annexe.
+
+## Icônes d'effets de statut (`tools/build_status_icons.py`)
+
+Même pipeline que les caractéristiques, dont il réutilise `detourer` et
+`reduire` : trois planches fournies (2x2 sujets, fond blanc) deviennent
+`statuts-16.png` et `statuts-32.png`, douze cellules chacune.
+`getStatusIcon(id, scale)` sert la planche 32px à partir de l'échelle 2. Les
+anciennes cellules de `ui.png` ne sont plus lues.
+
+Le blanc enfermé dans un sujet est un reflet, sauf pour ceux listés dans
+`TROUES` (la couronne d'épines), où c'est un trou. Sources non versionnées
+(`tmp/assetgen/statuts/`).

@@ -54,6 +54,18 @@ export const ATLASES = {
    */
   stats16: { src: "assets/sprites/atlas/stats-16.png", cols: 4, rows: 1 },
   stats32: { src: "assets/sprites/atlas/stats-32.png", cols: 4, rows: 1 },
+  // Effets de statut illustres (tools/build_status_icons.py), deux tailles
+  // pour la meme raison que les caracteristiques.
+  statuts16: {
+    src: "assets/sprites/atlas/statuts-16.png",
+    cols: 12,
+    rows: 1,
+  },
+  statuts32: {
+    src: "assets/sprites/atlas/statuts-32.png",
+    cols: 12,
+    rows: 1,
+  },
   emblems: { src: "assets/sprites/atlas/emblems.png", cols: 6, rows: 2 },
   /*
    * Pieces d'armure que le pack ne couvre pas. Sa planche ne contient QUE
@@ -348,19 +360,20 @@ const STAT_CELLS = {
   intelligence: [3, 0],
 };
 
+// Ordre des planches fournies : voir PLANCHES dans build_status_icons.py.
 const STATUS_CELLS = {
-  POISON: [4, 0],
-  THORNS: [5, 0],
-  BLEED: [0, 1],
-  STUN: [1, 1],
-  SCARLET_ROT: [2, 1],
-  BURN: [3, 1],
-  FROSTBITE: [4, 1],
-  DEW_PROTECTION: [5, 1],
-  MADNESS: [0, 2],
-  DEATH_BLIGHT: [1, 2],
-  SLEEP: [2, 2],
-  TOXIN: [4, 2],
+  POISON: [0, 0],
+  THORNS: [1, 0],
+  BLEED: [2, 0],
+  STUN: [3, 0],
+  SCARLET_ROT: [4, 0],
+  BURN: [5, 0],
+  FROSTBITE: [6, 0],
+  TOXIN: [7, 0],
+  MADNESS: [8, 0],
+  DEATH_BLIGHT: [9, 0],
+  SLEEP: [10, 0],
+  DEW_PROTECTION: [11, 0],
 };
 
 const MISC_CELLS = {
@@ -449,10 +462,15 @@ export const getStatIcon = (statName, scale = 1) => {
   };
 };
 
-export const getStatusIcon = (effectId) => {
+/** @param {number} [scale] comme getStatIcon : planche 32px a partir de 2. */
+export const getStatusIcon = (effectId, scale = 1) => {
   const cell = STATUS_CELLS[effectId];
   if (!cell) return null;
-  return { atlas: "ui", col: cell[0], row: cell[1] };
+  return {
+    atlas: scale >= 2 ? "statuts32" : "statuts16",
+    col: cell[0],
+    row: cell[1],
+  };
 };
 
 export const getMiscIcon = (name) => {
