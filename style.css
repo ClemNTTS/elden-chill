@@ -5888,8 +5888,17 @@ body.bilan-ouvert {
   padding-top: 12px;
 }
 
+/*
+ * La rangee des statuts garde sa place meme vide. Sans cela chaque affliction
+ * qui arrive ou s'en va change la hauteur de la zone de combat, et la barre
+ * d'actions dessous, bouton de repli compris, saute sous le curseur.
+ * --hauteur-statut : une icone de 16px a l'echelle 2, son cadre et son bord.
+ */
 #combat-zone .status-container {
+  --hauteur-statut: 44px;
   grid-row: 3;
+  box-sizing: content-box;
+  min-height: var(--hauteur-statut);
   padding-top: 8px;
 }
 
