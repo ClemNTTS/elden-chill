@@ -166,3 +166,25 @@ test("les panoplies survivent a un aller-retour de sauvegarde", () => {
   assert.equal(relu[0].ash, "bloody_slash");
   assert.equal(relu[0].vide, false);
 });
+
+test("une piece possedee mais verrouillee n'est pas equipee", () => {
+  // Le cas reel : points redistribues depuis l'enregistrement du build.
+  const panoplie = {
+    nom: "Avant remise a zero",
+    weapon: "margit_hammer",
+    armor: "plate_armor",
+    accessory: null,
+    ash: null,
+  };
+  const { applicable, manquants, verrouilles } = lo.resoudrePanoplie(
+    panoplie,
+    () => true,
+    () => true,
+    (id) => id !== "margit_hammer",
+  );
+
+  assert.deepEqual(manquants, []);
+  assert.deepEqual(verrouilles, ["margit_hammer"]);
+  assert.equal(applicable.weapon, null);
+  assert.equal(applicable.armor, "plate_armor");
+});

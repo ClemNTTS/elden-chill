@@ -1919,9 +1919,28 @@ et de confort face au boss. Le fichier est **généré** par
 jour après un changement de boss ou d'objets de référence. Les bandes, elles,
 ne bougent pas : elles règlent aussi le palier d'équipement du banc.
 
-Limite : le banc est pessimiste en fin de partie, plusieurs conforts dépassent
-220 et ces zones ne quittent jamais « Dangereux ». La bande affichée
-(« Niv. 52-57 ») et le libellé peuvent donc se contredire sur une annexe.
+**La bande écrite lit la même mesure** (`getBiomePowerBand` : « Niv.
+survie-confort »). Avec la bande recommandée, une annexe affichait
+« Niv. 52-57 · Promenade » au niveau 45 : deux chiffres pour une question, et
+ils se contredisaient. La bande recommandée ne s'affiche plus que pour la zone
+de départ et les zones non mesurées ; elle reste la règle du palier
+d'équipement du banc.
+
+Limite, maintenant visible : les mesures ne sont pas monotones le long de
+l'histoire. Les Cimes (110-150) s'affichent sous Leyndell (184-240) qui les
+précède, le Trône (160-214) sous Leyndell des Cendres (183-236). C'est le
+banc — pessimiste en fin de partie, Rykard sous-estimé — pas l'affichage.
+À corriger dans `banc-boss.mjs`, jamais en retouchant la table générée.
+
+**La zone conseillée aussi** (`choisirZoneConseillee`) : la zone ouverte la
+plus dure qui reste « Mesuré » ou mieux — la frontière du joueur. Elle lisait
+la bande recommandée et envoyait un niveau 40 à Nécrolimbe Est, affichée
+« Niv. 1-8 ». Si aucune zone n'est confortable, c'est la moins dangereuse.
+
+**Un build enregistré ne recharge pas un objet verrouillé.**
+`resoudrePanoplie` reçoit `objetUtilisable` et range ces pièces dans
+`verrouilles` : l'emplacement reste vide et le joueur est prévenu. Avant, le
+build équipait l'objet, que le combat ignorait en silence.
 
 ## Icônes d'effets de statut (`tools/build_status_icons.py`)
 

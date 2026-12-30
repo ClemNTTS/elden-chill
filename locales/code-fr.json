@@ -39,6 +39,7 @@
   "Remplacer \"{1}\" par votre équipement actuel ?",
   "Remplacer",
   "{1} : {2} pièce(s) introuvable(s), emplacement laissé vide.",
+  "{1} : {2} — condition non remplie, emplacement laissé vide.",
   "Nom du build ({1} signes maximum)",
   "Build {1}",
   "Effacer le build \"{1}\" ?",

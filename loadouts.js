@@ -100,15 +100,25 @@ export const capturerPanoplie = (etat, nom) => ({
  * @param {(id: string) => boolean} possedeObjet
  * @param {(id: string) => boolean} possedeCendre
  */
-export const resoudrePanoplie = (panoplie, possedeObjet, possedeCendre) => {
+export const resoudrePanoplie = (
+  panoplie,
+  possedeObjet,
+  possedeCendre,
+  objetUtilisable = () => true,
+) => {
   const applicable = { weapon: null, armor: null, accessory: null, ash: null };
   const manquants = [];
+  // Possedes, mais dont la condition d'usage n'est plus remplie (points
+  // redistribues depuis l'enregistrement). Les equiper quand meme donnait un
+  // objet porte et inerte, que rien ne signalait.
+  const verrouilles = [];
 
   for (const cle of EMPLACEMENTS) {
     const id = panoplie?.[cle] ?? null;
     if (!id) continue;
-    if (possedeObjet(id)) applicable[cle] = id;
-    else manquants.push(id);
+    if (!possedeObjet(id)) manquants.push(id);
+    else if (!objetUtilisable(id)) verrouilles.push(id);
+    else applicable[cle] = id;
   }
 
   const ash = panoplie?.ash ?? null;
@@ -117,7 +127,7 @@ export const resoudrePanoplie = (panoplie, possedeObjet, possedeCendre) => {
     else manquants.push(ash);
   }
 
-  return { applicable, manquants };
+  return { applicable, manquants, verrouilles };
 };
 
 /** Vrai si la panoplie decrit exactement l'equipement courant. */

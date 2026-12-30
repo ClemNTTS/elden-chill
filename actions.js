@@ -888,10 +888,11 @@ export const chargerPanoplie = (index) => {
   const panoplie = getPanoplies()[index];
   if (!panoplie || panoplie.vide) return;
 
-  const { applicable, manquants } = resoudrePanoplie(
+  const { applicable, manquants, verrouilles } = resoudrePanoplie(
     panoplie,
     possedeObjet,
     possedeCendre,
+    objetUtilisable,
   );
 
   gameState.equipped.weapon = applicable.weapon;
@@ -907,6 +908,11 @@ export const chargerPanoplie = (index) => {
     ActionLog(
       `${panoplie.nom} : ${manquants.length} pièce(s) introuvable(s), emplacement laissé vide.`,
       "log-event",
+    );
+  }
+  if (verrouilles.length > 0) {
+    direAuJoueur(
+      `${panoplie.nom} : ${verrouilles.map((id) => ITEMS[id]?.name ?? id).join(", ")} — condition non remplie, emplacement laissé vide.`,
     );
   }
 };

@@ -1137,6 +1137,7 @@ export const EN_CODE = {
   "Remplacer \"{1}\" par votre équipement actuel ?": "Replace \"{1}\" with your current equipment?",
   "Remplacer": "Replace",
   "{1} : {2} pièce(s) introuvable(s), emplacement laissé vide.": "{1}: {2} piece(s) not found, slot left empty.",
+  "{1} : {2} — condition non remplie, emplacement laissé vide.": "{1}: {2} — requirement not met, slot left empty.",
   "Nom du build ({1} signes maximum)": "Loadout name ({1} characters maximum)",
   "Build {1}": "Loadout {1}",
   "Effacer le build \"{1}\" ?": "Delete the loadout \"{1}\"?",
