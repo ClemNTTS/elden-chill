@@ -6581,6 +6581,29 @@ select option {
   font-weight: 700;
 }
 
+/* Objet dont la condition d'usage n'est pas remplie : estompe, et la
+   pastille dit ce qu'il manque. */
+.inventory-item.est-verrouille > :not(.inventory-item-verrous) {
+  opacity: 0.55;
+}
+
+.inventory-item-verrous {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  left: 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+}
+
+.inventory-item-pastille.est-verrou {
+  position: static;
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
 .inventory-item-jauge {
   width: 100%;
   height: 3px;

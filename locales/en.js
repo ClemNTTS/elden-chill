@@ -2218,5 +2218,12 @@ export const EN_CODE = {
   "Les grands murs de la campagne. Une silhouette = pas encore croisé.": "The great walls of the campaign. A silhouette = not met yet.",
   "Événements": "Events",
   "Contempler": "Behold",
-  "Revenir au camp": "Back to camp"
+  "Revenir au camp": "Back to camp",
+  "Condition non remplie : cet objet ne peut pas être équipé pour l'instant.": "Requirement not met: this item cannot be equipped yet.",
+  "Requiert {1} de Vigueur": "Requires {1} Vigor",
+  "Requiert {1} de Force": "Requires {1} Strength",
+  "Requiert {1} de Dextérité": "Requires {1} Dexterity",
+  "Requiert {1} d'Intelligence": "Requires {1} Intelligence",
+  "Requiert {1} % de critique": "Requires {1}% crit",
+  "Condition non remplie": "Requirement not met"
 };

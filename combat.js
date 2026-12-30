@@ -10,7 +10,7 @@ import {
 } from "./boss-phases.js";
 import { handleDeath, handleVictory } from "./core.js";
 import { rollCrit } from "./crit.js";
-import { ITEMS } from "./item.js";
+import { ITEMS, objetUtilisable } from "./item.js";
 import { elanAttaque, retourDeCoup, texteFlottant } from "./juice.js";
 import { getRebirthDamageMult } from "./rebirth.js";
 import { playSfx } from "./sfx.js";
@@ -608,6 +608,8 @@ export function performAttack({
         )?.level;
         const item = ITEMS[itemId];
         if (!item) return;
+        // Condition d'usage non remplie : l'objet est porte mais inerte.
+        if (!objetUtilisable(itemId)) return;
 
         if (typeof item.funcOnHit === "function") {
           item.funcOnHit(eff, targetEffects, itemLevel);
@@ -713,7 +715,7 @@ export const combatLoop = (sessionId) => {
     //Applique la réduction de status si le joueur possède des items adéquats
     Object.values(gameState.equipped).forEach((itemId) => {
       const item = ITEMS[itemId];
-      if (item?.passiveStatusReduction) {
+      if (item?.passiveStatusReduction && objetUtilisable(itemId)) {
         const effectsBefore = JSON.stringify(gameState.playerEffects);
         gameState.playerEffects = item.passiveStatusReduction(
           gameState.playerEffects,
