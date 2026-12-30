@@ -343,7 +343,7 @@ export const ITEMS = {
     rarity: ITEM_RARITIES.RARE,
     description:
       "+3,5% de Force et +2% d'Armure par niveau, des le niveau 1. " +
-      "30% de chance d'infliger 2 Brûlure.",
+      "30% de chance d'infliger 3 Brûlure.",
     applyMult: (stats, itemLevel) => {
       /*
        * itemLevel, et non (itemLevel - 1).
@@ -357,7 +357,7 @@ export const ITEMS = {
       stats.strength = Math.floor(stats.strength * (1 + 0.035 * itemLevel));
       stats.armor = Math.floor(stats.armor * (1 + 0.02 * itemLevel));
     },
-    onHitEffect: { id: "BURN", duration: 2, chance: 0.3 },
+    onHitEffect: { id: "BURN", duration: 3, chance: 0.3 },
   },
 
   //wipping_peninsule 33%

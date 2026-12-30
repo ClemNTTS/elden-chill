@@ -51,7 +51,7 @@ export const EN = {
   "item.burned_dragon_hearth.name": "Burnt Dragon Heart",
   "item.burned_dragon_hearth.description": "The dragon heart drains your Vigor: -0.8 / Lv. Strike a burning enemy and you heal 10 HP / Lv.",
   "item.burn_sword.name": "Burning Sword",
-  "item.burn_sword.description": "+3.5% Strength and +2% Armor per level, from level 1. 30% chance to inflict 2 Burn.",
+  "item.burn_sword.description": "+3.5% Strength and +2% Armor per level, from level 1. 30% chance to inflict 3 Burn.",
   "item.zamor_curved_sword.name": "Zamor Curved Sword",
   "item.zamor_curved_sword.description": "Requires 15 invested Strength and 18 invested Dexterity. +1% Strength and +2% Dexterity per level, from level 1. Converts 2.5% per level of your invested Dexterity into Strength. 25% chance to inflict 3 Frostbite.",
   "item.queen_staff.name": "Queen's Staff",
