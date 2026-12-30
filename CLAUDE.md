@@ -1813,7 +1813,10 @@ passées sous les objets par `order`).
 Chaque carte porte ce que seule l'infobulle donnait : icônes du build servi
 (`affinitesObjet`), jauge de doublons, pastille « Équipé » ou « Mieux · +N % »
 (`objetsMeilleurs`, un seul objet par emplacement). Les meilleurs passent en
-tête de liste. La puce « commun » n'est plus écrite : elle couvrait neuf
+tête de liste. Les objets dont la condition d'usage manque passent en fin
+de liste. Une première trouvaille perd sa marque « Nouveau » au survol, mais
+garde sa place jusqu'à la sortie de l'écran (`nouveautesVues`) : une carte
+qui change de rang sous le curseur est pire que pas de tri. La puce « commun » n'est plus écrite : elle couvrait neuf
 objets sur dix.
 
 L'empreinte de `updateInventoryDisplay` contient l'équipement et les gains,
