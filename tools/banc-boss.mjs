@@ -142,6 +142,44 @@ if (ecarts.length) {
 }
 
 /* ------------------------------------------------------------------ */
+/* Table de danger lue par la carte                                   */
+/* ------------------------------------------------------------------ */
+
+/*
+ * Ecrit danger-mesure.js : [survie, confort] par zone, tels que mesures ici.
+ * Seul le LIBELLE de danger les lit (getDangerRelatif) ; les bandes
+ * recommandees, elles, ne bougent pas, donc la calibration d'equilibrage non
+ * plus. Une zone que le banc ne sait pas mesurer sous le plafond de niveau
+ * n'est pas ecrite : la carte retombe alors sur la bande.
+ */
+if (process.argv.includes("--ecrire-danger")) {
+  const { writeFileSync } = await import("node:fs");
+  const PLAFOND = 220;
+  const mesures = lignes.filter(
+    (l) => l.survie && l.confort && l.survie <= PLAFOND,
+  );
+  const corps = mesures
+    .map((l) => `  ${l.biomeId}: [${l.survie}, ${l.confort}],`)
+    .join(NL);
+  writeFileSync(
+    new URL("../danger-mesure.js", import.meta.url),
+    [
+      "/*",
+      " * GENERE par `node tools/banc-boss.mjs --ecrire-danger`. Ne pas editer.",
+      " *",
+      " * Par zone : [niveau de survie, niveau de confort] face a son boss, avec",
+      " * l'equipement de reference du palier. Lu par getDangerRelatif.",
+      " */",
+      "export const DANGER_MESURE = {",
+      corps,
+      "};",
+      "",
+    ].join(NL),
+  );
+  console.log(NL + "danger-mesure.js : " + mesures.length + " zones ecrites.");
+}
+
+/* ------------------------------------------------------------------ */
 /* Recalage des bandes recommandees                                   */
 /* ------------------------------------------------------------------ */
 

@@ -1,0 +1,49 @@
+/*
+ * Le libelle de danger lit les niveaux MESURES par le banc des boss, et la
+ * table versionnee est bien celle que le banc produit aujourd'hui.
+ */
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { mountDomStub } from "../tools/headless-stub.mjs";
+
+mountDomStub();
+await import("../game.js");
+const { getDangerRelatif } = await import("../world-map.js");
+const { DANGER_MESURE } = await import("../danger-mesure.js");
+const { niveauDeSurvie, niveauDeConfort } = await import(
+  "../tools/mesure-boss.mjs"
+);
+const { BIOMES } = await import("../biome.js");
+const { MONSTERS } = await import("../monster.js");
+
+const cle = (zone, niveau) => getDangerRelatif(zone, niveau).cle;
+
+test("la Peninsule larmoyante n'est plus suicidaire au niveau 45", () => {
+  // Releve de terrain : boss battu sans difficulte a ce niveau.
+  assert.equal(cle("weeping_peninsula", 45), "promenade");
+});
+
+test("les paliers suivent survie et confort", () => {
+  const [survie, confort] = DANGER_MESURE.redmane_castle;
+  assert.equal(cle("redmane_castle", Math.floor(survie / 2)), "suicidaire");
+  assert.equal(cle("redmane_castle", survie - 1), "mortel");
+  assert.equal(cle("redmane_castle", survie), "dangereux");
+  assert.equal(cle("redmane_castle", confort), "mesure");
+  assert.equal(cle("redmane_castle", 2 * confort - survie), "promenade");
+});
+
+test("releve de terrain : mort a Leyndell au niveau 185, Volcan traverse", () => {
+  assert.equal(cle("leyndell_royal", 185), "dangereux");
+  assert.equal(cle("volcano_manor", 185), "promenade");
+});
+
+test("la table versionnee est celle que le banc mesure", () => {
+  for (const [zone, [survie, confort]] of Object.entries(DANGER_MESURE)) {
+    const boss = MONSTERS[BIOMES[zone].boss];
+    assert.deepEqual(
+      [niveauDeSurvie(zone, boss), niveauDeConfort(zone, boss)],
+      [survie, confort],
+      `${zone} : relancer node tools/banc-boss.mjs --ecrire-danger`,
+    );
+  }
+});
