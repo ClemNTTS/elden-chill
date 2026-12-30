@@ -1,3 +1,4 @@
+import { DANGER_MESURE } from "./danger-mesure.js";
 import { DEBUT } from "./debut.js";
 import { BIOMES } from "./biome.js";
 import {
@@ -446,24 +447,8 @@ export function getBiomeDangerClass(biomeId) {
  * Un pas de 15% du niveau de la zone donne la meme progression partout :
  * quinze niveaux comptent au debut de la partie, cinquante comptent a la fin.
  *
- * DEUX LIMITES CONNUES.
- *
- * Le niveau n'est pas la puissance : l'equipement pese lourd, mais
- * `recommendedLevel` est exprime en niveaux et un joueur raisonne en niveaux.
- * Approximation assumee.
- *
- * Surtout, la lecture ne vaut que ce que valent les bandes, et les bandes sont
- * PERIMEES : elles datent d'avant le reequilibrage des monstres et des boss.
- * Sur trois zones jouees au niveau 185 — Manoir du Volcan traverse a 95% de
- * ses points de vie, Antre de Rykard a 48%, mort a Leyndell Cite Royale — les
- * bandes actuelles annoncent « Dangereux » pour les trois.
- *
- * `node tools/banc-boss.mjs --ecrire-bandes` les regenere, et le resultat
- * separe enfin ces zones. Mais les bandes alimentent aussi le choix du palier
- * d'equipement et le niveau de mesure des zones annexes : les regenerer deplace
- * toute la calibration d'equilibrage et fait tomber six tests. C'est une passe
- * a part entiere, a mener avec ses propres releves, pas un effet de bord d'un
- * travail sur la carte.
+ * Le niveau n'est pas la puissance : l'equipement pese lourd, mais un joueur
+ * raisonne en niveaux. Approximation assumee.
  */
 export const PALIERS_DANGER = [
   { seuil: Number.NEGATIVE_INFINITY, cle: "suicidaire", libelle: "Suicidaire" },
@@ -472,6 +457,47 @@ export const PALIERS_DANGER = [
   { seuil: 1, cle: "mesure", libelle: "Mesure" },
   { seuil: 2, cle: "promenade", libelle: "Promenade" },
 ];
+
+/*
+ * LE DANGER LIT LA MESURE, PAS LA BANDE.
+ *
+ * La bande est une GARANTIE — « battable a 80 % du plafond » — et le danger la
+ * lisait comme un minimum requis. Sur une annexe, ou la bande avance de seize
+ * niveaux par saut de graphe sans rien mesurer, cela donnait la Peninsule
+ * larmoyante « Suicidaire » au niveau 45 pour un boss que le banc fait tomber
+ * a 12 et qu'un joueur a battu sans peine.
+ *
+ * DANGER_MESURE donne, par zone, le niveau de survie et le niveau de confort
+ * face au boss (tools/banc-boss.mjs, calibre sur des parties reelles). L'axe
+ * garde ses reperes : 0 au niveau de survie, 1 au confort, 2 un ecart
+ * survie-confort plus loin. Sous la survie, un quart du niveau de survie
+ * separe « Mortel » de « Suicidaire ».
+ *
+ * La bande reste le repli : zone de depart (son accueil est regle a part, voir
+ * DEBUT.BANDE_DEPART) et zones que le banc ne mesure pas sous le plafond.
+ *
+ * LIMITE CONNUE : le banc ignore cendres, benedictions et afflictions, donc il
+ * est pessimiste en fin de partie — plusieurs conforts depassent le plafond de
+ * 220 et ces zones ne quitteront jamais « Dangereux ».
+ */
+const ECART_MIN_CONFORT = 4;
+const PAS_MIN_SOUS_SURVIE = 4;
+const PART_SOUS_SURVIE = 0.25;
+
+const positionDanger = (biomeId, niveau) => {
+  const mesure = DANGER_MESURE[biomeId];
+  if (!mesure || biomeId === DEBUT.ZONE_DE_DEPART) {
+    const [bas] = getBandeAffichee(biomeId);
+    return (niveau - bas) / Math.max(8, bas * 0.15);
+  }
+  const [survie, confort] = mesure;
+  if (niveau >= survie) {
+    return (niveau - survie) / Math.max(ECART_MIN_CONFORT, confort - survie);
+  }
+  // -0.5, le seuil de « Mortel », tombe un pas sous le niveau de survie.
+  const pas = Math.max(PAS_MIN_SOUS_SURVIE, survie * PART_SOUS_SURVIE);
+  return ((niveau - survie) / pas) * 0.5;
+};
 
 /**
  * Danger d'un biome pour un personnage donne.
@@ -484,9 +510,7 @@ export function getDangerRelatif(biomeId, niveauJoueur = 0) {
     return { libelle: "Inconnu", cle: "inconnu", t: 0 };
   }
 
-  const [bas] = getBandeAffichee(biomeId);
-  const pas = Math.max(8, bas * 0.15);
-  const t = (Math.max(0, niveauJoueur) - bas) / pas;
+  const t = positionDanger(biomeId, Math.max(0, niveauJoueur));
 
   let palier = PALIERS_DANGER[0];
   for (const candidat of PALIERS_DANGER) {
