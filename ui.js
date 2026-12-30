@@ -481,7 +481,7 @@ import {
   BIOME_GUIDE,
   BIOME_ORDER,
   calculerPositionsCarte,
-  getBandeRecommandee,
+  choisirZoneConseillee,
   getBiomeGraphDepth,
   getBiomePowerBand,
   getDangerRelatif,
@@ -1531,14 +1531,7 @@ const getSuggestedBiomeId = () => {
     gameState.world.unlockedBiomes.includes(biomeId),
   );
 
-  return (
-    unlocked.find((biomeId) => {
-      const band = getBandeRecommandee(biomeId);
-      return band && playerLevel >= band[0] && playerLevel <= band[1];
-    }) ||
-    unlocked[unlocked.length - 1] ||
-    "limgrave_west"
-  );
+  return choisirZoneConseillee(unlocked, playerLevel) || "limgrave_west";
 };
 
 /**

@@ -408,9 +408,21 @@ export function getBandeAffichee(biomeId) {
   return getBandeRecommandee(biomeId);
 }
 
+/*
+ * La bande ECRITE a cote du libelle de danger. Elle lit la meme mesure que
+ * lui (survie-confort face au boss) : avec la bande recommandee, une annexe
+ * affichait « Niv. 52-57 · Promenade » au niveau 45 — deux chiffres pour une
+ * seule question, et ils se contredisaient. La bande recommandee reste la
+ * regle du palier d'equipement et de la zone conseillee ; elle ne s'affiche
+ * plus que pour la zone de depart et les zones que le banc ne mesure pas.
+ */
 export function getBiomePowerBand(biomeId) {
   if (!BIOME_GUIDE[biomeId]) return "Inconnu";
-  const [bas, haut] = getBandeAffichee(biomeId);
+  const mesure = DANGER_MESURE[biomeId];
+  const [bas, haut] =
+    mesure && biomeId !== DEBUT.ZONE_DE_DEPART
+      ? mesure
+      : getBandeAffichee(biomeId);
   return `Niv. ${bas}-${haut}`;
 }
 
@@ -517,6 +529,34 @@ export function getDangerRelatif(biomeId, niveauJoueur = 0) {
     if (t >= candidat.seuil) palier = candidat;
   }
   return { libelle: palier.libelle, cle: palier.cle, t };
+}
+
+/** Position a partir de laquelle une zone se lit « Mesure ». */
+const SEUIL_ZONE_CONSEILLEE = 1;
+
+/**
+ * La zone a conseiller parmi celles qui sont ouvertes : la plus DURE qui
+ * reste confortable (« Mesure » ou mieux), c'est-a-dire la frontiere du
+ * joueur. Elle lit la meme mesure que la bande et le libelle affiches.
+ *
+ * Avant, elle lisait la bande recommandee — une garantie, bien au-dessus de
+ * la mesure — et envoyait un niveau 40 dans une zone affichee « Niv. 1-8 ».
+ *
+ * Si aucune zone n'est encore confortable (tout debut, ou fin de partie ou
+ * le banc est pessimiste), c'est la moins dangereuse.
+ */
+export function choisirZoneConseillee(zones, niveauJoueur = 0) {
+  let frontiere = null;
+  let moinsPire = null;
+  for (const id of zones) {
+    if (!BIOME_GUIDE[id]) continue;
+    const { t } = getDangerRelatif(id, niveauJoueur);
+    if (t >= SEUIL_ZONE_CONSEILLEE && (!frontiere || t < frontiere.t)) {
+      frontiere = { id, t };
+    }
+    if (!moinsPire || t > moinsPire.t) moinsPire = { id, t };
+  }
+  return (frontiere ?? moinsPire)?.id ?? null;
 }
 
 /* ------------------------------------------------------------------ */

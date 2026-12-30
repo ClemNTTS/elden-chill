@@ -47,3 +47,42 @@ test("la table versionnee est celle que le banc mesure", () => {
     );
   }
 });
+
+test("la bande ecrite et le libelle lisent la meme mesure", async () => {
+  const { getBiomePowerBand } = await import("../world-map.js");
+  const [survie, confort] = DANGER_MESURE.weeping_peninsula;
+  assert.equal(
+    getBiomePowerBand("weeping_peninsula"),
+    `Niv. ${survie}-${confort}`,
+  );
+  // Au niveau de confort affiche, la zone ne peut pas se lire comme un danger.
+  const { DEBUT } = await import("../debut.js");
+  for (const [zone, [, haut]] of Object.entries(DANGER_MESURE)) {
+    // La zone de depart garde sa bande ecrite a la main (DEBUT.BANDE_DEPART).
+    if (zone === DEBUT.ZONE_DE_DEPART) continue;
+    const c = cle(zone, haut);
+    assert.ok(
+      c !== "suicidaire" && c !== "mortel" && c !== "dangereux",
+      `${zone} : ${c} au haut de sa bande`,
+    );
+  }
+});
+
+test("la zone conseillee est la plus dure qui reste confortable", async () => {
+  const { choisirZoneConseillee } = await import("../world-map.js");
+  const ouvertes = [
+    "limgrave_west",
+    "limgrave_east",
+    "limgrave_north",
+    "weeping_peninsula",
+    "stormwind_castle",
+    "raya_lucaria_academy",
+  ];
+  // Releve de la relecture : un niveau 40 etait envoye a Necrolimbe Est.
+  const choisie = choisirZoneConseillee(ouvertes, 40);
+  assert.equal(choisie, "stormwind_castle");
+  assert.equal(cle(choisie, 40), "mesure");
+  // Aucune zone confortable : la moins dangereuse, jamais rien.
+  assert.equal(choisirZoneConseillee(["limgrave_west"], 1), "limgrave_west");
+  assert.equal(choisirZoneConseillee([], 40), null);
+});
