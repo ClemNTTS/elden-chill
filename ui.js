@@ -309,6 +309,11 @@ import {
   getRebirthRuneBonus,
   isTrialCleared,
 } from "./rebirth.js";
+import {
+  appliquerContempler,
+  basculerContempler,
+  majDepartContempler,
+} from "./camp-contempler.js";
 import { acteCourant, appliquerDecorCamp } from "./camp-decor.js";
 import {
   DUREE_MARCHE_MS,
@@ -2375,7 +2380,18 @@ const renderHubFocus = () => {
    * « Voir la carte detaillee » et que quatre raccourcis poses a cote. Rien ne
    * disait par ou commencer.
    */
+  const libelleDepart = isUnlocked
+    ? "Partir en expédition"
+    : "Voir sur la carte";
+  majDepartContempler({
+    acte: acteCourant().nom,
+    zone: biome?.name || "Zone inconnue",
+    libelle: libelleDepart,
+    desactive: !!gameState.world.isExploring,
+  });
+
   card.innerHTML = `
+    <button type="button" class="btn-discret hub-contempler" onclick="basculerContempler()">Contempler</button>
     <div class="hub-depart__info">
       <div class="panel-topline">
         <span class="panel-kicker">Prochaine expédition</span>
@@ -2410,7 +2426,7 @@ const renderHubFocus = () => {
     </div>
     <div class="hub-depart__actions">
       <button id="start-suggested-biome" class="hub-depart__go" ${gameState.world.isExploring ? "disabled" : ""}>
-        ${isUnlocked ? "Partir en expédition" : "Voir sur la carte"}
+        ${libelleDepart}
       </button>
       ${carteOuverte ? `<button type="button" onclick="navigateTo('map')">Choisir une autre zone</button>` : ""}
       ${
@@ -4591,8 +4607,11 @@ export const updateRealTimeStatsDisplay = () => {
   ].join("");
 };
 
+window.basculerContempler = basculerContempler;
+
 export const updateUI = () => {
   appliquerDecorCamp();
+  appliquerContempler();
   decorateStatLines();
   updateScreenState();
   updateNavState();

@@ -2216,5 +2216,7 @@ export const EN_CODE = {
   "Les zones dont le boss est tombé.": "Areas whose boss has fallen.",
   "Ce qui peut survenir entre deux combats.": "What can happen between two fights.",
   "Les grands murs de la campagne. Une silhouette = pas encore croisé.": "The great walls of the campaign. A silhouette = not met yet.",
-  "Événements": "Events"
+  "Événements": "Events",
+  "Contempler": "Behold",
+  "Revenir au camp": "Back to camp"
 };
