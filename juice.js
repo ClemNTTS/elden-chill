@@ -407,8 +407,8 @@ export const celebrerEquipement = ({ slot, itemId }) => {
 };
 
 /*
- * Feu de camp. Le calque du sol (camp-near.png) contient un foyer eteint en
- * (150, 218) sur 480x270 : on y pose une flamme en pixel art, calculee sur
+ * Feu de camp. Chaque paysage d'acte laisse une clairiere de terre nue vers
+ * 30 % de la largeur et 82 % de la hauteur : on y pose une flamme en pixel art, calculee sur
  * une grille de 12x16 et agrandie sans lissage, pour qu'elle ait le grain du
  * decor. Elle vit dans #fire-particles, masque en combat par toggleView().
  */

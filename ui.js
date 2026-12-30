@@ -5081,10 +5081,10 @@ export const createFireParticles = () => {
  */
 const PARALLAX_FACTORS = [
   [".camp-scene__fond", 0.02],
-  [".camp-scene__near", 0.1],
-  // Le feu de camp vit hors de #camp-scene (voir juice.js) mais doit suivre
-  // le sol au defilement.
-  ["#camp-fire", 0.1],
+  // Le feu de camp vit hors de #camp-scene (voir juice.js). Le sol fait
+  // desormais partie du paysage : le feu defile donc au meme rythme que lui,
+  // sinon il glisse sur l'herbe.
+  ["#camp-fire", 0.02],
 ];
 
 export const initCampParallax = () => {
