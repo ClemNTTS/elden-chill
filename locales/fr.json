@@ -38,7 +38,7 @@
   "item.burned_dragon_hearth.name": "Cœur de Dragon Brûlé",
   "item.burned_dragon_hearth.description": "Le coeur de dragon pompe votre vigueur -0.8 / Niveau. Si vous touchez un ennemi brulé, vous vous soignez de 10PV / Niveau",
   "item.burn_sword.name": "Épée Brûlante",
-  "item.burn_sword.description": "+3,5% de Force et +2% d'Armure par niveau, des le niveau 1. 30% de chance d'infliger 2 Brûlure.",
+  "item.burn_sword.description": "+3,5% de Force et +2% d'Armure par niveau, des le niveau 1. 30% de chance d'infliger 3 Brûlure.",
   "item.zamor_curved_sword.name": "Épée Courbe de Zamor",
   "item.zamor_curved_sword.description": "Requiert 15 de Force et 18 de Dextérité investies. +1% de Force et +2% de Dextérité par niveau, des le niveau 1. Convertit 2,5% par niveau de votre Dextérité investie en Force. 25% de chance d'infliger 3 Gelure.",
   "item.queen_staff.name": "Bâton de la Reine",
