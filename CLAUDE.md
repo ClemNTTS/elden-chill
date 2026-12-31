@@ -1946,6 +1946,19 @@ la bande recommandée et envoyait un niveau 40 à Nécrolimbe Est, affichée
 `verrouilles` : l'emplacement reste vide et le joueur est prévenu. Avant, le
 build équipait l'objet, que le combat ignorait en silence.
 
+## Une instance de combat est une copie SUPERFICIELLE
+
+`createEnemyInstance` fait `{ ...template }` : tout objet imbriqué reste celui
+du modèle. La Frénésie écrivait `specificStats.attacksPerTurn += 1` et le Loup
+Rouge gagnait une attaque par tour à chaque combat, pour toute la session —
+8 par tour après six victoires, et un joueur tué en un tour au premier cycle.
+Un rechargement de page remettait tout à zéro, d'où un défaut « intermittent ».
+
+`spawn.js` copie maintenant `specificStats`, et la Frénésie pose un objet neuf.
+Un comportement de boss ne doit jamais écrire DANS un objet reçu du modèle :
+`tests/phases-boss.test.mjs` compare chaque modèle avant et après trois
+secondes phases.
+
 ## Icônes d'effets de statut (`tools/build_status_icons.py`)
 
 Même pipeline que les caractéristiques, dont il réutilise `detourer` et

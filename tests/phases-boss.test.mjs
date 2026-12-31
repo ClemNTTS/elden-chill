@@ -319,3 +319,29 @@ test("tout boss qui declare un comportement en declare le reglage", () => {
     }
   }
 });
+
+test("une seconde phase ne modifie jamais le modele du monstre", () => {
+  /*
+   * Une instance de combat est une copie SUPERFICIELLE du modele. La Frenesie
+   * ecrivait dans `specificStats`, partage avec lui : le Loup Rouge gagnait
+   * une attaque par tour a chaque combat, jusqu'au rechargement de la page.
+   */
+  for (const [id, modele] of Object.entries(MONSTERS)) {
+    if (!bp.lirePhase2(modele)) continue;
+    const avant = JSON.stringify(modele);
+    for (let combat = 0; combat < 3; combat += 1) {
+      const instance = { ...modele, maxHp: modele.hp, hp: 1 };
+      bp.declencherPhase2(instance, 1);
+    }
+    assert.equal(JSON.stringify(modele), avant, `${id} : modele modifie`);
+  }
+});
+
+test("un monstre cree ne partage pas ses statistiques propres avec son modele", async () => {
+  const { spawnMonster } = await import("../spawn.js");
+  const { runtimeState } = await import("../state.js");
+  spawnMonster("red_wolf_radagon", runtimeState.currentCombatSession);
+  const loup = runtimeState.currentEnemyGroup[0];
+  assert.notEqual(loup.specificStats, MONSTERS.red_wolf_radagon.specificStats);
+  assert.equal(loup.specificStats.attacksPerTurn, 2);
+});

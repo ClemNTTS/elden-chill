@@ -69,6 +69,11 @@ function createEnemyInstance(template, multiplier) {
 
   return applyTraitsToEnemy({
     ...template,
+    // La copie est superficielle : sans cela `specificStats` reste l'objet du
+    // modele, et tout ce qui l'ecrit en combat change le monstre pour de bon.
+    ...(template.specificStats
+      ? { specificStats: { ...template.specificStats } }
+      : {}),
     maxHp: Math.floor(template.hp * multiplier * randomMultiplier * danger),
     atk: Math.floor(template.atk * multiplier * danger),
     runes: Math.floor(template.runes * multiplier * randomMultiplier),

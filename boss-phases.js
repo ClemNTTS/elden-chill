@@ -82,9 +82,15 @@ export const COMPORTEMENTS = {
     libelle: "Frénésie",
     description: "Frappe une fois de plus à chaque tour.",
     surEntree: (ennemi) => {
-      if (!ennemi.specificStats) ennemi.specificStats = {};
-      ennemi.specificStats.attacksPerTurn =
-        (ennemi.specificStats.attacksPerTurn || 1) + 1;
+      /*
+       * Un objet NEUF, jamais une ecriture dans celui qu'on a recu : c'est
+       * celui du modele. Chaque entree en phase 2 ajoutait une attaque au
+       * Loup Rouge pour le reste de la session — 2, puis 3, puis 8 par tour.
+       */
+      ennemi.specificStats = {
+        ...ennemi.specificStats,
+        attacksPerTurn: (ennemi.specificStats?.attacksPerTurn || 1) + 1,
+      };
       return { msg: ennemi.name + " accélère, et ne s'arrête plus." };
     },
   },
