@@ -120,6 +120,21 @@ test("la frenesie ajoute exactement une attaque par tour", () => {
   assert.equal(avecStats.specificStats.attacksPerTurn, 4);
 });
 
+test("la frenesie ne modifie pas la fiche du monstre", () => {
+  // Une instance de combat est une copie superficielle de sa fiche, comme dans
+  // spawn.js : specificStats est donc partage avec MONSTERS.
+  const fiche = MONSTERS.hoarah_loux;
+  const avant = fiche.specificStats.attacksPerTurn;
+
+  for (let tentative = 0; tentative < 3; tentative += 1) {
+    const instance = { ...fiche, maxHp: fiche.hp, isInSecondPhase: false };
+    bp.declencherPhase2(instance, 1);
+    assert.equal(instance.specificStats.attacksPerTurn, avant + 1);
+  }
+
+  assert.equal(fiche.specificStats.attacksPerTurn, avant);
+});
+
 test("la regeneration rend une part des PV maximum a chaque tour", () => {
   const boss = bossLegacy({
     comportementsPhase2: ["regeneration"],

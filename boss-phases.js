@@ -82,9 +82,20 @@ export const COMPORTEMENTS = {
     libelle: "Frenesie",
     description: "Frappe une fois de plus a chaque tour.",
     surEntree: (ennemi) => {
-      if (!ennemi.specificStats) ennemi.specificStats = {};
-      ennemi.specificStats.attacksPerTurn =
-        (ennemi.specificStats.attacksPerTurn || 1) + 1;
+      /*
+       * On REMPLACE specificStats, on ne le modifie pas en place.
+       *
+       * Une instance de combat est une copie superficielle de sa fiche
+       * (spawn.js, `...template`) : specificStats reste donc le MEME objet
+       * que celui de MONSTERS. L'incrementer en place ajoutait une attaque a
+       * la fiche elle-meme, et chaque tentative qui atteignait la phase 2
+       * rendait le boss plus rapide pour toutes les suivantes, des la phase 1,
+       * jusqu'au rechargement de la page.
+       */
+      ennemi.specificStats = {
+        ...(ennemi.specificStats || {}),
+        attacksPerTurn: (ennemi.specificStats?.attacksPerTurn || 1) + 1,
+      };
       return { msg: ennemi.name + " accelere, et ne s'arrete plus." };
     },
   },
