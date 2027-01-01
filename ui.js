@@ -620,7 +620,8 @@ export const formatNumber = (num) => {
   if (num >= 10000) {
     return (num / 1000).toFixed(1).replace(/\.0$/, "") + "k";
   }
-  return num.toString();
+  // Deux decimales au plus : 173.70000000000002 est du bruit de flottant.
+  return Number(Number(num).toFixed(2)).toString();
 };
 
 /*
@@ -4081,7 +4082,11 @@ const updateCombatPresentation = () => {
 
   playerName.innerText = "Sans-éclat";
   if (playerMeta) {
-    playerMeta.innerText = `FOR ${eff.strength} · VIG ${eff.vigor} · ARM ${eff.armor}`;
+    /*
+     * Arrondies a l'affichage : un objet en pourcentage laisse une armure a
+     * 173.70000000000002, que la ligne ecrivait telle quelle.
+     */
+    playerMeta.innerText = `FOR ${Math.round(eff.strength)} · VIG ${Math.round(eff.vigor)} · ARM ${Math.round(eff.armor)}`;
   }
 
   if (!currentEnemy) {
@@ -4101,7 +4106,7 @@ const updateCombatPresentation = () => {
 
   enemyName.innerText = currentEnemy.name;
   if (enemyMeta) {
-    enemyMeta.innerText = `${prefix} · ATK ${currentEnemy.atk}${currentEnemy.armor ? ` · ARM ${currentEnemy.armor}` : ""}`;
+    enemyMeta.innerText = `${prefix} · ATK ${Math.round(currentEnemy.atk)}${currentEnemy.armor ? ` · ARM ${Math.round(currentEnemy.armor)}` : ""}`;
   }
 };
 
@@ -4719,7 +4724,7 @@ export const updateRealTimeStatsDisplay = () => {
     ]),
     groupe("Survie", [
       ligne("Points de vie max", formatNumber(maxHp)),
-      ligne("Armure", formatNumber(eff.armor)),
+      ligne("Armure", formatNumber(Math.round(eff.armor))),
       ligne("Esquive", `${dodgeChance.toFixed(1)}%`),
       ligne("Mitigation des boss", pct(eff.bossMitigation || 0)),
       ligne("Dégâts min. des épines", Math.floor(eff.vigor / 2) || 0),
